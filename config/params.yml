@@ -1,0 +1,60 @@
+# Every definition parameter. Wrapper src/crl/dbt_run.py passes this file to dbt as --vars.
+# `profile_overrides.fixture` replaces values when running on the synthetic fixture.
+data_end: "2026-06"                # last performance month in Release 48 (release_notes.pdf)
+obs_end: "2018-12"                 # last observation date of the PD panel
+label_end: "2019-12"               # no label information after this month
+obs_months: [3, 6, 9, 12]
+horizon_months: 12                 # default_12m window is t+1 .. t+12
+status_eligible: ["00", "01", "02"]
+default_status_min: 3              # status >= 03 (90+ days) is a default trigger
+default_status_codes: ["RA"]       # REO acquisition is a default trigger
+default_zb_codes: ["02", "03", "09", "15"]
+censor_zb_codes: ["16", "96"]      # censoring exits, never default events
+prepaid_zb_code: "01"
+cure_months: 3
+cure_months_modified: 12           # if the loan was modified (flag Y) inside the episode
+max_episodes_per_loan: 8           # episode passes in SQL; a test fails if a loan needs more
+ra_status_rank: 100                # numeric rank given to RA in worst-status features
+merge_gap_months: 9                # LGD only: merge episodes if cure -> next default < 9 months ("to verify")
+lgd_start_before: "2019-01"        # LGD episodes must start before this month
+covid_month: "2020-03"
+too_recent_months: 3               # liquidated in the last N months of data
+orig_date_lag_months: 2            # origination proxy = first payment month - 2 months
+unrate_lag_months: 1
+unrate_pub_lag_months: 1           # UNRATE for month M is published about 1 month later
+hpi_lag_quarters: 1
+hpi_pub_lag_months: 2              # HPI for a quarter is published ~2 months after quarter end
+recon_tolerance_usd: 1.0           # recomputed vs reported actual loss
+recon_min_share: 0.99
+min_group_size: 30                 # suppress aggregates below this loan count
+loss_required_components:          # PROVISIONAL, to be fixed after the 2006 null-pattern review
+  - zb_removal_upb
+  - net_sales_proceeds
+  - delinquent_accrued_interest
+  - total_expenses
+missing_codes:                     # ordinary numbers that mean "not available" (user guide, Release 48)
+  fico: 9999
+  vantage4: 9999
+  ltv: 999
+  cltv: 999
+  dti: 999
+  mi_pct: 999
+  units: 99
+missing_codes_perf:                # documented, not used as a feature (ELTV exists only from April 2017)
+  eltv: 999
+missing_codes_text:
+  occupancy: "9"
+  channel: "9"
+  purpose: "9"
+  property_type: "99"
+  first_time_homebuyer: "9"
+macro:
+  national_hpi: USSTHPI
+  unemployment: UNRATE
+  state_hpi_suffix: STHPI          # CASTHPI pattern: <state><suffix>
+  states: [AL, AK, AZ, AR, CA, CO, CT, DE, DC, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS, MO, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY]
+expected_orig_per_vintage: 50000   # real data only
+profile_overrides:
+  fixture:
+    data_end: "2021-06"
+    expected_orig_per_vintage: null

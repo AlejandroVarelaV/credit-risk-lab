@@ -1,0 +1,24 @@
+# Dataset and anything derived from it (licence: no sharing with third parties)
+data/
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.zip
+sample_orig_*.txt
+sample_perf_*.txt
+# Freddie Mac documents
+*.xlsx
+release_notes.pdf
+general_user_guide*.pdf
+# Local explanation page and scratch
+reports/explained/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+*.egg-info/

@@ -1,0 +1,25 @@
+[project]
+name = "crl"
+version = "0.1.0"
+description = "Credit Risk Lab - Phase 1 data pipeline"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["real: needs the real dataset (skipped unless data/raw zips exist and --real is used)"]
+
+[tool.ruff]
+line-length = 160
+src = ["src", "ingest", "tests"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["crl", "ingest"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/crl/real_report.py" = ["E501"]
+"src/crl/real_checks.py" = ["E501"]

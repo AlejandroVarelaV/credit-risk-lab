@@ -1,0 +1,7 @@
+duckdb
+dbt-duckdb
+pyyaml
+numpy
+matplotlib
+pytest
+ruff

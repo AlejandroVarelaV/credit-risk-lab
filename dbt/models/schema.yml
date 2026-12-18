@@ -1,0 +1,44 @@
+version: 2
+models:
+  - name: stg_orig
+    columns:
+      - name: loan_id
+        data_tests: [unique, not_null]
+  - name: stg_perf
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [loan_id, period]}
+    columns:
+      - name: loan_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_orig'), field: loan_id}
+  - name: int_default_episodes
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [loan_id, episode_seq]}
+  - name: mart_pd_panel
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [loan_id, obs_date]}
+    columns:
+      - name: default_12m
+        data_tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]
+      - name: exit_12m
+        data_tests: [{accepted_values: {arguments: {values: [default, prepaid, none]}}}]
+  - name: mart_lgd_defaults
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [loan_id, episode_id]}
+    columns:
+      - name: outcome
+        data_tests: [{accepted_values: {arguments: {values: [liquidated, prepaid, cured, censored, unresolved]}}}]
+      - name: loss_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [observed, true_zero, suspect_zero, missing_components, defect, too_recent, not_applicable]
+  - name: pd_panel_reconciliation
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [vintage, outcome]}

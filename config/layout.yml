@@ -1,0 +1,76 @@
+# Column positions, names and types of the sample files (pipe-delimited, no header).
+# Source: data/raw/docs/file_layout_july_2026.xlsx and file_headers_july_2026.zip
+# (layout of Release 47, unchanged in Release 48 per release_notes.pdf);
+# definitions from general_user_guide_july_2026.pdf (Release 48, October 2026).
+# type: int/double are parsed with TRY_CAST at ingest; str and yyyymm stay text until staging.
+source_release: "Release 48 (October 2026); file layout dated July 2026 (Release 47)"
+orig_fields: 31
+perf_fields: 35
+orig:
+    - {pos: 1, name: fico, type: int, doc_name: "Classic FICO"}
+    - {pos: 2, name: first_payment_date, type: yyyymm, doc_name: "First Payment Date"}
+    - {pos: 3, name: first_time_homebuyer, type: str, doc_name: "First Time Homebuyer Indicator"}
+    - {pos: 4, name: maturity_date, type: yyyymm, doc_name: "Maturity Date"}
+    - {pos: 5, name: msa, type: str, doc_name: "Metropolitan Statistical Area (MSA) Or Metropolitan Division"}
+    - {pos: 6, name: mi_pct, type: int, doc_name: "Mortgage Insurance Percentage (MI %)"}
+    - {pos: 7, name: units, type: int, doc_name: "Number of Units"}
+    - {pos: 8, name: occupancy, type: str, doc_name: "Occupancy Status"}
+    - {pos: 9, name: cltv, type: int, doc_name: "Original Combined Loan-to-Value (CLTV)"}
+    - {pos: 10, name: dti, type: int, doc_name: "Original Debt-to-Income (DTI) Ratio"}
+    - {pos: 11, name: orig_upb, type: double, doc_name: "Original UPB"}
+    - {pos: 12, name: ltv, type: int, doc_name: "Original Loan-to-Value (LTV)"}
+    - {pos: 13, name: orig_rate, type: double, doc_name: "Original Interest Rate"}
+    - {pos: 14, name: channel, type: str, doc_name: "Channel"}
+    - {pos: 15, name: prepay_penalty, type: str, doc_name: "Prepayment Penalty Indicator"}
+    - {pos: 16, name: amortization_type, type: str, doc_name: "Amortization Type"}
+    - {pos: 17, name: state, type: str, doc_name: "Property State"}
+    - {pos: 18, name: property_type, type: str, doc_name: "Property Type"}
+    - {pos: 19, name: postal_code, type: str, doc_name: "Postal Code"}
+    - {pos: 20, name: loan_id, type: str, doc_name: "Loan Identifier"}
+    - {pos: 21, name: purpose, type: str, doc_name: "Loan Purpose"}
+    - {pos: 22, name: orig_term, type: int, doc_name: "Original Loan Term"}
+    - {pos: 23, name: n_borrowers, type: int, doc_name: "Number of Borrowers"}
+    - {pos: 24, name: seller_name, type: str, doc_name: "Seller Name"}
+    - {pos: 25, name: super_conforming, type: str, doc_name: "Super Conforming Flag"}
+    - {pos: 26, name: pre_harp_loan_id, type: str, doc_name: "Pre-HARP Loan Sequence Number"}
+    - {pos: 27, name: special_eligibility, type: str, doc_name: "Special Eligibility Program"}
+    - {pos: 28, name: harp, type: str, doc_name: "HARP Indicator"}
+    - {pos: 29, name: valuation_method, type: str, doc_name: "Property Valuation Method"}
+    - {pos: 30, name: io_indicator, type: str, doc_name: "Interest Only (I/O) Indicator"}
+    - {pos: 31, name: vantage4, type: int, doc_name: "VantageScore 4.0"}
+perf:
+    - {pos: 1, name: loan_id, type: str, doc_name: "Loan Identifier"}
+    - {pos: 2, name: period, type: yyyymm, doc_name: "Period"}
+    - {pos: 3, name: upb, type: double, doc_name: "Current Actual UPB"}
+    - {pos: 4, name: status, type: str, doc_name: "Current Loan Delinquency Status"}
+    - {pos: 5, name: loan_age, type: int, doc_name: "Loan Age"}
+    - {pos: 6, name: remaining_months, type: int, doc_name: "Remaining Months to Legal Maturity"}
+    - {pos: 7, name: defect_settlement_date, type: yyyymm, doc_name: "Underwriting Defect and Major Servicing Defect Settlement Date"}
+    - {pos: 8, name: mod_flag, type: str, doc_name: "Modification Flag"}
+    - {pos: 9, name: zb_code, type: str, doc_name: "Zero Balance Code"}
+    - {pos: 10, name: zb_date, type: yyyymm, doc_name: "Zero Balance Effective Date"}
+    - {pos: 11, name: current_rate, type: double, doc_name: "Current Interest Rate"}
+    - {pos: 12, name: non_int_bearing_upb, type: double, doc_name: "Current Non-Interest Bearing UPB"}
+    - {pos: 13, name: ddlpi, type: yyyymm, doc_name: "Due Date of Last Paid Installment (DDLPI)"}
+    - {pos: 14, name: mi_recoveries, type: double, doc_name: "MI Recoveries"}
+    - {pos: 15, name: net_sales_proceeds, type: double, doc_name: "Net Sales Proceeds"}
+    - {pos: 16, name: non_mi_recoveries, type: double, doc_name: "Non MI Recoveries"}
+    - {pos: 17, name: total_expenses, type: double, doc_name: "Total Expenses"}
+    - {pos: 18, name: legal_costs, type: double, doc_name: "Legal Costs"}
+    - {pos: 19, name: maintenance_costs, type: double, doc_name: "Maintenance and Preservation Costs"}
+    - {pos: 20, name: taxes_insurance, type: double, doc_name: "Taxes and Insurance"}
+    - {pos: 21, name: misc_expenses, type: double, doc_name: "Miscellaneous Expenses"}
+    - {pos: 22, name: actual_loss, type: double, doc_name: "Actual Loss"}
+    - {pos: 23, name: cum_mod_costs, type: double, doc_name: "Cumulative Modification Costs"}
+    - {pos: 24, name: rate_step_indicator, type: str, doc_name: "Interest Rate Step Indicator"}
+    - {pos: 25, name: payment_deferral_flag, type: str, doc_name: "Payment Deferral Flag"}
+    - {pos: 26, name: eltv, type: int, doc_name: "Estimated Loan-to-Value (ELTV)"}
+    - {pos: 27, name: zb_removal_upb, type: double, doc_name: "Zero Balance Removal UPB"}
+    - {pos: 28, name: delinquent_accrued_interest, type: double, doc_name: "Delinquent Accrued Interest"}
+    - {pos: 29, name: disaster_flag, type: str, doc_name: "Delinquency Due to Disaster"}
+    - {pos: 30, name: assistance_plan, type: str, doc_name: "Borrower Assistance Plan"}
+    - {pos: 31, name: current_period_mod_costs, type: double, doc_name: "Current Period Modification Costs"}
+    - {pos: 32, name: int_bearing_upb, type: double, doc_name: "Current Interest Bearing UPB"}
+    - {pos: 33, name: mi_cancellation, type: str, doc_name: "Mortgage Insurance Cancellation Indicator"}
+    - {pos: 34, name: servicer_name, type: str, doc_name: "Servicer Name"}
+    - {pos: 35, name: cramdown_costs, type: double, doc_name: "Bankruptcy Cramdown Costs"}

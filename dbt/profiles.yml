@@ -1,0 +1,13 @@
+crl:
+  target: main
+  outputs:
+    main:
+      type: duckdb
+      path: "{{ env_var('CRL_DB') }}"
+      threads: 4
+      config_options:                 # applied once at connect: DuckDB cannot SET temp_directory after it was used
+        temp_directory: "{{ env_var('CRL_TMP') }}"
+      settings:
+        memory_limit: "1000MB"
+        threads: 4
+        preserve_insertion_order: false

@@ -1,0 +1,16 @@
+name: crl
+version: "1.0"
+config-version: 2
+profile: crl
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+models:
+  crl:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: incremental
+      +incremental_strategy: delete+insert
