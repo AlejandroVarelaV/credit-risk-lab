@@ -40,6 +40,7 @@ missing_codes:                     # ordinary numbers that mean "not available" 
   dti: 999
   mi_pct: 999
   units: 99
+  n_borrowers: 99
 missing_codes_perf:                # documented, not used as a feature (ELTV exists only from April 2017)
   eltv: 999
 missing_codes_text:

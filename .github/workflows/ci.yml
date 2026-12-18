@@ -11,6 +11,5 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.lock
       - run: python -m venv .venv && .venv/bin/pip install -r requirements.lock
-      - run: .venv/bin/ruff check .
-      - run: PYTHONPATH=src:. .venv/bin/pytest -q
+      # ruff, the full pytest suite (truncation tests and negative control included) and the fixture pipeline
       - run: make ci

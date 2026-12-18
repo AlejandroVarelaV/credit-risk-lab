@@ -27,7 +27,7 @@ loan_last as (select loan_id, max(period_idx) as last_idx, max(cum_mod) as max_c
     and m.run00 >= case when m.cum_mod - b.mod_base > 0 then {{ var('cure_months_modified') }} else {{ var('cure_months') }} end
   group by b.loan_id
 ), t{{ k }} as (
-  select b.loan_id, min(m.period_idx) as term_idx, any_value(m.zb_code) as term_zb
+  select b.loan_id, min(m.period_idx) as term_idx, arg_min(m.zb_code, m.period_idx) as term_zb
   from b{{ k }} b join m on m.loan_id = b.loan_id and m.period_idx >= b.start_idx and m.zb_code is not null
   group by b.loan_id
 ), e{{ k }} as (

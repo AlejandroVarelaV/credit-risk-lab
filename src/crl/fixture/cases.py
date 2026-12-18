@@ -92,7 +92,15 @@ def specs() -> list[Spec]:
         Spec("record_stops", stop_after="201505"),
         Spec("gap_2013_06", omit=["201306"]),
         Spec("gap_2008_12", omit=["200812"]),
-        Spec("missing_codes", vintage=2007, orig=dict(fico=9999, ltv=999, cltv=999, dti=999, mi_pct=999)),
+        Spec("missing_codes", vintage=2007, orig=dict(fico=9999, ltv=999, cltv=999, dti=999, mi_pct=999, n_borrowers=99)),
+        # 01 inside the cure run: 03 (Mar), 00, 00, 01, 00, 00, 00 -> the run restarts, cure on the 3rd 00 after the 01
+        Spec("cure_after_01", status={"201203": "03", "201206": "01"}),
+        # default exactly 12 months after the observation date 2012-12-31 (t+12) and 13 months after it (t+13)
+        Spec("default_t12", status={"201312": "03", "201401": "03"}),
+        Spec("default_t13", status={"201401": "03", "201402": "03"}),
+        # modified (Y) 6 months before the default, then 00s: only a modification INSIDE the episode needs 12 months
+        Spec("mod_6_before_default", status={"201212": "03", "201301": "03"}, mod_y=["201106"]),
+        Spec("harp_loan", orig={"harp": "Y"}),
     ]
     return out
 

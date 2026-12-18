@@ -46,6 +46,13 @@ EXPECTED_EPISODES = {
     "missing_comp": [ep(1, "201603", "201605", "terminated", "09")],
     "too_recent": [ep(1, "201805", "202105", "terminated", "03")],
     "prepay_in_default": [ep(1, "201203", "201205", "terminated", "01")],
+    # 03 (201203), 00, 00, 01 (201206), 00, 00, 00 (201207-09): the 01 restarts the run, cure on the 3rd 00 after it
+    "cure_after_01": [ep(1, "201203", "201209", "cured")],
+    "default_t12": [ep(1, "201312", "201404", "cured")],
+    "default_t13": [ep(1, "201401", "201405", "cured")],
+    # modified 6 months before the default (Y at 201106, P afterwards): no Y inside the episode -> 3 months, not 12
+    "mod_6_before_default": [ep(1, "201212", "201304", "cured", mod=False)],
+    "harp_loan": [],
 }
 
 
@@ -82,6 +89,11 @@ EXPECTED_LGD = {
     "cure3": [(D(2012, 3, 1), D(2012, 7, 1), 4, "cured", "not_applicable", 1, False)],
     "cure_mod": [(D(2011, 9, 1), D(2012, 10, 1), 13, "cured", "not_applicable", 1, False)],
     "gap": [(D(2012, 3, 1), D(2012, 9, 1), 6, "cured", "not_applicable", 1, False)],
+    "cure_after_01": [(D(2012, 3, 1), D(2012, 9, 1), 6, "cured", "not_applicable", 1, False)],
+    "default_t12": [(D(2013, 12, 1), D(2014, 4, 1), 4, "cured", "not_applicable", 1, False)],
+    "default_t13": [(D(2014, 1, 1), D(2014, 5, 1), 4, "cured", "not_applicable", 1, False)],
+    "mod_6_before_default": [(D(2012, 12, 1), D(2013, 4, 1), 4, "cured", "not_applicable", 1, False)],
+    "harp_loan": [],
     "jan2019": [], "clean": [], "prepay": [], "zb16": [], "xx": [], "record_stops": [], "missing_codes": [],
 }
 
@@ -260,3 +272,49 @@ def test_planted_gaps_at_the_truncation_dates(q, ids):
 
 def test_no_record_rows_are_not_in_features(q):
     assert q("select count(*) from int_features_at_t f join int_pd_no_record n on n.loan_id = f.loan_id and n.obs_date = f.obs_date")[0][0] == 0
+
+
+def test_cure_run_restarts_after_a_01(q, ids):
+    # the 01 in 201206 breaks the run of 00s (201204, 201205): cure is the 3rd 00 after the 01, i.e. 201209 - not 201206 or 201207
+    r = q("select end_idx from int_default_episodes where loan_id = ?", ids["cure_after_01"])
+    assert r == [(idx("201209"),)]
+    assert excluded(q, ids["cure_after_01"]) == {D(2012, 3, 31): "in_open_default_episode", D(2012, 6, 30): "in_open_default_episode"}
+    r = q("select previously_defaulted, worst_status_12m, n_30plus_12m from mart_pd_panel where loan_id = ? and obs_date = DATE '2012-09-30'",
+          ids["cure_after_01"])[0]
+    assert r == (1, 3, 2)          # months with status >= 01 in 201010..201209: 201203 (03) and 201206 (01)
+
+
+def test_default_at_t_plus_12_and_t_plus_13_same_observation_date(q, ids):
+    obs_date = D(2012, 12, 31)
+    get = lambda name, d: q("select default_12m from mart_pd_panel where loan_id = ? and obs_date = ?", ids[name], d)  # noqa: E731
+    assert get("default_t12", obs_date) == [(1,)]      # default starts 201312 = t + 12: inside the window
+    assert get("default_t13", obs_date) == [(0,)]      # default starts 201401 = t + 13: outside
+    assert get("default_t12", D(2012, 9, 30)) == [(0,)]
+    assert get("default_t13", D(2013, 3, 31)) == [(1,)]
+
+
+def test_modification_before_the_episode_does_not_extend_the_cure(q, ids):
+    r = q("select end_idx, modified_in_episode from int_default_episodes where loan_id = ?", ids["mod_6_before_default"])
+    assert r == [(idx("201304"), False)]
+    assert excluded(q, ids["mod_6_before_default"]) == {D(2012, 12, 31): "in_open_default_episode", D(2013, 3, 31): "in_open_default_episode"}
+    r = q("select modified_flag, previously_defaulted from mart_pd_panel where loan_id = ? and obs_date = DATE '2013-06-30'", ids["mod_6_before_default"])
+    assert r == [(1, 1)]
+
+
+def test_borrowers_99_is_null_and_harp_indicator_is_a_feature(q, ids):
+    assert q("select count(*), count(n_borrowers) from mart_pd_panel where loan_id = ?", ids["missing_codes"])[0][1] == 0
+    assert q("select count(distinct harp_indicator), min(harp_indicator) from mart_pd_panel where loan_id = ?", ids["harp_loan"]) == [(1, "Y")]
+    assert q("select count(harp_indicator) from mart_pd_panel where loan_id = ?", ids["clean"]) == [(0,)]
+    assert q("select count(*) from stg_orig where n_borrowers = 99")[0][0] == 0
+
+
+def test_termination_code_taken_at_term_idx(q, ids):
+    assert q("select end_zb_code from int_default_episodes where loan_id = ?", ids["zb15"]) == [("15",)]
+
+
+def test_final_loss_status_order(q, ids):
+    """suspect_zero before true_zero before missing_components; MI / non-MI nulls count as 0; cramdown is not in the recompute."""
+    st = lambda n: q("select loss_status from mart_lgd_defaults where loan_id = ?", ids[n])[0][0]  # noqa: E731
+    assert (st("suspect_zero"), st("true_zero"), st("missing_comp"), st("zb02")) == ("suspect_zero", "true_zero", "missing_components", "observed")
+    # zb02 has MI and non-MI recoveries NULL; its recompute is 28000 only if NULL counts as 0
+    assert q("select mi_recoveries, non_mi_recoveries, recomputed_actual_loss from mart_lgd_defaults where loan_id = ?", ids["zb02"]) == [(None, None, 28000.0)]

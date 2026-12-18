@@ -46,7 +46,7 @@ def orig_row(loan_id: str, vintage: int, first_pay: str, o: dict, layout: dict) 
         "prepay_penalty": "N", "amortization_type": "FRM", "state": o["state"], "property_type": o["property_type"],
         "postal_code": "900", "loan_id": loan_id, "purpose": o["purpose"], "orig_term": o["orig_term"],
         "n_borrowers": o["n_borrowers"], "seller_name": "SYNTHETIC SELLER", "super_conforming": None,
-        "pre_harp_loan_id": None, "special_eligibility": None, "harp": None, "valuation_method": None,
+        "pre_harp_loan_id": None, "special_eligibility": None, "harp": o.get("harp"), "valuation_method": None,
         "io_indicator": "N", "vantage4": None,
     }
     assert [f["name"] for f in layout["orig"]] == list(vals), "fixture orig row does not follow layout.yml"

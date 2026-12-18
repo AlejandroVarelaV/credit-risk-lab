@@ -28,7 +28,7 @@ base as (
     exists (select 1 from ep e where e.loan_id = g.loan_id and e.start_idx <= g.t_idx
             and (e.end_idx is null or e.end_idx > g.t_idx)) as in_open_episode,
     o.fico, o.ltv, o.cltv, o.dti, o.orig_rate, o.orig_term, o.purpose, o.occupancy, o.property_type, o.channel, o.units,
-    o.n_borrowers, o.state, o.mi_pct, o.orig_upb, o.orig_value, o.orig_idx
+    o.n_borrowers, o.harp_indicator, o.state, o.mi_pct, o.orig_upb, o.orig_value, o.orig_idx
   from grid g
   join {{ ref('stg_orig') }} o on o.loan_id = g.loan_id and {{ vintage_filter('o.vintage') }}
   join w on w.loan_id = g.loan_id and w.period_idx = g.t_idx
@@ -46,7 +46,7 @@ select
   h.months_since_first_payment, h.current_balance, h.current_status, h.worst_status_12m, h.n_30plus_12m,
   (h.n_prior_episodes > 0)::integer as previously_defaulted, h.modified_flag,
   h.fico, h.ltv, h.cltv, h.dti, h.orig_rate, h.orig_term, h.purpose, h.occupancy, h.property_type, h.channel, h.units,
-  h.n_borrowers, h.state, h.mi_pct,
+  h.n_borrowers, h.harp_indicator, h.state, h.mi_pct,
   u.value as unrate_lag1, {{ idx_to_date('h.unrate_ref_idx') }} as unrate_ref_date,
   h.hpi_t as hpi_lag1q, h.hpi_12m_change, h.hpi_ref_date, h.hpi_orig_ref_date, h.hpi_series, h.hpi_fallback_national,
   case when h.ltv is not null and h.hpi_orig > 0

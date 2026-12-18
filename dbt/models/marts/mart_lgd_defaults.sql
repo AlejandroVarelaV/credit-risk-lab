@@ -1,7 +1,10 @@
 {{ config(materialized='incremental', incremental_strategy='delete+insert', unique_key='vintage') }}
 {# Grain: one row per default episode (after the 9-month merge). Episodes starting before lgd_start_before, followed through
-   data_end. No LGD is computed here. loss_status rules are PROVISIONAL (first match wins, in the order given by the project owner):
-   defect > not_applicable > too_recent > zero cases > missing_components > observed. #}
+   data_end. No LGD is computed here. loss_status rules (FINAL, first match wins): defect (zero balance code 96 or settlement date),
+   not_applicable (outcome is not liquidated), too_recent, suspect_zero (reported 0 but not supported by complete components that
+   recompute to ~0 with non-zero net sales proceeds), true_zero (the other reported zeros), missing_components (reported loss or any
+   required component null), observed. MI and non-MI recoveries: NULL counts as 0 in the recompute. Cramdown costs are excluded
+   from the recompute (not in the guide's formula). #}
 {% set data_end_idx = ym_idx(var('data_end')) %}
 {% set req = var('loss_required_components') %}
 with e as (
@@ -50,9 +53,9 @@ select
     when end_zb_code = '96' or defect_settlement_date is not null then 'defect'
     when outcome <> 'liquidated' then 'not_applicable'
     when end_idx >= {{ data_end_idx }} - {{ var('too_recent_months') }} + 1 then 'too_recent'
-    when reported_actual_loss = 0 and {% for c in req %}{{ c }} is not null{{ ' and ' if not loop.last }}{% endfor %}
-         and abs(recomputed_actual_loss) <= {{ var('recon_tolerance_usd') }} and net_sales_proceeds <> 0 then 'true_zero'
-    when reported_actual_loss = 0 then 'suspect_zero'
+    when reported_actual_loss = 0 and not coalesce({% for c in req %}{{ c }} is not null and {% endfor %}abs(recomputed_actual_loss) <= {{ var('recon_tolerance_usd') }}
+         and net_sales_proceeds <> 0, false) then 'suspect_zero'
+    when reported_actual_loss = 0 then 'true_zero'
     when reported_actual_loss is null or {% for c in req %}{{ c }} is null{{ ' or ' if not loop.last }}{% endfor %} then 'missing_components'
     else 'observed' end as loss_status,
   (start_idx <= {{ ym_idx(var('covid_month')) }} and (end_idx is null or end_idx > {{ ym_idx(var('covid_month')) }})) as covid_overlap
