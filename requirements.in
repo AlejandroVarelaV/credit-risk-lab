@@ -2,6 +2,7 @@ duckdb
 dbt-duckdb
 pyyaml
 numpy
+scipy
 matplotlib
 pytest
 ruff

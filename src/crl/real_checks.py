@@ -39,24 +39,27 @@ def build(dst: Path, vintage: int, select: str) -> None:
     dbt_run.run_dbt(["run", "--select", select], "real", vintage=vintage, data_dir=dst, db=dst / "crl.duckdb")
 
 
+def verdict(res: dict, dst: Path) -> bool:
+    ok = res["identical"] and res["rows_full"] > 0  # an empty comparison is not a pass
+    print("  " + ("PASS" if ok else "FAIL"), res)
+    shutil.rmtree(dst, ignore_errors=True)
+    return ok
+
+
 def truncation(vintage: int, cutoff: str) -> bool:
     print(f"truncation test, vintage {vintage}, T = {cutoff}")
     dst = truncated_copy(vintage, cutoff.replace("-", ""), f"trunc_{vintage}_{cutoff}")
     build(dst, vintage, "+int_features_at_t")
-    res = leakcheck.compare(BASE / "crl.duckdb", dst / "crl.duckdb", "int_features_at_t", f"x.t_idx <= {config.ym_to_idx(cutoff)}", ["loan_id", "obs_date"])
-    print("  " + ("PASS" if res["identical"] else "FAIL"), res)
-    shutil.rmtree(dst, ignore_errors=True)
-    return res["identical"]
+    res = leakcheck.compare(BASE / "crl.duckdb", dst / "crl.duckdb", "int_features_at_t", f"x.vintage = {vintage} AND x.t_idx <= {config.ym_to_idx(cutoff)}", ["loan_id", "obs_date"])
+    return verdict(res, dst)
 
 
 def label(vintage: int) -> bool:
     print(f"label truncation test, vintage {vintage}: delete all performance after 2019-12")
     dst = truncated_copy(vintage, "201912", f"label_{vintage}")
     build(dst, vintage, "+mart_pd_panel")
-    res = leakcheck.compare(BASE / "crl.duckdb", dst / "crl.duckdb", "mart_pd_panel", "true", ["loan_id", "obs_date"])
-    print("  " + ("PASS" if res["identical"] else "FAIL"), res)
-    shutil.rmtree(dst, ignore_errors=True)
-    return res["identical"]
+    res = leakcheck.compare(BASE / "crl.duckdb", dst / "crl.duckdb", "mart_pd_panel", f"x.vintage = {vintage}", ["loan_id", "obs_date"])
+    return verdict(res, dst)
 
 
 def norm_status(s):
@@ -72,7 +75,7 @@ def reference(vintage: int) -> bool:
     con = config.connect(BASE / "crl.duckdb", BASE / "tmp" / "duck", read_only=True)
     sql: dict[str, list] = {}
     for loan, seq, s, e, t, zb, m in con.execute(
-            "select loan_id, episode_seq, start_idx, end_idx, end_type, end_zb_code, modified_in_episode from int_default_episodes order by 1, 2").fetchall():
+            "select loan_id, episode_seq, start_idx, end_idx, end_type, end_zb_code, modified_in_episode from int_default_episodes where vintage = ? order by 1, 2", [vintage]).fetchall():
         sql.setdefault(loan, []).append((seq, s, e, t, zb, m))
     con.close()
     con = config.connect(":memory:", BASE / "tmp" / "duck")
@@ -113,7 +116,7 @@ def reference(vintage: int) -> bool:
     sql_total = sum(len(v) for v in sql.values())
     print(f"reference check, vintage {vintage}: loans compared={loans}, episodes compared (reference)={episodes}, episodes in SQL={sql_total}, "
           f"mismatches={sum(mism.values())}, by type={mism or 'none'}")
-    return not mism and episodes == sql_total
+    return not mism and loans > 0 and episodes == sql_total
 
 
 if __name__ == "__main__":

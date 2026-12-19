@@ -7,6 +7,7 @@ select
   upb,
   case when status ~ '^[0-9]{1,3}$' then lpad(status, 2, '0') else status end as status,
   mod_flag,
+  disaster_flag,
   case when zb_code ~ '^[0-9]{1,2}$' then lpad(zb_code, 2, '0') else zb_code end as zb_code,
   {{ ym_date('zb_date') }} as zb_date,
   {{ ym_date('defect_settlement_date') }} as defect_settlement_date,

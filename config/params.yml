@@ -57,5 +57,13 @@ macro:
 expected_orig_per_vintage: 50000   # real data only
 profile_overrides:
   fixture:
+    id_year_exceptions: []
     data_end: "2021-06"
     expected_orig_per_vintage: null
+
+# Loans whose identifier year (PYYQnXXXXXXX) differs from the file vintage. The sample file is the authority for vintage membership; the docs do not
+# explain the difference. This is a count rule, on purpose without any identifier: in a listed vintage exactly `expected_mismatches` loans differ and
+# each one's first payment year equals its identifier year. Any other count, in any vintage, fails id_year_matches_vintage.
+id_year_exceptions:
+  - vintage: 2008
+    expected_mismatches: 1

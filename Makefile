@@ -3,7 +3,7 @@ PY      ?= .venv/bin/python
 PROFILE ?= real
 export PYTHONPATH := src:.
 
-.PHONY: fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
+.PHONY: report fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
 
 fixture:            ## synthetic, seeded fixture (raw zips + macro series) in data/fixture
 	$(PY) -m crl.fixture.generate
@@ -24,6 +24,9 @@ lint:
 	.venv/bin/ruff check .
 
 test: lint pytest   ## ruff + pytest (fixture based)
+
+report:             ## published tables with two-round suppression (reports/) and the generated README block
+	$(PY) -m crl.phase1_checks --profile $(PROFILE)
 
 figures:            ## Phase 1 step 4 (not built yet)
 	@echo "figures: NOT IMPLEMENTED in the synthetic stage" && exit 1

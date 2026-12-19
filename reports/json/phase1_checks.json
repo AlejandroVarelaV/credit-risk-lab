@@ -1,0 +1,2189 @@
+{
+ "min_cell": 30,
+ "cells": {
+  "harp.2005.loans": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2005.harp": {
+   "v": 0,
+   "m": null
+  },
+  "harp.2005.non_harp": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2005.dti_missing_harp": {
+   "v": 0,
+   "m": null
+  },
+  "harp.2005.dti_missing_non_harp": {
+   "v": 1532,
+   "m": null
+  },
+  "harp.2006.loans": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2006.harp": {
+   "v": 0,
+   "m": null
+  },
+  "harp.2006.non_harp": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2006.dti_missing_harp": {
+   "v": 0,
+   "m": null
+  },
+  "harp.2006.dti_missing_non_harp": {
+   "v": 1069,
+   "m": null
+  },
+  "harp.2007.loans": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2007.harp": {
+   "v": 0,
+   "m": null
+  },
+  "harp.2007.non_harp": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2007.dti_missing_harp": {
+   "v": 0,
+   "m": null
+  },
+  "harp.2007.dti_missing_non_harp": {
+   "v": 1124,
+   "m": null
+  },
+  "harp.2008.loans": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2008.harp": {
+   "v": 0,
+   "m": null
+  },
+  "harp.2008.non_harp": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2008.dti_missing_harp": {
+   "v": 0,
+   "m": null
+  },
+  "harp.2008.dti_missing_non_harp": {
+   "v": 1026,
+   "m": null
+  },
+  "harp.2009.loans": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2009.harp": {
+   "v": 5364,
+   "m": null
+  },
+  "harp.2009.non_harp": {
+   "v": 44636,
+   "m": null
+  },
+  "harp.2009.dti_missing_harp": {
+   "v": 5364,
+   "m": null
+  },
+  "harp.2009.dti_missing_non_harp": {
+   "v": 98,
+   "m": null
+  },
+  "harp.2010.loans": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2010.harp": {
+   "v": 14641,
+   "m": null
+  },
+  "harp.2010.non_harp": {
+   "v": 35359,
+   "m": null
+  },
+  "harp.2010.dti_missing_harp": {
+   "v": 14641,
+   "m": null
+  },
+  "harp.2010.dti_missing_non_harp": {
+   "v": null,
+   "m": "<30"
+  },
+  "harp.2011.loans": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2011.harp": {
+   "v": 15493,
+   "m": null
+  },
+  "harp.2011.non_harp": {
+   "v": 34507,
+   "m": null
+  },
+  "harp.2011.dti_missing_harp": {
+   "v": 15493,
+   "m": null
+  },
+  "harp.2011.dti_missing_non_harp": {
+   "v": null,
+   "m": "<30"
+  },
+  "harp.2012.loans": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2012.harp": {
+   "v": 17399,
+   "m": null
+  },
+  "harp.2012.non_harp": {
+   "v": 32601,
+   "m": null
+  },
+  "harp.2012.dti_missing_harp": {
+   "v": 17399,
+   "m": null
+  },
+  "harp.2012.dti_missing_non_harp": {
+   "v": null,
+   "m": "<30"
+  },
+  "harp.2013.loans": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2013.harp": {
+   "v": 14382,
+   "m": null
+  },
+  "harp.2013.non_harp": {
+   "v": 35618,
+   "m": null
+  },
+  "harp.2013.dti_missing_harp": {
+   "v": 14382,
+   "m": null
+  },
+  "harp.2013.dti_missing_non_harp": {
+   "v": null,
+   "m": "<30"
+  },
+  "harp.2014.loans": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2014.harp": {
+   "v": 7307,
+   "m": null
+  },
+  "harp.2014.non_harp": {
+   "v": 42693,
+   "m": null
+  },
+  "harp.2014.dti_missing_harp": {
+   "v": 7307,
+   "m": null
+  },
+  "harp.2014.dti_missing_non_harp": {
+   "v": null,
+   "m": "<30"
+  },
+  "harp.2015.loans": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2015.harp": {
+   "v": 4017,
+   "m": null
+  },
+  "harp.2015.non_harp": {
+   "v": 45983,
+   "m": null
+  },
+  "harp.2015.dti_missing_harp": {
+   "v": 4017,
+   "m": null
+  },
+  "harp.2015.dti_missing_non_harp": {
+   "v": null,
+   "m": "<30"
+  },
+  "harp.2016.loans": {
+   "v": 50000,
+   "m": null
+  },
+  "harp.2016.harp": {
+   "v": 2525,
+   "m": null
+  },
+  "harp.2016.non_harp": {
+   "v": 47475,
+   "m": null
+  },
+  "harp.2016.dti_missing_harp": {
+   "v": 2525,
+   "m": null
+  },
+  "harp.2016.dti_missing_non_harp": {
+   "v": null,
+   "m": "<30"
+  },
+  "harp.all.loans": {
+   "v": 600000,
+   "m": null
+  },
+  "harp.all.harp": {
+   "v": 81128,
+   "m": null
+  },
+  "harp.all.non_harp": {
+   "v": 518872,
+   "m": null
+  },
+  "harp.all.dti_missing_harp": {
+   "v": 81128,
+   "m": null
+  },
+  "harp.all.dti_missing_non_harp": {
+   "v": 4886,
+   "m": null
+  },
+  "dis.2016.Y.liquidated": {
+   "v": null,
+   "m": "s"
+  },
+  "dis.2016.Y.prepaid": {
+   "v": null,
+   "m": "<30"
+  },
+  "dis.2016.Y.cured": {
+   "v": null,
+   "m": "s"
+  },
+  "dis.2016.Y.censored_unresolved": {
+   "v": null,
+   "m": "s"
+  },
+  "dis.2016.Y.all": {
+   "v": 156,
+   "m": null
+  },
+  "dis.2016.N.liquidated": {
+   "v": null,
+   "m": "s"
+  },
+  "dis.2016.N.prepaid": {
+   "v": null,
+   "m": "s"
+  },
+  "dis.2016.N.cured": {
+   "v": null,
+   "m": "s"
+  },
+  "dis.2016.N.censored_unresolved": {
+   "v": null,
+   "m": "s"
+  },
+  "dis.2016.N.all": {
+   "v": 1338,
+   "m": null
+  },
+  "dis.2016.all.liquidated": {
+   "v": 442,
+   "m": null
+  },
+  "dis.2016.all.prepaid": {
+   "v": 287,
+   "m": null
+  },
+  "dis.2016.all.cured": {
+   "v": 663,
+   "m": null
+  },
+  "dis.2016.all.censored_unresolved": {
+   "v": 102,
+   "m": null
+  },
+  "dis.2016.all.all": {
+   "v": 1494,
+   "m": null
+  },
+  "dis.2017.Y.liquidated": {
+   "v": 57,
+   "m": null
+  },
+  "dis.2017.Y.prepaid": {
+   "v": 92,
+   "m": null
+  },
+  "dis.2017.Y.cured": {
+   "v": 448,
+   "m": null
+  },
+  "dis.2017.Y.censored_unresolved": {
+   "v": 60,
+   "m": null
+  },
+  "dis.2017.Y.all": {
+   "v": 657,
+   "m": null
+  },
+  "dis.2017.N.liquidated": {
+   "v": 303,
+   "m": null
+  },
+  "dis.2017.N.prepaid": {
+   "v": 321,
+   "m": null
+  },
+  "dis.2017.N.cured": {
+   "v": 618,
+   "m": null
+  },
+  "dis.2017.N.censored_unresolved": {
+   "v": 89,
+   "m": null
+  },
+  "dis.2017.N.all": {
+   "v": 1331,
+   "m": null
+  },
+  "dis.2017.all.liquidated": {
+   "v": 360,
+   "m": null
+  },
+  "dis.2017.all.prepaid": {
+   "v": 413,
+   "m": null
+  },
+  "dis.2017.all.cured": {
+   "v": 1066,
+   "m": null
+  },
+  "dis.2017.all.censored_unresolved": {
+   "v": 149,
+   "m": null
+  },
+  "dis.2017.all.all": {
+   "v": 1988,
+   "m": null
+  },
+  "dis.2018.Y.liquidated": {
+   "v": 37,
+   "m": null
+  },
+  "dis.2018.Y.prepaid": {
+   "v": 52,
+   "m": null
+  },
+  "dis.2018.Y.cured": {
+   "v": 168,
+   "m": null
+  },
+  "dis.2018.Y.censored_unresolved": {
+   "v": 58,
+   "m": null
+  },
+  "dis.2018.Y.all": {
+   "v": 315,
+   "m": null
+  },
+  "dis.2018.N.liquidated": {
+   "v": 225,
+   "m": null
+  },
+  "dis.2018.N.prepaid": {
+   "v": 310,
+   "m": null
+  },
+  "dis.2018.N.cured": {
+   "v": 445,
+   "m": null
+  },
+  "dis.2018.N.censored_unresolved": {
+   "v": 66,
+   "m": null
+  },
+  "dis.2018.N.all": {
+   "v": 1046,
+   "m": null
+  },
+  "dis.2018.all.liquidated": {
+   "v": 262,
+   "m": null
+  },
+  "dis.2018.all.prepaid": {
+   "v": 362,
+   "m": null
+  },
+  "dis.2018.all.cured": {
+   "v": 613,
+   "m": null
+  },
+  "dis.2018.all.censored_unresolved": {
+   "v": 124,
+   "m": null
+  },
+  "dis.2018.all.all": {
+   "v": 1361,
+   "m": null
+  },
+  "pd.2016.rows": {
+   "v": 1051562,
+   "m": null
+  },
+  "pd.2016.flag": {
+   "v": 1133,
+   "m": null
+  },
+  "pd.2016.noflag": {
+   "v": 5477,
+   "m": null
+  },
+  "pd.2016.defaults": {
+   "v": 6610,
+   "m": null
+  },
+  "pd.2016.nodefault": {
+   "v": 1044952,
+   "m": null
+  },
+  "pd.2017.rows": {
+   "v": 1008758,
+   "m": null
+  },
+  "pd.2017.flag": {
+   "v": 2510,
+   "m": null
+  },
+  "pd.2017.noflag": {
+   "v": 4913,
+   "m": null
+  },
+  "pd.2017.defaults": {
+   "v": 7423,
+   "m": null
+  },
+  "pd.2017.nodefault": {
+   "v": 1001335,
+   "m": null
+  },
+  "pd.2018.rows": {
+   "v": 899809,
+   "m": null
+  },
+  "pd.2018.flag": {
+   "v": 1018,
+   "m": null
+  },
+  "pd.2018.noflag": {
+   "v": 3729,
+   "m": null
+  },
+  "pd.2018.defaults": {
+   "v": 4747,
+   "m": null
+  },
+  "pd.2018.nodefault": {
+   "v": 895062,
+   "m": null
+  },
+  "lgd.liquidated.loss": {
+   "v": 14492,
+   "m": null
+  },
+  "lgd.liquidated.defect": {
+   "v": 1132,
+   "m": null
+  },
+  "lgd.liquidated.not_applicable": {
+   "v": 0,
+   "m": null
+  },
+  "lgd.liquidated.all": {
+   "v": 15624,
+   "m": null
+  },
+  "lgd.other.loss": {
+   "v": 0,
+   "m": null
+  },
+  "lgd.other.defect": {
+   "v": 1009,
+   "m": null
+  },
+  "lgd.other.not_applicable": {
+   "v": 17636,
+   "m": null
+  },
+  "lgd.other.all": {
+   "v": 18645,
+   "m": null
+  },
+  "lgd.all.loss": {
+   "v": 14492,
+   "m": null
+  },
+  "lgd.all.defect": {
+   "v": 2141,
+   "m": null
+  },
+  "lgd.all.not_applicable": {
+   "v": 17636,
+   "m": null
+  },
+  "lgd.all.all": {
+   "v": 34269,
+   "m": null
+  },
+  "cen.2005.candidates": {
+   "v": 1229982,
+   "m": null
+  },
+  "cen.2005.both": {
+   "v": 1382,
+   "m": null
+  },
+  "cen.2005.other": {
+   "v": 1228600,
+   "m": null
+  },
+  "cen.2006.candidates": {
+   "v": 1011333,
+   "m": null
+  },
+  "cen.2006.both": {
+   "v": 1969,
+   "m": null
+  },
+  "cen.2006.other": {
+   "v": 1009364,
+   "m": null
+  },
+  "cen.2007.candidates": {
+   "v": 936553,
+   "m": null
+  },
+  "cen.2007.both": {
+   "v": 2496,
+   "m": null
+  },
+  "cen.2007.other": {
+   "v": 934057,
+   "m": null
+  },
+  "cen.2008.candidates": {
+   "v": 759096,
+   "m": null
+  },
+  "cen.2008.both": {
+   "v": 1445,
+   "m": null
+  },
+  "cen.2008.other": {
+   "v": 757651,
+   "m": null
+  },
+  "cen.2009.candidates": {
+   "v": 927344,
+   "m": null
+  },
+  "cen.2009.both": {
+   "v": 562,
+   "m": null
+  },
+  "cen.2009.other": {
+   "v": 926782,
+   "m": null
+  },
+  "cen.2010.candidates": {
+   "v": 950690,
+   "m": null
+  },
+  "cen.2010.both": {
+   "v": 375,
+   "m": null
+  },
+  "cen.2010.other": {
+   "v": 950315,
+   "m": null
+  },
+  "cen.2011.candidates": {
+   "v": 932453,
+   "m": null
+  },
+  "cen.2011.both": {
+   "v": 445,
+   "m": null
+  },
+  "cen.2011.other": {
+   "v": 932008,
+   "m": null
+  },
+  "cen.2012.candidates": {
+   "v": 1027700,
+   "m": null
+  },
+  "cen.2012.both": {
+   "v": 317,
+   "m": null
+  },
+  "cen.2012.other": {
+   "v": 1027383,
+   "m": null
+  },
+  "cen.2013.candidates": {
+   "v": 894950,
+   "m": null
+  },
+  "cen.2013.both": {
+   "v": 235,
+   "m": null
+  },
+  "cen.2013.other": {
+   "v": 894715,
+   "m": null
+  },
+  "cen.2014.candidates": {
+   "v": 693494,
+   "m": null
+  },
+  "cen.2014.both": {
+   "v": 234,
+   "m": null
+  },
+  "cen.2014.other": {
+   "v": 693260,
+   "m": null
+  },
+  "cen.2015.candidates": {
+   "v": 596548,
+   "m": null
+  },
+  "cen.2015.both": {
+   "v": 83,
+   "m": null
+  },
+  "cen.2015.other": {
+   "v": 596465,
+   "m": null
+  },
+  "cen.2016.candidates": {
+   "v": 465190,
+   "m": null
+  },
+  "cen.2016.both": {
+   "v": 141,
+   "m": null
+  },
+  "cen.2016.other": {
+   "v": 465049,
+   "m": null
+  },
+  "cen.all.candidates": {
+   "v": 10425333,
+   "m": null
+  },
+  "cen.all.both": {
+   "v": 9684,
+   "m": null
+  },
+  "cen.all.other": {
+   "v": 10415649,
+   "m": null
+  }
+ },
+ "relations": [
+  [
+   "harp.2005.loans",
+   [
+    "harp.2005.harp",
+    "harp.2005.non_harp"
+   ]
+  ],
+  [
+   "harp.2005.harp",
+   [
+    "harp.2005.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.2006.loans",
+   [
+    "harp.2006.harp",
+    "harp.2006.non_harp"
+   ]
+  ],
+  [
+   "harp.2006.harp",
+   [
+    "harp.2006.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.2007.loans",
+   [
+    "harp.2007.harp",
+    "harp.2007.non_harp"
+   ]
+  ],
+  [
+   "harp.2007.harp",
+   [
+    "harp.2007.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.2008.loans",
+   [
+    "harp.2008.harp",
+    "harp.2008.non_harp"
+   ]
+  ],
+  [
+   "harp.2008.harp",
+   [
+    "harp.2008.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.2009.loans",
+   [
+    "harp.2009.harp",
+    "harp.2009.non_harp"
+   ]
+  ],
+  [
+   "harp.2009.harp",
+   [
+    "harp.2009.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.2010.loans",
+   [
+    "harp.2010.harp",
+    "harp.2010.non_harp"
+   ]
+  ],
+  [
+   "harp.2010.harp",
+   [
+    "harp.2010.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.2011.loans",
+   [
+    "harp.2011.harp",
+    "harp.2011.non_harp"
+   ]
+  ],
+  [
+   "harp.2011.harp",
+   [
+    "harp.2011.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.2012.loans",
+   [
+    "harp.2012.harp",
+    "harp.2012.non_harp"
+   ]
+  ],
+  [
+   "harp.2012.harp",
+   [
+    "harp.2012.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.2013.loans",
+   [
+    "harp.2013.harp",
+    "harp.2013.non_harp"
+   ]
+  ],
+  [
+   "harp.2013.harp",
+   [
+    "harp.2013.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.2014.loans",
+   [
+    "harp.2014.harp",
+    "harp.2014.non_harp"
+   ]
+  ],
+  [
+   "harp.2014.harp",
+   [
+    "harp.2014.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.2015.loans",
+   [
+    "harp.2015.harp",
+    "harp.2015.non_harp"
+   ]
+  ],
+  [
+   "harp.2015.harp",
+   [
+    "harp.2015.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.2016.loans",
+   [
+    "harp.2016.harp",
+    "harp.2016.non_harp"
+   ]
+  ],
+  [
+   "harp.2016.harp",
+   [
+    "harp.2016.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.all.loans",
+   [
+    "harp.2005.loans",
+    "harp.2006.loans",
+    "harp.2007.loans",
+    "harp.2008.loans",
+    "harp.2009.loans",
+    "harp.2010.loans",
+    "harp.2011.loans",
+    "harp.2012.loans",
+    "harp.2013.loans",
+    "harp.2014.loans",
+    "harp.2015.loans",
+    "harp.2016.loans"
+   ]
+  ],
+  [
+   "harp.all.harp",
+   [
+    "harp.2005.harp",
+    "harp.2006.harp",
+    "harp.2007.harp",
+    "harp.2008.harp",
+    "harp.2009.harp",
+    "harp.2010.harp",
+    "harp.2011.harp",
+    "harp.2012.harp",
+    "harp.2013.harp",
+    "harp.2014.harp",
+    "harp.2015.harp",
+    "harp.2016.harp"
+   ]
+  ],
+  [
+   "harp.all.non_harp",
+   [
+    "harp.2005.non_harp",
+    "harp.2006.non_harp",
+    "harp.2007.non_harp",
+    "harp.2008.non_harp",
+    "harp.2009.non_harp",
+    "harp.2010.non_harp",
+    "harp.2011.non_harp",
+    "harp.2012.non_harp",
+    "harp.2013.non_harp",
+    "harp.2014.non_harp",
+    "harp.2015.non_harp",
+    "harp.2016.non_harp"
+   ]
+  ],
+  [
+   "harp.all.dti_missing_harp",
+   [
+    "harp.2005.dti_missing_harp",
+    "harp.2006.dti_missing_harp",
+    "harp.2007.dti_missing_harp",
+    "harp.2008.dti_missing_harp",
+    "harp.2009.dti_missing_harp",
+    "harp.2010.dti_missing_harp",
+    "harp.2011.dti_missing_harp",
+    "harp.2012.dti_missing_harp",
+    "harp.2013.dti_missing_harp",
+    "harp.2014.dti_missing_harp",
+    "harp.2015.dti_missing_harp",
+    "harp.2016.dti_missing_harp"
+   ]
+  ],
+  [
+   "harp.all.dti_missing_non_harp",
+   [
+    "harp.2005.dti_missing_non_harp",
+    "harp.2006.dti_missing_non_harp",
+    "harp.2007.dti_missing_non_harp",
+    "harp.2008.dti_missing_non_harp",
+    "harp.2009.dti_missing_non_harp",
+    "harp.2010.dti_missing_non_harp",
+    "harp.2011.dti_missing_non_harp",
+    "harp.2012.dti_missing_non_harp",
+    "harp.2013.dti_missing_non_harp",
+    "harp.2014.dti_missing_non_harp",
+    "harp.2015.dti_missing_non_harp",
+    "harp.2016.dti_missing_non_harp"
+   ]
+  ],
+  [
+   "dis.2016.Y.all",
+   [
+    "dis.2016.Y.liquidated",
+    "dis.2016.Y.prepaid",
+    "dis.2016.Y.cured",
+    "dis.2016.Y.censored_unresolved"
+   ]
+  ],
+  [
+   "dis.2016.N.all",
+   [
+    "dis.2016.N.liquidated",
+    "dis.2016.N.prepaid",
+    "dis.2016.N.cured",
+    "dis.2016.N.censored_unresolved"
+   ]
+  ],
+  [
+   "dis.2016.all.liquidated",
+   [
+    "dis.2016.Y.liquidated",
+    "dis.2016.N.liquidated"
+   ]
+  ],
+  [
+   "dis.2016.all.prepaid",
+   [
+    "dis.2016.Y.prepaid",
+    "dis.2016.N.prepaid"
+   ]
+  ],
+  [
+   "dis.2016.all.cured",
+   [
+    "dis.2016.Y.cured",
+    "dis.2016.N.cured"
+   ]
+  ],
+  [
+   "dis.2016.all.censored_unresolved",
+   [
+    "dis.2016.Y.censored_unresolved",
+    "dis.2016.N.censored_unresolved"
+   ]
+  ],
+  [
+   "dis.2016.all.all",
+   [
+    "dis.2016.Y.all",
+    "dis.2016.N.all"
+   ]
+  ],
+  [
+   "dis.2016.all.all",
+   [
+    "dis.2016.all.liquidated",
+    "dis.2016.all.prepaid",
+    "dis.2016.all.cured",
+    "dis.2016.all.censored_unresolved"
+   ]
+  ],
+  [
+   "dis.2017.Y.all",
+   [
+    "dis.2017.Y.liquidated",
+    "dis.2017.Y.prepaid",
+    "dis.2017.Y.cured",
+    "dis.2017.Y.censored_unresolved"
+   ]
+  ],
+  [
+   "dis.2017.N.all",
+   [
+    "dis.2017.N.liquidated",
+    "dis.2017.N.prepaid",
+    "dis.2017.N.cured",
+    "dis.2017.N.censored_unresolved"
+   ]
+  ],
+  [
+   "dis.2017.all.liquidated",
+   [
+    "dis.2017.Y.liquidated",
+    "dis.2017.N.liquidated"
+   ]
+  ],
+  [
+   "dis.2017.all.prepaid",
+   [
+    "dis.2017.Y.prepaid",
+    "dis.2017.N.prepaid"
+   ]
+  ],
+  [
+   "dis.2017.all.cured",
+   [
+    "dis.2017.Y.cured",
+    "dis.2017.N.cured"
+   ]
+  ],
+  [
+   "dis.2017.all.censored_unresolved",
+   [
+    "dis.2017.Y.censored_unresolved",
+    "dis.2017.N.censored_unresolved"
+   ]
+  ],
+  [
+   "dis.2017.all.all",
+   [
+    "dis.2017.Y.all",
+    "dis.2017.N.all"
+   ]
+  ],
+  [
+   "dis.2017.all.all",
+   [
+    "dis.2017.all.liquidated",
+    "dis.2017.all.prepaid",
+    "dis.2017.all.cured",
+    "dis.2017.all.censored_unresolved"
+   ]
+  ],
+  [
+   "dis.2018.Y.all",
+   [
+    "dis.2018.Y.liquidated",
+    "dis.2018.Y.prepaid",
+    "dis.2018.Y.cured",
+    "dis.2018.Y.censored_unresolved"
+   ]
+  ],
+  [
+   "dis.2018.N.all",
+   [
+    "dis.2018.N.liquidated",
+    "dis.2018.N.prepaid",
+    "dis.2018.N.cured",
+    "dis.2018.N.censored_unresolved"
+   ]
+  ],
+  [
+   "dis.2018.all.liquidated",
+   [
+    "dis.2018.Y.liquidated",
+    "dis.2018.N.liquidated"
+   ]
+  ],
+  [
+   "dis.2018.all.prepaid",
+   [
+    "dis.2018.Y.prepaid",
+    "dis.2018.N.prepaid"
+   ]
+  ],
+  [
+   "dis.2018.all.cured",
+   [
+    "dis.2018.Y.cured",
+    "dis.2018.N.cured"
+   ]
+  ],
+  [
+   "dis.2018.all.censored_unresolved",
+   [
+    "dis.2018.Y.censored_unresolved",
+    "dis.2018.N.censored_unresolved"
+   ]
+  ],
+  [
+   "dis.2018.all.all",
+   [
+    "dis.2018.Y.all",
+    "dis.2018.N.all"
+   ]
+  ],
+  [
+   "dis.2018.all.all",
+   [
+    "dis.2018.all.liquidated",
+    "dis.2018.all.prepaid",
+    "dis.2018.all.cured",
+    "dis.2018.all.censored_unresolved"
+   ]
+  ],
+  [
+   "pd.2016.defaults",
+   [
+    "pd.2016.flag",
+    "pd.2016.noflag"
+   ]
+  ],
+  [
+   "pd.2016.rows",
+   [
+    "pd.2016.defaults",
+    "pd.2016.nodefault"
+   ]
+  ],
+  [
+   "pd.2017.defaults",
+   [
+    "pd.2017.flag",
+    "pd.2017.noflag"
+   ]
+  ],
+  [
+   "pd.2017.rows",
+   [
+    "pd.2017.defaults",
+    "pd.2017.nodefault"
+   ]
+  ],
+  [
+   "pd.2018.defaults",
+   [
+    "pd.2018.flag",
+    "pd.2018.noflag"
+   ]
+  ],
+  [
+   "pd.2018.rows",
+   [
+    "pd.2018.defaults",
+    "pd.2018.nodefault"
+   ]
+  ],
+  [
+   "lgd.liquidated.all",
+   [
+    "lgd.liquidated.loss",
+    "lgd.liquidated.defect",
+    "lgd.liquidated.not_applicable"
+   ]
+  ],
+  [
+   "lgd.other.all",
+   [
+    "lgd.other.loss",
+    "lgd.other.defect",
+    "lgd.other.not_applicable"
+   ]
+  ],
+  [
+   "lgd.all.loss",
+   [
+    "lgd.liquidated.loss",
+    "lgd.other.loss"
+   ]
+  ],
+  [
+   "lgd.all.defect",
+   [
+    "lgd.liquidated.defect",
+    "lgd.other.defect"
+   ]
+  ],
+  [
+   "lgd.all.not_applicable",
+   [
+    "lgd.liquidated.not_applicable",
+    "lgd.other.not_applicable"
+   ]
+  ],
+  [
+   "lgd.all.all",
+   [
+    "lgd.liquidated.all",
+    "lgd.other.all"
+   ]
+  ],
+  [
+   "lgd.all.all",
+   [
+    "lgd.all.loss",
+    "lgd.all.defect",
+    "lgd.all.not_applicable"
+   ]
+  ],
+  [
+   "cen.2005.candidates",
+   [
+    "cen.2005.both",
+    "cen.2005.other"
+   ]
+  ],
+  [
+   "cen.2006.candidates",
+   [
+    "cen.2006.both",
+    "cen.2006.other"
+   ]
+  ],
+  [
+   "cen.2007.candidates",
+   [
+    "cen.2007.both",
+    "cen.2007.other"
+   ]
+  ],
+  [
+   "cen.2008.candidates",
+   [
+    "cen.2008.both",
+    "cen.2008.other"
+   ]
+  ],
+  [
+   "cen.2009.candidates",
+   [
+    "cen.2009.both",
+    "cen.2009.other"
+   ]
+  ],
+  [
+   "cen.2010.candidates",
+   [
+    "cen.2010.both",
+    "cen.2010.other"
+   ]
+  ],
+  [
+   "cen.2011.candidates",
+   [
+    "cen.2011.both",
+    "cen.2011.other"
+   ]
+  ],
+  [
+   "cen.2012.candidates",
+   [
+    "cen.2012.both",
+    "cen.2012.other"
+   ]
+  ],
+  [
+   "cen.2013.candidates",
+   [
+    "cen.2013.both",
+    "cen.2013.other"
+   ]
+  ],
+  [
+   "cen.2014.candidates",
+   [
+    "cen.2014.both",
+    "cen.2014.other"
+   ]
+  ],
+  [
+   "cen.2015.candidates",
+   [
+    "cen.2015.both",
+    "cen.2015.other"
+   ]
+  ],
+  [
+   "cen.2016.candidates",
+   [
+    "cen.2016.both",
+    "cen.2016.other"
+   ]
+  ],
+  [
+   "cen.all.candidates",
+   [
+    "cen.2005.candidates",
+    "cen.2006.candidates",
+    "cen.2007.candidates",
+    "cen.2008.candidates",
+    "cen.2009.candidates",
+    "cen.2010.candidates",
+    "cen.2011.candidates",
+    "cen.2012.candidates",
+    "cen.2013.candidates",
+    "cen.2014.candidates",
+    "cen.2015.candidates",
+    "cen.2016.candidates"
+   ]
+  ],
+  [
+   "cen.all.both",
+   [
+    "cen.2005.both",
+    "cen.2006.both",
+    "cen.2007.both",
+    "cen.2008.both",
+    "cen.2009.both",
+    "cen.2010.both",
+    "cen.2011.both",
+    "cen.2012.both",
+    "cen.2013.both",
+    "cen.2014.both",
+    "cen.2015.both",
+    "cen.2016.both"
+   ]
+  ],
+  [
+   "cen.all.other",
+   [
+    "cen.2005.other",
+    "cen.2006.other",
+    "cen.2007.other",
+    "cen.2008.other",
+    "cen.2009.other",
+    "cen.2010.other",
+    "cen.2011.other",
+    "cen.2012.other",
+    "cen.2013.other",
+    "cen.2014.other",
+    "cen.2015.other",
+    "cen.2016.other"
+   ]
+  ],
+  [
+   "cen.all.candidates",
+   [
+    "cen.all.both",
+    "cen.all.other"
+   ]
+  ]
+ ],
+ "tables": [
+  {
+   "title": "HARP indicator and missing DTI by vintage (loans)",
+   "note": "HARP = `harp_indicator` Y (Relief Refinance). The guide says DTI is Not Available for all HARP loans.",
+   "columns": [
+    "vintage",
+    "loans",
+    "HARP",
+    "non-HARP",
+    "DTI missing, HARP",
+    "DTI missing, non-HARP"
+   ],
+   "rows": [
+    [
+     "2005",
+     {
+      "cell": "harp.2005.loans"
+     },
+     {
+      "cell": "harp.2005.harp"
+     },
+     {
+      "cell": "harp.2005.non_harp"
+     },
+     {
+      "cell": "harp.2005.dti_missing_harp"
+     },
+     {
+      "cell": "harp.2005.dti_missing_non_harp"
+     }
+    ],
+    [
+     "2006",
+     {
+      "cell": "harp.2006.loans"
+     },
+     {
+      "cell": "harp.2006.harp"
+     },
+     {
+      "cell": "harp.2006.non_harp"
+     },
+     {
+      "cell": "harp.2006.dti_missing_harp"
+     },
+     {
+      "cell": "harp.2006.dti_missing_non_harp"
+     }
+    ],
+    [
+     "2007",
+     {
+      "cell": "harp.2007.loans"
+     },
+     {
+      "cell": "harp.2007.harp"
+     },
+     {
+      "cell": "harp.2007.non_harp"
+     },
+     {
+      "cell": "harp.2007.dti_missing_harp"
+     },
+     {
+      "cell": "harp.2007.dti_missing_non_harp"
+     }
+    ],
+    [
+     "2008",
+     {
+      "cell": "harp.2008.loans"
+     },
+     {
+      "cell": "harp.2008.harp"
+     },
+     {
+      "cell": "harp.2008.non_harp"
+     },
+     {
+      "cell": "harp.2008.dti_missing_harp"
+     },
+     {
+      "cell": "harp.2008.dti_missing_non_harp"
+     }
+    ],
+    [
+     "2009",
+     {
+      "cell": "harp.2009.loans"
+     },
+     {
+      "cell": "harp.2009.harp"
+     },
+     {
+      "cell": "harp.2009.non_harp"
+     },
+     {
+      "cell": "harp.2009.dti_missing_harp"
+     },
+     {
+      "cell": "harp.2009.dti_missing_non_harp"
+     }
+    ],
+    [
+     "2010",
+     {
+      "cell": "harp.2010.loans"
+     },
+     {
+      "cell": "harp.2010.harp"
+     },
+     {
+      "cell": "harp.2010.non_harp"
+     },
+     {
+      "cell": "harp.2010.dti_missing_harp"
+     },
+     {
+      "cell": "harp.2010.dti_missing_non_harp"
+     }
+    ],
+    [
+     "2011",
+     {
+      "cell": "harp.2011.loans"
+     },
+     {
+      "cell": "harp.2011.harp"
+     },
+     {
+      "cell": "harp.2011.non_harp"
+     },
+     {
+      "cell": "harp.2011.dti_missing_harp"
+     },
+     {
+      "cell": "harp.2011.dti_missing_non_harp"
+     }
+    ],
+    [
+     "2012",
+     {
+      "cell": "harp.2012.loans"
+     },
+     {
+      "cell": "harp.2012.harp"
+     },
+     {
+      "cell": "harp.2012.non_harp"
+     },
+     {
+      "cell": "harp.2012.dti_missing_harp"
+     },
+     {
+      "cell": "harp.2012.dti_missing_non_harp"
+     }
+    ],
+    [
+     "2013",
+     {
+      "cell": "harp.2013.loans"
+     },
+     {
+      "cell": "harp.2013.harp"
+     },
+     {
+      "cell": "harp.2013.non_harp"
+     },
+     {
+      "cell": "harp.2013.dti_missing_harp"
+     },
+     {
+      "cell": "harp.2013.dti_missing_non_harp"
+     }
+    ],
+    [
+     "2014",
+     {
+      "cell": "harp.2014.loans"
+     },
+     {
+      "cell": "harp.2014.harp"
+     },
+     {
+      "cell": "harp.2014.non_harp"
+     },
+     {
+      "cell": "harp.2014.dti_missing_harp"
+     },
+     {
+      "cell": "harp.2014.dti_missing_non_harp"
+     }
+    ],
+    [
+     "2015",
+     {
+      "cell": "harp.2015.loans"
+     },
+     {
+      "cell": "harp.2015.harp"
+     },
+     {
+      "cell": "harp.2015.non_harp"
+     },
+     {
+      "cell": "harp.2015.dti_missing_harp"
+     },
+     {
+      "cell": "harp.2015.dti_missing_non_harp"
+     }
+    ],
+    [
+     "2016",
+     {
+      "cell": "harp.2016.loans"
+     },
+     {
+      "cell": "harp.2016.harp"
+     },
+     {
+      "cell": "harp.2016.non_harp"
+     },
+     {
+      "cell": "harp.2016.dti_missing_harp"
+     },
+     {
+      "cell": "harp.2016.dti_missing_non_harp"
+     }
+    ],
+    [
+     "all",
+     {
+      "cell": "harp.all.loans"
+     },
+     {
+      "cell": "harp.all.harp"
+     },
+     {
+      "cell": "harp.all.non_harp"
+     },
+     {
+      "cell": "harp.all.dti_missing_harp"
+     },
+     {
+      "cell": "harp.all.dti_missing_non_harp"
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Default episodes starting 2016-2018: disaster flag by outcome",
+   "note": "Flag Y: `Delinquency Due to Disaster` is Y in at least one month of the (merged) episode.",
+   "columns": [
+    "default year",
+    "disaster flag",
+    "liquidated",
+    "prepaid",
+    "cured",
+    "censored or unresolved",
+    "all"
+   ],
+   "rows": [
+    [
+     "2016",
+     "Y",
+     {
+      "cell": "dis.2016.Y.liquidated"
+     },
+     {
+      "cell": "dis.2016.Y.prepaid"
+     },
+     {
+      "cell": "dis.2016.Y.cured"
+     },
+     {
+      "cell": "dis.2016.Y.censored_unresolved"
+     },
+     {
+      "cell": "dis.2016.Y.all"
+     }
+    ],
+    [
+     "2016",
+     "no",
+     {
+      "cell": "dis.2016.N.liquidated"
+     },
+     {
+      "cell": "dis.2016.N.prepaid"
+     },
+     {
+      "cell": "dis.2016.N.cured"
+     },
+     {
+      "cell": "dis.2016.N.censored_unresolved"
+     },
+     {
+      "cell": "dis.2016.N.all"
+     }
+    ],
+    [
+     "2016",
+     "all",
+     {
+      "cell": "dis.2016.all.liquidated"
+     },
+     {
+      "cell": "dis.2016.all.prepaid"
+     },
+     {
+      "cell": "dis.2016.all.cured"
+     },
+     {
+      "cell": "dis.2016.all.censored_unresolved"
+     },
+     {
+      "cell": "dis.2016.all.all"
+     }
+    ],
+    [
+     "2017",
+     "Y",
+     {
+      "cell": "dis.2017.Y.liquidated"
+     },
+     {
+      "cell": "dis.2017.Y.prepaid"
+     },
+     {
+      "cell": "dis.2017.Y.cured"
+     },
+     {
+      "cell": "dis.2017.Y.censored_unresolved"
+     },
+     {
+      "cell": "dis.2017.Y.all"
+     }
+    ],
+    [
+     "2017",
+     "no",
+     {
+      "cell": "dis.2017.N.liquidated"
+     },
+     {
+      "cell": "dis.2017.N.prepaid"
+     },
+     {
+      "cell": "dis.2017.N.cured"
+     },
+     {
+      "cell": "dis.2017.N.censored_unresolved"
+     },
+     {
+      "cell": "dis.2017.N.all"
+     }
+    ],
+    [
+     "2017",
+     "all",
+     {
+      "cell": "dis.2017.all.liquidated"
+     },
+     {
+      "cell": "dis.2017.all.prepaid"
+     },
+     {
+      "cell": "dis.2017.all.cured"
+     },
+     {
+      "cell": "dis.2017.all.censored_unresolved"
+     },
+     {
+      "cell": "dis.2017.all.all"
+     }
+    ],
+    [
+     "2018",
+     "Y",
+     {
+      "cell": "dis.2018.Y.liquidated"
+     },
+     {
+      "cell": "dis.2018.Y.prepaid"
+     },
+     {
+      "cell": "dis.2018.Y.cured"
+     },
+     {
+      "cell": "dis.2018.Y.censored_unresolved"
+     },
+     {
+      "cell": "dis.2018.Y.all"
+     }
+    ],
+    [
+     "2018",
+     "no",
+     {
+      "cell": "dis.2018.N.liquidated"
+     },
+     {
+      "cell": "dis.2018.N.prepaid"
+     },
+     {
+      "cell": "dis.2018.N.cured"
+     },
+     {
+      "cell": "dis.2018.N.censored_unresolved"
+     },
+     {
+      "cell": "dis.2018.N.all"
+     }
+    ],
+    [
+     "2018",
+     "all",
+     {
+      "cell": "dis.2018.all.liquidated"
+     },
+     {
+      "cell": "dis.2018.all.prepaid"
+     },
+     {
+      "cell": "dis.2018.all.cured"
+     },
+     {
+      "cell": "dis.2018.all.censored_unresolved"
+     },
+     {
+      "cell": "dis.2018.all.all"
+     }
+    ]
+   ]
+  },
+  {
+   "title": "default_12m by observation year, split by the disaster flag of the default episode (loan-quarters)",
+   "note": "The episode is the first one starting in t+1..t+12. The flag looks at the whole episode. Rates are % of all rows of the year.",
+   "columns": [
+    "year",
+    "rows",
+    "defaults",
+    "rate %",
+    "flag Y",
+    "rate %",
+    "no flag",
+    "rate %"
+   ],
+   "rows": [
+    [
+     "2016",
+     {
+      "cell": "pd.2016.rows"
+     },
+     {
+      "cell": "pd.2016.defaults"
+     },
+     {
+      "rate": [
+       "pd.2016.defaults",
+       "pd.2016.rows"
+      ]
+     },
+     {
+      "cell": "pd.2016.flag"
+     },
+     {
+      "rate": [
+       "pd.2016.flag",
+       "pd.2016.rows"
+      ]
+     },
+     {
+      "cell": "pd.2016.noflag"
+     },
+     {
+      "rate": [
+       "pd.2016.noflag",
+       "pd.2016.rows"
+      ]
+     }
+    ],
+    [
+     "2017",
+     {
+      "cell": "pd.2017.rows"
+     },
+     {
+      "cell": "pd.2017.defaults"
+     },
+     {
+      "rate": [
+       "pd.2017.defaults",
+       "pd.2017.rows"
+      ]
+     },
+     {
+      "cell": "pd.2017.flag"
+     },
+     {
+      "rate": [
+       "pd.2017.flag",
+       "pd.2017.rows"
+      ]
+     },
+     {
+      "cell": "pd.2017.noflag"
+     },
+     {
+      "rate": [
+       "pd.2017.noflag",
+       "pd.2017.rows"
+      ]
+     }
+    ],
+    [
+     "2018",
+     {
+      "cell": "pd.2018.rows"
+     },
+     {
+      "cell": "pd.2018.defaults"
+     },
+     {
+      "rate": [
+       "pd.2018.defaults",
+       "pd.2018.rows"
+      ]
+     },
+     {
+      "cell": "pd.2018.flag"
+     },
+     {
+      "rate": [
+       "pd.2018.flag",
+       "pd.2018.rows"
+      ]
+     },
+     {
+      "cell": "pd.2018.noflag"
+     },
+     {
+      "rate": [
+       "pd.2018.noflag",
+       "pd.2018.rows"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "title": "LGD episodes: outcome by loss status",
+   "note": "`with a loss status` covers observed, true_zero, too_recent, suspect_zero and missing_components.",
+   "columns": [
+    "outcome",
+    "with a loss status",
+    "defect",
+    "not_applicable",
+    "all"
+   ],
+   "rows": [
+    [
+     "liquidated",
+     {
+      "cell": "lgd.liquidated.loss"
+     },
+     {
+      "cell": "lgd.liquidated.defect"
+     },
+     {
+      "cell": "lgd.liquidated.not_applicable"
+     },
+     {
+      "cell": "lgd.liquidated.all"
+     }
+    ],
+    [
+     "prepaid, cured, censored or unresolved",
+     {
+      "cell": "lgd.other.loss"
+     },
+     {
+      "cell": "lgd.other.defect"
+     },
+     {
+      "cell": "lgd.other.not_applicable"
+     },
+     {
+      "cell": "lgd.other.all"
+     }
+    ],
+    [
+     "all",
+     {
+      "cell": "lgd.all.loss"
+     },
+     {
+      "cell": "lgd.all.defect"
+     },
+     {
+      "cell": "lgd.all.not_applicable"
+     },
+     {
+      "cell": "lgd.all.all"
+     }
+    ]
+   ]
+  },
+  {
+   "title": "PD panel: loan-quarters excluded as censored (zero balance codes 16 and 96)",
+   "columns": [
+    "vintage",
+    "candidates",
+    "excluded (16 or 96)",
+    "% of candidates"
+   ],
+   "rows": [
+    [
+     "2005",
+     {
+      "cell": "cen.2005.candidates"
+     },
+     {
+      "cell": "cen.2005.both"
+     },
+     {
+      "rate": [
+       "cen.2005.both",
+       "cen.2005.candidates"
+      ]
+     }
+    ],
+    [
+     "2006",
+     {
+      "cell": "cen.2006.candidates"
+     },
+     {
+      "cell": "cen.2006.both"
+     },
+     {
+      "rate": [
+       "cen.2006.both",
+       "cen.2006.candidates"
+      ]
+     }
+    ],
+    [
+     "2007",
+     {
+      "cell": "cen.2007.candidates"
+     },
+     {
+      "cell": "cen.2007.both"
+     },
+     {
+      "rate": [
+       "cen.2007.both",
+       "cen.2007.candidates"
+      ]
+     }
+    ],
+    [
+     "2008",
+     {
+      "cell": "cen.2008.candidates"
+     },
+     {
+      "cell": "cen.2008.both"
+     },
+     {
+      "rate": [
+       "cen.2008.both",
+       "cen.2008.candidates"
+      ]
+     }
+    ],
+    [
+     "2009",
+     {
+      "cell": "cen.2009.candidates"
+     },
+     {
+      "cell": "cen.2009.both"
+     },
+     {
+      "rate": [
+       "cen.2009.both",
+       "cen.2009.candidates"
+      ]
+     }
+    ],
+    [
+     "2010",
+     {
+      "cell": "cen.2010.candidates"
+     },
+     {
+      "cell": "cen.2010.both"
+     },
+     {
+      "rate": [
+       "cen.2010.both",
+       "cen.2010.candidates"
+      ]
+     }
+    ],
+    [
+     "2011",
+     {
+      "cell": "cen.2011.candidates"
+     },
+     {
+      "cell": "cen.2011.both"
+     },
+     {
+      "rate": [
+       "cen.2011.both",
+       "cen.2011.candidates"
+      ]
+     }
+    ],
+    [
+     "2012",
+     {
+      "cell": "cen.2012.candidates"
+     },
+     {
+      "cell": "cen.2012.both"
+     },
+     {
+      "rate": [
+       "cen.2012.both",
+       "cen.2012.candidates"
+      ]
+     }
+    ],
+    [
+     "2013",
+     {
+      "cell": "cen.2013.candidates"
+     },
+     {
+      "cell": "cen.2013.both"
+     },
+     {
+      "rate": [
+       "cen.2013.both",
+       "cen.2013.candidates"
+      ]
+     }
+    ],
+    [
+     "2014",
+     {
+      "cell": "cen.2014.candidates"
+     },
+     {
+      "cell": "cen.2014.both"
+     },
+     {
+      "rate": [
+       "cen.2014.both",
+       "cen.2014.candidates"
+      ]
+     }
+    ],
+    [
+     "2015",
+     {
+      "cell": "cen.2015.candidates"
+     },
+     {
+      "cell": "cen.2015.both"
+     },
+     {
+      "rate": [
+       "cen.2015.both",
+       "cen.2015.candidates"
+      ]
+     }
+    ],
+    [
+     "2016",
+     {
+      "cell": "cen.2016.candidates"
+     },
+     {
+      "cell": "cen.2016.both"
+     },
+     {
+      "rate": [
+       "cen.2016.both",
+       "cen.2016.candidates"
+      ]
+     }
+    ],
+    [
+     "all",
+     {
+      "cell": "cen.all.candidates"
+     },
+     {
+      "cell": "cen.all.both"
+     },
+     {
+      "rate": [
+       "cen.all.both",
+       "cen.all.candidates"
+      ]
+     }
+    ]
+   ]
+  }
+ ]
+}
