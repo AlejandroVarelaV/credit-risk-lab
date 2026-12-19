@@ -80,10 +80,10 @@ DISASTER_MONTHS = "select loan_id, year(period) * 12 + month(period) - 1 as peri
 
 
 def disaster_episode_table(q, b: Builder) -> None:
-    # An open episode has no end month: int_episode_merged can carry an earlier cure month for it, so end_type decides.
+    # an open episode has no end month
     n = {(y, f, o): c for y, f, o, c in q(f"""with d as ({DISASTER_MONTHS}),
         e as (select l.loan_id, l.episode_id, year(l.default_date) as y, l.outcome, m.start_idx,
-                     case when m.end_type = 'open' then 999999 else m.end_idx end as last_idx
+                     coalesce(m.end_idx, 999999) as last_idx
               from mart_lgd_defaults l join int_episode_merged m using (loan_id, episode_id)
               where year(l.default_date) between {YEARS[0]} and {YEARS[-1]}),
         x as (select e.y, e.outcome, e.loan_id, e.episode_id, count(d.loan_id) > 0 as flag

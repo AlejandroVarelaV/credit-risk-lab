@@ -53,6 +53,7 @@ EXPECTED_EPISODES = {
     # modified 6 months before the default (Y at 201106, P afterwards): no Y inside the episode -> 3 months, not 12
     "mod_6_before_default": [ep(1, "201212", "201304", "cured", mod=False)],
     "harp_loan": [],
+    "open_redefault": [ep(1, "201803", "201807", "cured"), ep(2, "201810", None, "open")],
 }
 
 
@@ -94,6 +95,8 @@ EXPECTED_LGD = {
     "default_t13": [(D(2014, 1, 1), D(2014, 5, 1), 4, "cured", "not_applicable", 1, False)],
     "mod_6_before_default": [(D(2012, 12, 1), D(2013, 4, 1), 4, "cured", "not_applicable", 1, False)],
     "harp_loan": [],
+    # merged chain whose last episode is open: no end date, unresolved, and open across March 2020
+    "open_redefault": [(D(2018, 3, 1), None, None, "unresolved", "not_applicable", 2, True)],
     "jan2019": [], "clean": [], "prepay": [], "zb16": [], "xx": [], "record_stops": [], "missing_codes": [],
 }
 

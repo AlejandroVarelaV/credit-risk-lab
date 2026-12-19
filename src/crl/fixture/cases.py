@@ -101,6 +101,8 @@ def specs() -> list[Spec]:
         # modified (Y) 6 months before the default, then 00s: only a modification INSIDE the episode needs 12 months
         Spec("mod_6_before_default", status={"201212": "03", "201301": "03"}, mod_y=["201106"]),
         Spec("harp_loan", orig={"harp": "Y"}),
+        # default 201803, cure 201807, default again 201810 (inside the 9-month merge window), still open at data_end
+        Spec("open_redefault", status=span(span({}, "201803", "201804", "03"), "201810", "202106", "03")),
     ]
     return out
 

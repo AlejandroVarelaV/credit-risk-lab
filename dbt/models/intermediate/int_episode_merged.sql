@@ -14,12 +14,17 @@ with ep as (
 ), grp as (
   select *, sum(new_group) over (partition by loan_id order by episode_seq) as episode_id from flagged
 )
-select loan_id, any_value(vintage) as vintage, episode_id,
-  min(start_idx) as start_idx,
-  arg_max(end_idx, episode_seq) as end_idx,
-  arg_max(end_type, episode_seq) as end_type,
-  arg_max(end_zb_code, episode_seq) as end_zb_code,
-  count(*) as n_episodes_merged,
-  bool_or(modified_in_episode) as modified_in_episode
-from grp
-group by loan_id, episode_id
+{# The chain ends as its LAST episode ends, NULL included (still open). The struct keeps the three fields from that one row:
+   arg_max on a bare column would skip NULLs and take the end of an earlier cure. #}
+select loan_id, vintage, episode_id, start_idx,
+  last_episode.end_idx as end_idx, last_episode.end_type as end_type, last_episode.end_zb_code as end_zb_code,
+  n_episodes_merged, modified_in_episode
+from (
+  select loan_id, any_value(vintage) as vintage, episode_id,
+    min(start_idx) as start_idx,
+    arg_max(struct_pack(end_idx := end_idx, end_type := end_type, end_zb_code := end_zb_code), episode_seq) as last_episode,
+    count(*) as n_episodes_merged,
+    bool_or(modified_in_episode) as modified_in_episode
+  from grp
+  group by loan_id, episode_id
+)
