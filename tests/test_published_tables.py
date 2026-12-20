@@ -6,7 +6,8 @@ import pytest
 from crl import config, publish, readme
 
 REPORTS = config.ROOT / "reports"
-PUBLICATIONS = sorted((REPORTS / "json").glob("*.json"))
+PROJECT = REPORTS / "json" / "project.json"  # not a table or figure: it has its own schema test below
+PUBLICATIONS = sorted(p for p in (REPORTS / "json").glob("*.json") if p != PROJECT)
 
 
 @pytest.mark.parametrize("path", PUBLICATIONS, ids=lambda p: p.name)
@@ -21,7 +22,7 @@ def load(path):
 def test_every_report_file_is_covered():
     """A table or figure written by hand would escape the check: only publications and their renderings may exist."""
     assert PUBLICATIONS, "no publication found"
-    allowed = set(PUBLICATIONS)
+    allowed = {*PUBLICATIONS, PROJECT}
     for p in PUBLICATIONS:
         if load(p)["tables"]:
             allowed.add(REPORTS / f"{p.stem}.md")
@@ -34,6 +35,22 @@ def test_every_report_file_is_covered():
 @pytest.mark.parametrize("path", [p for p in PUBLICATIONS if load(p)["tables"]], ids=lambda p: p.name)
 def test_rendering_matches_publication(path):
     assert (REPORTS / f"{path.stem}.md").read_text() == publish.render(load(path))
+
+
+def test_project_json_schema():
+    obj = load(PROJECT)
+    assert publish.check_project(obj) == []
+    assert list(obj) == ["loans", "loan_months", "data_release"]
+
+
+@pytest.mark.parametrize("bad", [
+    {"loans": 100, "loan_months": 200},
+    {"loans": 100, "loan_months": 200, "data_release": "x", "tests": 1},
+    {"loans": "100", "loan_months": 200, "data_release": "x"},
+    {"loans": 5, "loan_months": 200, "data_release": "x"},
+], ids=["missing", "extra field", "wrong type", "small count"])
+def test_a_broken_project_file_is_rejected(bad):
+    assert publish.check_project(bad)
 
 
 def test_readme_is_generated_from_the_result_files():

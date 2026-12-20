@@ -1,7 +1,7 @@
 """Write README.md. Every number comes from config/params.yml, config/layout.yml or reports/json."""
 from __future__ import annotations
 
-from crl import config
+from crl import config, publish
 from crl.results import Pub
 
 README = config.ROOT / "README.md"
@@ -14,6 +14,7 @@ def build() -> str:
     vints = config.vintages("real")
     span = f"{vints[0]}-{vints[-1]}"
     chk, tab, cur, roll = Pub("phase1_checks"), Pub("default_rate_table"), Pub("cumulative_default"), Pub("roll_rates")
+    states = Pub("state_map")
     exceptions = "; ".join(f"{e['expected_mismatches']} loan in vintage {e['vintage']}" for e in p["id_year_exceptions"])
     zb = ", ".join(p["default_zb_codes"])
     censor = " and ".join(p["censor_zb_codes"])
@@ -37,6 +38,15 @@ Turn Freddie Mac loan-level sample files (vintages {span}) into two tested, leak
 ![{roll.data['alt']}](reports/figures/roll_rates.png)
 
 ![{tab.data['alt']}](reports/figures/default_rate_table.png)
+
+![{states.data['alt']}](reports/figures/state_map.png)
+
+In the figures, `·` marks a count of fewer than {publish.MIN_CELL} loans, or one hidden so that such a count cannot be worked out. Technical notes:
+
+- **Curves** are not drawn at every month: a point is kept only where the count since the last point rose by 0 or by at least
+  {publish.MIN_CELL}, so no small group of loans can be read off a line.
+- **Suppression:** every published count is a named cell and every total a declared relation. Cells with 1 to {publish.MIN_CELL - 1} distinct loans are hidden,
+  then further cells until none has only one possible value. A reader can still narrow a hidden count to a range.
 
 More counts, with the same suppression rules: [reports/phase1_checks.md](reports/phase1_checks.md).
 
@@ -92,6 +102,18 @@ make ci    # lint, tests and the whole pipeline on a synthetic fixture; no data,
 ```
 
 `make explain` writes a local, plain-English page to `reports/explained/phase1.html`.
+
+## Dashboard
+
+A static one-page site built from the aggregated JSON only. Node 20.9 or newer (`engines` in `dashboard/package.json`); the site builds on Node 22.
+
+```sh
+make dashboard-data                  # copy reports/json/ into dashboard/src/data/
+cd dashboard && npm ci && npm run build && npm test
+npm run gate                         # checks every exported file (needs gitleaks)
+```
+
+The exported site is `dashboard/out/`. Set `NEXT_PUBLIC_SITE_URL` to the public address for the social preview tags.
 
 ## Limitations
 

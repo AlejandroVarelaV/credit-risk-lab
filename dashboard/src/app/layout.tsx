@@ -1,0 +1,44 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import type { CSSProperties, ReactNode } from "react";
+import { curves, theme } from "@/lib/data";
+import "./globals.css";
+
+const heading = localFont({
+  src: "../../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2",
+  weight: "100 900",
+  display: "swap",
+  preload: true,
+  variable: "--font-heading",
+});
+const body = localFont({
+  src: "../../node_modules/@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2",
+  weight: "200 900",
+  display: "swap",
+  preload: false,
+  variable: "--font-body",
+});
+
+const site = process.env.NEXT_PUBLIC_SITE_URL || "https://credit-risk-lab.vercel.app";
+const { title: finding, alt } = curves();
+const title = "Credit Risk Lab";
+const image = { url: "/og.png", width: 1200, height: 630, alt };
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site),
+  title,
+  description: finding,
+  alternates: { canonical: "/" },
+  openGraph: { title, description: finding, type: "website", url: "/", images: [image] },
+  twitter: { card: "summary_large_image", title, description: finding, images: [image] },
+};
+export const viewport: Viewport = { themeColor: theme.background, colorScheme: "dark" };
+
+export default function Layout({ children }: { children: ReactNode }) {
+  const vars = Object.fromEntries(Object.entries(theme).filter(([, v]) => typeof v === "string").map(([k, v]) => [`--${k}`, v])) as CSSProperties;
+  return (
+    <html lang="en" className={`${heading.variable} ${body.variable}`} style={vars}>
+      <body>{children}</body>
+    </html>
+  );
+}

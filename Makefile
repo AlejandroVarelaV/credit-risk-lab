@@ -3,7 +3,7 @@ PY      ?= .venv/bin/python
 PROFILE ?= real
 export PYTHONPATH := src:.
 
-.PHONY: report checks readme fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
+.PHONY: dashboard-data report checks readme fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
 
 fixture:            ## synthetic, seeded fixture (raw zips + macro series) in data/fixture
 	$(PY) -m crl.fixture.generate
@@ -30,7 +30,11 @@ report:             ## published tables with two-round suppression (reports/)
 
 figures:            ## chart and table data (suppressed) and dark/light SVG + PNG
 	$(PY) -m crl.figure_data --profile $(PROFILE)
+	$(PY) -m crl.project_data
 	$(PY) -m crl.viz.charts
+
+dashboard-data:     ## copy the published JSON the site is built from
+	$(PY) -m crl.dashboard_data
 
 checks:             ## real data: truncation and label tests on 2012, episode reference on every vintage
 	$(PY) -m crl.real_checks all

@@ -1,0 +1,194 @@
+// Every number, title and alt text of the page comes from the published JSON imported here, at build time.
+import { scaleLinear } from "d3-scale";
+import { line } from "d3-shape";
+import curvesJson from "@/data/cumulative_default.json";
+import tableJson from "@/data/default_rate_table.json";
+import checksJson from "@/data/phase1_checks.json";
+import projectJson from "@/data/project.json";
+import rollJson from "@/data/roll_rates.json";
+import mapJson from "@/data/state_map.json";
+import tokens from "@/data/tokens.json";
+
+export type Cell = { v: number | null; m: string | null };
+type Cells = Record<string, Cell>;
+
+export const theme = tokens.themes.dark;
+export const project = projectJson;
+export const definitions = checksJson.stats.definitions;
+export const reference = checksJson.stats.reference;
+export const MARK = "·";
+
+export const int = (x: number) => x.toLocaleString("en-US");
+export const pct = (x: number | null, digits = 1) => (x === null ? MARK : x > 0 && x < 0.05 && digits === 1 ? "<0.1%" : `${x.toFixed(digits)}%`);
+export const count = (cell: Cell) => (cell.v === null ? MARK : int(cell.v));
+
+/** A share in percent, or null when either count is hidden. */
+export function rate(cells: Cells, num: string | null, den: string | null): number | null {
+  if (!num || !den) return null;
+  const n = cells[num]?.v ?? null;
+  const d = cells[den]?.v ?? null;
+  return n === null || !d ? null : (100 * n) / d;
+}
+
+const luminance = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+export const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+const mix = (a: string, b: string, t: number) =>
+  "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
+
+/** Fill of the sequential scale (panel to accent) and the text colour with the highest contrast on it. */
+export function shade(t: number): { background: string; color: string } {
+  return textOn(mix(theme.panel, theme.accent, Math.min(1, Math.max(0, t))));
+}
+export function textOn(background: string): { background: string; color: string } {
+  const color = [theme.text, theme.background, "#000000", "#ffffff"].reduce((best, c) => (contrast(c, background) > contrast(best, background) ? c : best));
+  return { background, color };
+}
+
+// ---------------------------------------------------------------- cumulative default curves
+export type Series = { vintage: number; highlight: number; path: string; points: [number, number][] };
+
+export function curves() {
+  const { figure, title, alt, subtitle, note } = curvesJson;
+  const cells = curvesJson.cells as Cells;
+  const raw = figure.series.map((s) => ({
+    vintage: s.vintage,
+    highlight: [...figure.highlight].sort().indexOf(s.vintage),
+    points: (s.points as [number, string][]).flatMap(([m, cid]) => {
+      const y = rate(cells, cid, s.loans);
+      return y === null ? [] : ([[m, Number(y.toFixed(3))]] as [number, number][]);
+    }),
+  }));
+  const maxMonth = Math.max(...raw.flatMap((s) => s.points.map((p) => p[0])));
+  const y = scaleLinear().domain([0, Math.max(...raw.flatMap((s) => s.points.map((p) => p[1])))]).nice();
+  const maxRate = y.domain()[1];
+  // paths live in a 1000 x 1000 box that is stretched to the plot; labels are HTML, placed by percentage
+  const x = scaleLinear().domain([0, maxMonth]).range([0, 1000]);
+  y.range([1000, 0]);
+  const path = line<[number, number]>().x((p) => Number(x(p[0]).toFixed(1))).y((p) => Number(y(p[1]).toFixed(1)));
+  const series: Series[] = raw.map((s) => ({ ...s, path: path(s.points) ?? "" }));
+  return {
+    title, alt, subtitle, note, series, maxMonth, maxRate,
+    horizon: tableJson.figure.horizon,
+    yTicks: y.ticks(5),
+    xTicks: scaleLinear().domain([0, maxMonth]).ticks(5),
+  };
+}
+
+// ---------------------------------------------------------------- state tile map
+export function stateMap() {
+  const { figure, title, alt, subtitle, note } = mapJson;
+  const cells = mapJson.cells as Cells;
+  const min = definitions.min_cell;
+  const states = figure.states.map((s) => {
+    const loans = s.loans ? (cells[s.loans]?.v ?? null) : null;
+    const defaulted = s.defaulted ? (cells[s.defaulted]?.v ?? null) : null;
+    const shown = loans !== null && defaulted !== null && loans >= min && defaulted >= min;
+    return { code: s.code, name: s.name, row: s.row, col: s.col, loans: shown ? loans : null, rate: shown ? (100 * defaulted) / loans : null };
+  });
+  const highest = Math.max(...states.map((s) => s.rate ?? 0));
+  return {
+    title, alt, subtitle, note, highest,
+    national: rate(cells, figure.national.defaulted, figure.national.loans),
+    horizon: figure.horizon,
+    vintages: figure.vintages as [number, number],
+    states: states
+      .map((s) => ({ ...s, style: s.rate === null ? textOn(theme.nodata) : shade(s.rate / highest) }))
+      .sort((a, b) => a.row - b.row || a.col - b.col),
+  };
+}
+export type State = ReturnType<typeof stateMap>["states"][number];
+
+// ---------------------------------------------------------------- roll rates
+export const STATE_LABEL: Record<string, string> = { current: "current", "30": "30 days", "60": "60 days", "90+": "90+ days", prepaid: "prepaid", liquidated: "liquidated" };
+
+export function rollRates() {
+  const { figure, title, alt, subtitle, note } = rollJson;
+  const cells = rollJson.cells as Cells;
+  return {
+    title, alt, subtitle, note,
+    to: figure.to,
+    panels: figure.panels.map((p) => ({
+      period: p.period,
+      rows: p.rows.map((r) => ({
+        from: r.from,
+        total: count(cells[r.total]),
+        cells: r.cells.map((cid) => ({ share: rate(cells, cid, r.total), count: count(cells[cid]) })),
+      })),
+    })),
+  };
+}
+
+// ---------------------------------------------------------------- vintage table
+export function vintageTable() {
+  const { figure, title, alt, subtitle, note } = tableJson;
+  const cells = tableJson.cells as Cells;
+  const rows = figure.rows.map((r) => ({
+    vintage: r.vintage,
+    restricted: r.restricted,
+    worst: figure.worst.includes(r.vintage),
+    loans: count(cells[r.loans]),
+    defaulted: count(cells[r.defaulted]),
+    rate: rate(cells, r.defaulted, r.loans),
+  }));
+  return { title, alt, subtitle, note, rows, highest: Math.max(...rows.map((r) => r.rate ?? 0)) };
+}
+
+/** Default rate of a range of vintages, pooled from the vintage table. */
+export function pooledRate(first: number, last: number): number | null {
+  const cells = tableJson.cells as Cells;
+  const rows = tableJson.figure.rows.filter((r) => r.vintage >= first && r.vintage <= last);
+  let loans = 0;
+  let defaulted = 0;
+  for (const r of rows) {
+    const n = cells[r.loans].v;
+    const k = cells[r.defaulted].v;
+    if (n === null || k === null) return null;
+    loans += n;
+    defaulted += k;
+  }
+  return loans ? (100 * defaulted) / loans : null;
+}
+
+export function headlines() {
+  const [from, to] = mapJson.figure.vintages;
+  const laterFrom = to + 1;
+  const laterTo = definitions.last_vintage;
+  const horizon = tableJson.figure.horizon;
+  return [
+    {
+      value: pct(pooledRate(from, to)),
+      context: `of ${from}-${to} loans defaulted within ${horizon} months, against ${pct(pooledRate(laterFrom, laterTo))} for ${laterFrom}-${laterTo}.`,
+    },
+    {
+      value: int(project.loans),
+      context: `mortgages and ${int(project.loan_months)} loan-months analysed, vintages ${definitions.first_vintage}-${definitions.last_vintage}.`,
+    },
+    {
+      value: int(reference.episodes),
+      context: `default episodes checked against an independent implementation, ${int(reference.mismatches)} mismatches.`,
+    },
+  ];
+}
+
+export function howBuilt(): string[] {
+  const d = definitions;
+  return [
+    `Data: Freddie Mac loan-level sample files, vintages ${d.first_vintage}-${d.last_vintage}, with unemployment and house price series from FRED.`,
+    `Default: ${d.default_days} days or more past due, repossession, or the loan ending at a loss. A loan is cured after ${d.cure_months} months on time (${d.cure_months_modified} if its terms were changed).`,
+    `Two tables: one to model the chance of default over the next ${d.pd_horizon_months} months, one to model the loss when it happens.`,
+    "No peeking at the future: tests delete later data, rebuild, and require every input to stay the same.",
+    "Second opinion: default episodes are recomputed by separate code and compared one by one.",
+    `Privacy: a count covering fewer than ${d.min_cell} loans is never published, nor can it be worked out from totals.`,
+  ];
+}
+
+export function monthName(ym: string): string {
+  const [year, month] = ym.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+}

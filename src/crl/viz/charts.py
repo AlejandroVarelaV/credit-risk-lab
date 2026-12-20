@@ -19,11 +19,13 @@ from matplotlib.font_manager import FontProperties  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
 
 from crl import config, publish  # noqa: E402
+from crl.figure_data import state_rate  # noqa: E402
 
 VIZ = Path(__file__).parent
 TOKENS = json.loads((VIZ / "tokens.json").read_text())
 FIGURES = config.ROOT / "reports" / "figures"
-NAMES = ["cumulative_default", "roll_rates", "default_rate_table"]
+NAMES = ["cumulative_default", "roll_rates", "default_rate_table", "state_map"]
+OG = config.ROOT / "dashboard" / "public" / "og.png"
 
 
 def contrast(a: str, b: str) -> float:
@@ -80,12 +82,7 @@ def style_axes(s: Style, ax) -> None:
 def curves(s: Style, pub: dict):
     fg = pub["figure"]
     cells = pub["cells"]
-    fig, top, bottom = canvas(
-        s, 9.6, 6.2, pub["title"], "Share of each vintage's loans that had ever defaulted, by months since first payment",
-        "Default: first month 90+ days past due, REO, or a default zero balance code. Curves stop at December 2019; each ends where loans with a "
-        "first payment by the following March have been observed. Coloured: the three highest at month 36. Points are spaced so that every step "
-        "covers 0 or at least 30 loans. "
-        "Source: Freddie Mac Single-Family Loan-Level Dataset, sample files.")
+    fig, top, bottom = canvas(s, 9.6, 6.2, pub["title"], pub["subtitle"], pub["note"])
     ax = fig.add_axes([0.075, bottom + 0.08, 0.83, top - bottom - 0.08])
     order = sorted(fg["series"], key=lambda x: x["vintage"] in fg["highlight"])
     ends = []
@@ -129,11 +126,7 @@ def curves(s: Style, pub: dict):
 def heatmap(s: Style, pub: dict):
     fg = pub["figure"]
     cells = pub["cells"]
-    fig, top, bottom = canvas(
-        s, 9.6, 7.4, pub["title"], "Where loans were one month later, as a share of each starting state",
-        "Loan-months with a record in the following month. Moves to zero balance codes 16 or 96, to unknown status, or across a missing month "
-        "are left out. 90+ includes REO. <30: transitions from 1 to 29 loans; s: hidden so that a <30 cell cannot be worked out. "
-        "Source: Freddie Mac Single-Family Loan-Level Dataset, sample files, vintages 2005-2016.")
+    fig, top, bottom = canvas(s, 9.6, 7.4, pub["title"], pub["subtitle"], pub["note"])
     cmap = LinearSegmentedColormap.from_list("crl", [s.c["panel"], s.c["accent"]])
     n = len(fg["panels"])
     gap = 0.07
@@ -149,7 +142,7 @@ def heatmap(s: Style, pub: dict):
                 fill = cmap(share**0.5) if share is not None else to_rgb(s.c["panel"])
                 ax.add_patch(Rectangle((j, i), 1, 1, facecolor=fill, edgecolor=s.c["background"], lw=2))
                 if share is None:
-                    label = c["m"] or "s"
+                    label = "·"
                 else:
                     label = "<0.1%" if 0 < share < 0.0005 else f"{100 * share:.1f}%"
                 hexfill = to_hex(fill[:3])
@@ -170,11 +163,7 @@ def heatmap(s: Style, pub: dict):
 def table(s: Style, pub: dict):
     fg = pub["figure"]
     cells = pub["cells"]
-    restricted = [str(r["vintage"]) for r in fg["rows"] if r["restricted"]]
-    note = (f"Default episode starting within {fg['horizon']} months of first payment and by December 2019. "
-            + (f"*{', '.join(restricted)}: only loans whose {fg['horizon']}th month is observed by December 2019. " if restricted else "")
-            + "Source: Freddie Mac Single-Family Loan-Level Dataset, sample files.")
-    fig, top, bottom = canvas(s, 8.6, 6.6, pub["title"], f"Loans that defaulted within {fg['horizon']} months of first payment, by vintage", note)
+    fig, top, bottom = canvas(s, 8.6, 6.6, pub["title"], pub["subtitle"], pub["note"])
     ax = fig.add_axes([0.04, bottom, 0.92, top - bottom])
     n = len(fg["rows"])
     ax.set_xlim(0, 1)
@@ -193,14 +182,59 @@ def table(s: Style, pub: dict):
         ax.text(0.03, y, f"{r['vintage']}{'*' if r['restricted'] else ''}", va="center", color=colour, fontproperties=s.f(11.5, face))
         for xpos, cid in [(0.30, r["loans"]), (0.47, r["defaulted"])]:
             c = cells[cid]
-            ax.text(xpos, y, c["m"] or f"{c['v']:,}", ha="right", va="center", color=colour, fontproperties=s.f(11.5, face))
-        ax.text(0.61, y, "s" if x is None else f"{x:.2f}%", ha="right", va="center", color=colour, fontproperties=s.f(11.5, face))
+            ax.text(xpos, y, "·" if c["m"] else f"{c['v']:,}", ha="right", va="center", color=colour, fontproperties=s.f(11.5, face))
+        ax.text(0.61, y, "·" if x is None else f"{x:.2f}%", ha="right", va="center", color=colour, fontproperties=s.f(11.5, face))
         if x is not None:
             ax.add_patch(Rectangle((0.65, y - 0.28), 0.32 * x / widest, 0.56, facecolor=s.c["accent"] if worst else s.c["faded"], lw=0))
     return fig
 
 
-DRAW = {"curves": curves, "heatmap": heatmap, "table": table}
+def tiles(s: Style, pub: dict):
+    fg = pub["figure"]
+    fig, top, bottom = canvas(s, 9.6, 7.6, pub["title"], pub["subtitle"], pub["note"])
+    rates = {x["code"]: state_rate(pub, x) for x in fg["states"]}
+    highest = max((r for r in rates.values() if r is not None), default=1.0)
+    cmap = LinearSegmentedColormap.from_list("crl", [s.c["panel"], s.c["accent"]])
+    cols = 1 + max(x["col"] for x in fg["states"])
+    rows = 1 + max(x["row"] for x in fg["states"])
+    ax = fig.add_axes([0.04, bottom + 0.06, 0.92, top - bottom - 0.06])
+    ax.set_xlim(0, cols)
+    ax.set_ylim(rows, 0)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    for x in fg["states"]:
+        r = rates[x["code"]]
+        fill = to_rgb(s.c["nodata"]) if r is None else cmap(r / highest)[:3]
+        ax.add_patch(Rectangle((x["col"] + 0.04, x["row"] + 0.04), 0.92, 0.92, facecolor=fill, lw=0))
+        hexfill = to_hex(fill)
+        colour = max((s.c["text"], s.c["background"], "#000000", "#ffffff"), key=lambda t: contrast(t, hexfill))
+        ax.text(x["col"] + 0.5, x["row"] + 0.36, x["code"], ha="center", va="center", color=colour, fontproperties=s.f(10.5, s.bold))
+        ax.text(x["col"] + 0.5, x["row"] + 0.68, "·" if r is None else f"{r:.1f}%", ha="center", va="center", color=colour,
+                fontproperties=s.f(9.5))
+    key = fig.add_axes([0.04, bottom + 0.012, 0.3, 0.018])
+    key.imshow([[i / 100 for i in range(101)]], aspect="auto", cmap=cmap, extent=(0, highest, 0, 1))
+    key.set_yticks([])
+    key.set_xticks([0, highest], ["0%", f"{highest:.1f}%"])
+    style_axes(s, key)
+    return fig
+
+
+def og_image(pub_dir: Path, out: Path = OG) -> Path:
+    """1200x630 social preview of the curve chart, from the published JSON."""
+    pub = json.loads((pub_dir / "cumulative_default.json").read_text())
+    if problems := publish.check(pub):
+        raise SystemExit(f"cumulative_default breaks the suppression rule: {problems[:5]}")
+    matplotlib.rcParams.update({"svg.hashsalt": "crl"})
+    s = Style("dark")
+    fig = curves(s, {**pub, "subtitle": "Credit Risk Lab · share of loans ever defaulted, by months since first payment", "note": ""})
+    fig.set_size_inches(12, 6.3)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=100, facecolor=fig.get_facecolor(), metadata={"Software": None})
+    plt.close(fig)
+    return out
+
+
+DRAW = {"curves": curves, "heatmap": heatmap, "table": table, "tiles": tiles}
 
 
 def render(pub_dir: Path, out: Path, names: list[str] | None = None) -> list[Path]:
@@ -225,7 +259,7 @@ def render(pub_dir: Path, out: Path, names: list[str] | None = None) -> list[Pat
 
 
 def main() -> None:
-    for path in render(config.ROOT / "reports" / "json", FIGURES):
+    for path in [*render(config.ROOT / "reports" / "json", FIGURES), og_image(config.ROOT / "reports" / "json")]:
         print(path.relative_to(config.ROOT), path.stat().st_size)
 
 

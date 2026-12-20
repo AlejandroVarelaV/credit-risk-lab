@@ -4,8 +4,9 @@ from __future__ import annotations
 import base64
 import html
 import json
+import re
 
-from crl import config
+from crl import config, publish
 from crl.fixture.cases import months, specs
 from crl.reference import ref_episodes
 from crl.results import Pub
@@ -26,9 +27,14 @@ def e(x) -> str:
     return html.escape(str(x))
 
 
+def md(x) -> str:
+    """Escaped text with `name` shown as code."""
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", e(x))
+
+
 def grid(columns: list[str], rows: list[list]) -> str:
-    head = "".join(f"<th>{e(c)}</th>" for c in columns)
-    body = "".join("<tr>" + "".join(f"<td>{e(c)}</td>" for c in r) + "</tr>" for r in rows)
+    head = "".join(f"<th>{md(c)}</th>" for c in columns)
+    body = "".join("<tr>" + "".join(f"<td>{md(c)}</td>" for c in r) + "</tr>" for r in rows)
     return f'<div class="scroll"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
@@ -38,7 +44,7 @@ def numbers(rows: list[list]) -> str:
 
 def published(pub: Pub, title_start: str) -> str:
     t = pub.table(title_start)
-    note = f"<p class=note>{e(t['note'])}</p>" if t.get("note") else ""
+    note = f"<p class=note>{md(t['note'])}</p>" if t.get("note") else ""
     return note + grid(t["columns"], [[pub.text(c) for c in row] for row in t["rows"]])
 
 
@@ -103,7 +109,8 @@ def build() -> str:
 
     body = f"""<h1>Credit Risk Lab: Phase 1 explained</h1>
 <p>This page explains every number produced in Phase 1. It is built from result files by <code>make explain</code> and stays on this machine.
-No models exist yet. A count that covers 1 to 29 distinct loans reads "fewer than 30" (or "&lt;30"); "s" or "(hidden)" protects such a count.</p>
+No models exist yet. In the tables, a count that covers 1 to 29 distinct loans reads "fewer than 30" (or "&lt;30"); "s" or "(hidden)"
+protects such a count. In the figures both cases are shown as <code>·</code>.</p>
 
 <h2>1. From raw loans to the PD panel</h2>
 {numbers([
@@ -139,9 +146,19 @@ adds a feature that reads next month to a copy of the project, and the test must
 ])}
 
 <h2>4. LGD outcomes and zero losses</h2>
+<p>LGD (loss given default) asks how much is lost once a loan has defaulted. The unit here is a default episode, not a loan.
+The first table shows how the {chk.n('lgd.all.all')} episodes that started before 2019 ended.</p>
 {published(chk, "LGD episodes by outcome")}
+<p>Only the {chk.n('lgd.liquidated.all')} liquidated episodes end in a sale with a reported loss. {chk.n('out.cured')} were cured: the borrower
+caught up, so the loss is not observed in this way. Unresolved episodes are still open at the end of the data.</p>
+<p>The second table asks whether a loss can be used. It splits the same episodes into liquidated or not, against the loss status.</p>
 {published(chk, "LGD episodes: outcome by loss status")}
+<p>Of the liquidated episodes, {chk.n('lgd.liquidated.loss')} carry a loss status and {chk.n('lgd.liquidated.defect')} are defect cases with none.
+<code>not_applicable</code> means there was no liquidation, so there is no loss to report.</p>
+<p>The third table looks at liquidations whose reported loss is exactly zero, because a zero can be a real full recovery or a gap in the data.</p>
 {published(chk, "Liquidated episodes with a reported loss of zero")}
+<p>A <code>true_zero</code> is a zero that the loss components confirm; a <code>suspect_zero</code> is one they do not support.
+{chk.n('zero.suspect')} episodes are suspect. The numbers below repeat the main counts with how each was obtained.</p>
 {numbers([
     [chk.n("lgd.all.all"), "default episodes before 2019", f"episodes closer than {p['merge_gap_months']} months are merged", "the unit of LGD"],
     [chk.n("lgd.liquidated.all"), "liquidated", "ended in sale, short sale, REO disposition or loan sale", "the only episodes with a reported loss"],
@@ -164,6 +181,12 @@ compares vintages at the same age, so old and young vintages are not mixed up.</
 delinquency gets worse or heals, and how that differs between a crisis and a calm period.</p>
 {svg("default_rate_table")}
 <p class=note>How: defaults starting within 36 months of first payment over loans observable for 36 months. Why: one comparable number per vintage.</p>
+{svg("state_map")}
+<p class=note>How: the same definition as the table above, with the crisis vintages pooled and split by the property's state.
+Why: it shows where the losses of the crisis were concentrated.</p>
+<p class=note>Two technical points about the figures. The curves are not drawn at every month: a point is kept only where the count since the
+last point rose by 0 or by at least {publish.MIN_CELL}, so that no small group of loans can be read off a curve. In the other figures a mark
+<code>·</code> stands for a suppressed count (section 10).</p>
 
 <h2>6. HARP and missing debt-to-income</h2>
 <p>Debt-to-income looked badly incomplete from 2009. The cause is HARP (Relief Refinance) loans: the guide reports DTI as Not Available

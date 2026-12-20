@@ -22,3 +22,14 @@ dbt/logs/
 dbt/dbt_packages/
 logs/
 *.egg-info/
+# Dashboard build outputs and installed packages
+dashboard/node_modules/
+dashboard/.next/
+dashboard/out/
+dashboard/test-results/
+dashboard/next-env.d.ts
+dashboard/public/licenses/
+# Chrome profiles that Lighthouse creates under WSL, in folders named like Windows paths (C:\Users\...)
+dashboard/C:*
+# the ignored "data/" rule above must not hide the published JSON the site is built from
+!dashboard/src/data/

@@ -138,6 +138,17 @@ def check(pub: dict) -> list[str]:
     return out + [f"{c}: recoverable from totals or margins" for c in recoverable(values, marks, pub["relations"], n, per=pub.get("per"))]
 
 
+PROJECT_FIELDS = {"loans": int, "loan_months": int, "data_release": str}
+
+
+def check_project(obj: dict) -> list[str]:
+    """project.json holds the size of the data set and its release, nothing else. Empty list = fine."""
+    if set(obj) != set(PROJECT_FIELDS):
+        return [f"fields must be exactly {sorted(PROJECT_FIELDS)}"]
+    out = [f"{k}: must be {t.__name__}" for k, t in PROJECT_FIELDS.items() if type(obj[k]) is not t]
+    return out or [f"{k}: fewer than {MIN_CELL}" for k, t in PROJECT_FIELDS.items() if t is int and obj[k] < MIN_CELL]
+
+
 def text(pub: dict, cell) -> str:
     """Render one table entry. A rate is shown only when both of its cells are shown."""
     if isinstance(cell, str):

@@ -15,9 +15,18 @@ Turn Freddie Mac loan-level sample files (vintages 2005-2016) into two tested, l
 
 ![Cumulative share of loans ever defaulted by months since first payment, to December 2019: vintage 2007 reaches 9.32% by month 36 and 16.04% at the end of its curve, 1.33% after one year.](reports/figures/cumulative_default.png)
 
-![Monthly transition shares between delinquency states: from 30 days late, 31.3% returned to current in 2008-2010 and 37.4% in 2014-2018; 90+ stayed 90+ in 92.4% and 88.9% of months.](reports/figures/roll_rates.png)
+![Monthly transition shares between delinquency states. Loans 60 days late moved to 90+ days late more often in 2008-2010 (45.1%) than in 2014-2018 (29.9%).](reports/figures/roll_rates.png)
 
 ![Share of loans that defaulted within 36 months of first payment, by vintage: highest 2007 at 9.32%, lowest 2013 at 0.78%.](reports/figures/default_rate_table.png)
+
+![Tile map of the United States. Share of 2006-2008 loans that defaulted within 36 months of first payment: Nevada (16.8%), Florida (15.6%) and Arizona (13.0%) are highest; the national rate is 6.8%. 12 states or territories are grey.](reports/figures/state_map.png)
+
+In the figures, `·` marks a count of fewer than 30 loans, or one hidden so that such a count cannot be worked out. Technical notes:
+
+- **Curves** are not drawn at every month: a point is kept only where the count since the last point rose by 0 or by at least
+  30, so no small group of loans can be read off a line.
+- **Suppression:** every published count is a named cell and every total a declared relation. Cells with 1 to 29 distinct loans are hidden,
+  then further cells until none has only one possible value. A reader can still narrow a hidden count to a range.
 
 More counts, with the same suppression rules: [reports/phase1_checks.md](reports/phase1_checks.md).
 
@@ -73,6 +82,18 @@ make ci    # lint, tests and the whole pipeline on a synthetic fixture; no data,
 ```
 
 `make explain` writes a local, plain-English page to `reports/explained/phase1.html`.
+
+## Dashboard
+
+A static one-page site built from the aggregated JSON only. Node 20.9 or newer (`engines` in `dashboard/package.json`); the site builds on Node 22.
+
+```sh
+make dashboard-data                  # copy reports/json/ into dashboard/src/data/
+cd dashboard && npm ci && npm run build && npm test
+npm run gate                         # checks every exported file (needs gitleaks)
+```
+
+The exported site is `dashboard/out/`. Set `NEXT_PUBLIC_SITE_URL` to the public address for the social preview tags.
 
 ## Limitations
 

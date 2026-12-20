@@ -2968,6 +2968,20 @@
   "bug.in_mart": 8
  },
  "stats": {
-  "recompute_within_tolerance_pct": 100.0
+  "recompute_within_tolerance_pct": 100.0,
+  "reference": {
+   "episodes": 46804,
+   "loans": 600000,
+   "mismatches": 0
+  },
+  "definitions": {
+   "default_days": 90,
+   "cure_months": 3,
+   "cure_months_modified": 12,
+   "pd_horizon_months": 12,
+   "min_cell": 30,
+   "first_vintage": 2005,
+   "last_vintage": 2016
+  }
  }
 }

@@ -1,0 +1,55 @@
+# One square per state or territory in an approximate US layout: row from the top, column from the west.
+AK: {name: "Alaska", row: 0, col: 0}
+ME: {name: "Maine", row: 0, col: 11}
+VT: {name: "Vermont", row: 1, col: 10}
+NH: {name: "New Hampshire", row: 1, col: 11}
+WA: {name: "Washington", row: 2, col: 0}
+ID: {name: "Idaho", row: 2, col: 1}
+MT: {name: "Montana", row: 2, col: 2}
+ND: {name: "North Dakota", row: 2, col: 3}
+MN: {name: "Minnesota", row: 2, col: 4}
+IL: {name: "Illinois", row: 2, col: 5}
+WI: {name: "Wisconsin", row: 2, col: 6}
+MI: {name: "Michigan", row: 2, col: 7}
+NY: {name: "New York", row: 2, col: 9}
+RI: {name: "Rhode Island", row: 2, col: 10}
+MA: {name: "Massachusetts", row: 2, col: 11}
+OR: {name: "Oregon", row: 3, col: 0}
+NV: {name: "Nevada", row: 3, col: 1}
+WY: {name: "Wyoming", row: 3, col: 2}
+SD: {name: "South Dakota", row: 3, col: 3}
+IA: {name: "Iowa", row: 3, col: 4}
+IN: {name: "Indiana", row: 3, col: 5}
+OH: {name: "Ohio", row: 3, col: 6}
+PA: {name: "Pennsylvania", row: 3, col: 7}
+NJ: {name: "New Jersey", row: 3, col: 8}
+CT: {name: "Connecticut", row: 3, col: 9}
+CA: {name: "California", row: 4, col: 0}
+UT: {name: "Utah", row: 4, col: 1}
+CO: {name: "Colorado", row: 4, col: 2}
+NE: {name: "Nebraska", row: 4, col: 3}
+MO: {name: "Missouri", row: 4, col: 4}
+KY: {name: "Kentucky", row: 4, col: 5}
+WV: {name: "West Virginia", row: 4, col: 6}
+VA: {name: "Virginia", row: 4, col: 7}
+MD: {name: "Maryland", row: 4, col: 8}
+DE: {name: "Delaware", row: 4, col: 9}
+AZ: {name: "Arizona", row: 5, col: 1}
+NM: {name: "New Mexico", row: 5, col: 2}
+KS: {name: "Kansas", row: 5, col: 3}
+AR: {name: "Arkansas", row: 5, col: 4}
+TN: {name: "Tennessee", row: 5, col: 5}
+NC: {name: "North Carolina", row: 5, col: 6}
+SC: {name: "South Carolina", row: 5, col: 7}
+DC: {name: "District of Columbia", row: 5, col: 8}
+OK: {name: "Oklahoma", row: 6, col: 3}
+LA: {name: "Louisiana", row: 6, col: 4}
+MS: {name: "Mississippi", row: 6, col: 5}
+AL: {name: "Alabama", row: 6, col: 6}
+GA: {name: "Georgia", row: 6, col: 7}
+HI: {name: "Hawaii", row: 7, col: 0}
+TX: {name: "Texas", row: 7, col: 3}
+FL: {name: "Florida", row: 7, col: 8}
+PR: {name: "Puerto Rico", row: 7, col: 10}
+VI: {name: "Virgin Islands", row: 7, col: 11}
+GU: {name: "Guam", row: 7, col: 1}

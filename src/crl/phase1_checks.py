@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 
 from crl import config, publish
 
@@ -257,6 +258,23 @@ def pipeline_tables(q, b: Builder) -> dict:
     return {"recompute_within_tolerance_pct": share}
 
 
+def reference_stats(vintages: list[int], results: Path) -> dict:
+    """Totals of the episode check against the plain-Python implementation, read from the files `make checks` wrote."""
+    files = [results / f"check_reference_{v}.json" for v in vintages]
+    if missing := [f.name for f in files if not f.exists()]:
+        raise SystemExit(f"missing {', '.join(missing)}: run `make checks` first")
+    checks = [json.loads(f.read_text()) for f in files]
+    return {k: sum(c[k] for c in checks) for k in ("episodes", "loans", "mismatches")}
+
+
+def definitions() -> dict:
+    """The definition parameters the public page states in words."""
+    p = config.load_params("real")
+    vints = config.vintages("real")
+    return {"default_days": p["default_status_min"] * 30, "cure_months": p["cure_months"], "cure_months_modified": p["cure_months_modified"],
+            "pd_horizon_months": p["horizon_months"], "min_cell": publish.MIN_CELL, "first_vintage": vints[0], "last_vintage": vints[-1]}
+
+
 def public_cells(values: dict) -> tuple:
     """Cells a reader knows without this publication, so hiding them protects nothing: the sample size per vintage and no HARP loans
     before the programme (zero counts)."""
@@ -280,6 +298,8 @@ def main() -> None:
     stats = pipeline_tables(q, b)
     disaster_pd_table(q, b)
     con.close()
+    if a.profile == "real":
+        stats |= {"reference": reference_stats(config.vintages("real"), config.ROOT / "data" / "results"), "definitions": definitions()}
     b.tables.sort(key=lambda t: next(i for i, start in enumerate(ORDER) if t['title'].startswith(start)))
     pub = {**publish.make(b.values, b.relations, b.tables, fixed=public_cells(b.values), loans=b.loans, per=b.per), "stats": stats}
     if problems := publish.check(pub):
