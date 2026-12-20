@@ -1,7 +1,10 @@
 """Publication with primary and complementary suppression. Every published count is a named cell, every margin a declared relation.
 
-Attacker model: a cell marked "<30" is known to be in 1..29, a cell marked "s" (hidden only to protect another one) is known to be >= 0.
-A hidden cell is recoverable if the relations and the shown cells leave it a single possible integer value.
+The threshold counts DISTINCT LOANS. A cell whose unit is a loan-quarter, an episode or a transition may hold more rows than loans:
+`loans` gives the distinct loans of each cell and `per` how many rows one loan can contribute to it.
+
+Attacker model: a cell marked "<30" has 1..29 loans, so 1..29*per rows; a cell marked "s" (hidden only to protect another one) is known
+to be >= 0. A hidden cell is recoverable if the relations and the shown cells leave it a single possible integer value.
 """
 from __future__ import annotations
 
@@ -13,11 +16,11 @@ from scipy.optimize import linprog
 MIN_CELL = 30
 
 
-def _bounds(mark: str, min_cell: int) -> tuple:
-    return (1, min_cell - 1) if mark == "<30" else (0, None)
+def _bounds(mark: str, min_cell: int, per: int = 1) -> tuple:
+    return (1, (min_cell - 1) * per) if mark == "<30" else (0, None)
 
 
-def recoverable(values: dict, marks: dict, relations: list, min_cell: int = MIN_CELL, first_only: bool = False) -> list[str]:
+def recoverable(values: dict, marks: dict, relations: list, min_cell: int = MIN_CELL, first_only: bool = False, per: dict | None = None) -> list[str]:
     """values: shown cells only need to be present. relations: [total_id, [part_ids]]. Returns hidden ids with one possible value."""
     hidden = sorted(marks)
     col = {c: i for i, c in enumerate(hidden)}
@@ -32,7 +35,7 @@ def recoverable(values: dict, marks: dict, relations: list, min_cell: int = MIN_
         if row.any():
             rows.append(row)
             rhs.append(const)
-    bounds = [_bounds(marks[c], min_cell) for c in hidden]
+    bounds = [_bounds(marks[c], min_cell, (per or {}).get(c, 1)) for c in hidden]
     a_eq, b_eq = (np.array(rows), np.array(rhs)) if rows else (None, None)
     # every solution of one problem is feasible for all cells, so it also widens the range seen for the others
     low, high = np.full(len(hidden), np.inf), np.full(len(hidden), -np.inf)
@@ -63,14 +66,17 @@ def recoverable(values: dict, marks: dict, relations: list, min_cell: int = MIN_
     return bad
 
 
-def suppress(values: dict, relations: list, min_cell: int = MIN_CELL, fixed: tuple = ()) -> dict:
-    """Return {cell_id: "<30" | "s"}. First every count in 1..min_cell-1, then further cells until none is recoverable, then every
-    further cell that turns out not to be needed is shown again. `fixed` cells are public knowledge and are never hidden."""
+def suppress(values: dict, relations: list, min_cell: int = MIN_CELL, fixed: tuple = (), loans: dict | None = None,
+             per: dict | None = None) -> dict:
+    """Return {cell_id: "<30" | "s"}. First every cell with 1..min_cell-1 distinct loans (`loans`, default: the value itself), then
+    further cells until none is recoverable, then every further cell that turns out not to be needed is shown again.
+    `fixed` cells are public knowledge and are never hidden."""
     for total, parts in relations:
         if values[total] != sum(values[p] for p in parts):
             raise ValueError(f"relation does not hold for total cell {total}")
     fixed = set(fixed)
-    marks = {c: "<30" for c, v in values.items() if 0 < v < min_cell}
+    loans = loans or {}
+    marks = {c: "<30" for c, v in values.items() if 0 < loans.get(c, v) < min_cell}
     if fixed & set(marks):
         raise ValueError("a public cell holds a small count")
     totals = {t for t, _ in relations}
@@ -83,7 +89,7 @@ def suppress(values: dict, relations: list, min_cell: int = MIN_CELL, fixed: tup
             if len(unknown) == 1 and unknown[0] not in marks:
                 fixed.add(unknown[0])
                 grew = True
-    while bad := recoverable(values, marks, relations, min_cell):
+    while bad := recoverable(values, marks, relations, min_cell, per=per):
         def usable(c: str, shown=marks) -> bool:
             return c not in shown and c not in fixed
 
@@ -96,15 +102,20 @@ def suppress(values: dict, relations: list, min_cell: int = MIN_CELL, fixed: tup
         marks[min(cand, key=lambda c: (values[c] == 0, c in totals, values[c], c))] = "s"
     for c in sorted((c for c, m in marks.items() if m == "s"), key=lambda c: (c not in totals, -values[c], c)):
         trial = {k: m for k, m in marks.items() if k != c}
-        if not recoverable(values, trial, relations, min_cell, first_only=True):
+        if not recoverable(values, trial, relations, min_cell, first_only=True, per=per):
             marks = trial
     return marks
 
 
-def make(values: dict, relations: list, tables: list, min_cell: int = MIN_CELL, fixed: tuple = ()) -> dict:
-    marks = suppress(values, relations, min_cell, fixed)
+def make(values: dict, relations: list, tables: list, min_cell: int = MIN_CELL, fixed: tuple = (), loans: dict | None = None,
+         per: dict | None = None) -> dict:
+    loans, per = loans or {}, per or {}
+    marks = suppress(values, relations, min_cell, fixed, loans, per)
     cells = {c: {"v": None, "m": marks[c]} if c in marks else {"v": int(v), "m": None} for c, v in values.items()}
-    return {"min_cell": min_cell, "cells": cells, "relations": relations, "tables": tables}
+    # only shown cells carry their loan count (it is at least min_cell); a hidden cell must not leak one
+    return {"min_cell": min_cell, "cells": cells, "relations": relations, "tables": tables,
+            "loans": {c: int(loans[c]) for c in loans if c not in marks and loans[c] != values[c]},
+            "per": {c: k for c, k in per.items() if k != 1 and c in marks}}
 
 
 def check(pub: dict) -> list[str]:
@@ -113,8 +124,8 @@ def check(pub: dict) -> list[str]:
     if n < MIN_CELL:
         out.append(f"min_cell {n} is below {MIN_CELL}")
     for cid, c in cells.items():
-        if c["m"] is None and 0 < c["v"] < n:
-            out.append(f"{cid}: shows a count below {n}")
+        if c["m"] is None and 0 < c["v"] and pub.get("loans", {}).get(cid, c["v"]) < n:
+            out.append(f"{cid}: shows a cell with fewer than {n} loans")
         if c["m"] is not None and c["v"] is not None:
             out.append(f"{cid}: suppressed but its value is in the file")
     if out:
@@ -124,7 +135,7 @@ def check(pub: dict) -> list[str]:
     for total, parts in pub["relations"]:
         if not ({total, *parts} & set(marks)) and values[total] != sum(values[p] for p in parts):
             out.append(f"{total}: shown cells do not add up")
-    return out + [f"{c}: recoverable from totals or margins" for c in recoverable(values, marks, pub["relations"], n)]
+    return out + [f"{c}: recoverable from totals or margins" for c in recoverable(values, marks, pub["relations"], n, per=pub.get("per"))]
 
 
 def text(pub: dict, cell) -> str:
@@ -140,7 +151,8 @@ def text(pub: dict, cell) -> str:
 
 def render(pub: dict) -> str:
     out = ["# Phase 1 checks", "",
-           f"`<30`: a count from 1 to {pub['min_cell'] - 1}. `s`: hidden so that no `<30` cell can be recovered from totals or margins.", ""]
+           f"`<30`: a count that covers 1 to {pub['min_cell'] - 1} distinct loans. "
+           "`s`: hidden so that no `<30` cell can be recovered from totals or margins.", ""]
     for t in pub["tables"]:
         out += [f"## {t['title']}", "", *([t["note"], ""] if t.get("note") else [])]
         out += ["| " + " | ".join(t["columns"]) + " |", "|" + "---|" * len(t["columns"])]

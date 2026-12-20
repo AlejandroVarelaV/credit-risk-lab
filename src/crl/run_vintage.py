@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 import json
+import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -27,30 +29,49 @@ def meminfo() -> dict:
     return out
 
 
-def timed(cmd: list[str], log: Path) -> dict:
+def timed(cmd: list[str], log: Path, watch: bool = True) -> dict:
+    """Run cmd under /usr/bin/time -v, sampling /proc/meminfo every second. With `watch`, the command (its whole process group) is
+    killed as soon as available memory drops below MIN_AVAILABLE_MB or swap grows by more than SWAP_GROWTH_LIMIT_MB since the start;
+    the result then has breach=<reason> and rc -9."""
     base = meminfo()
-    state = {"min_swap_free": base["SwapFree"], "min_avail": base["MemAvailable"], "stop": False}
+    state = {"min_swap_free": base["SwapFree"], "min_avail": base["MemAvailable"], "stop": False, "breach": None}
+    holder: dict = {}
 
     def sample():
         while not state["stop"]:
             m = meminfo()
             state["min_swap_free"] = min(state["min_swap_free"], m["SwapFree"])
             state["min_avail"] = min(state["min_avail"], m["MemAvailable"])
+            reason = None
+            if m["MemAvailable"] / 1024 < MIN_AVAILABLE_MB:
+                reason = f"available memory {m['MemAvailable'] // 1024} MB < {MIN_AVAILABLE_MB} MB"
+            elif (base["SwapFree"] - m["SwapFree"]) / 1024 > SWAP_GROWTH_LIMIT_MB:
+                reason = f"swap grew {(base['SwapFree'] - m['SwapFree']) // 1024} MB > {SWAP_GROWTH_LIMIT_MB} MB"
+            if watch and reason and "proc" in holder and not state["breach"]:
+                state["breach"] = reason
+                try:
+                    os.killpg(holder["proc"].pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
             time.sleep(1)
 
     th = threading.Thread(target=sample, daemon=True)
     th.start()
     with tempfile.NamedTemporaryFile("r", suffix=".time") as tf, open(log, "w") as lg:
         t0 = time.time()
-        rc = subprocess.run(["/usr/bin/time", "-v", "-o", tf.name, *cmd], stdout=lg, stderr=subprocess.STDOUT, check=False).returncode
+        proc = subprocess.Popen(["/usr/bin/time", "-v", "-o", tf.name, *cmd], stdout=lg, stderr=subprocess.STDOUT, start_new_session=True)
+        holder["proc"] = proc
+        rc = proc.wait()
         wall = time.time() - t0
         txt = Path(tf.name).read_text()
     state["stop"] = True
     th.join()
-    rss = int([ln for ln in txt.splitlines() if "Maximum resident" in ln][0].split(":")[1])
+    rss_lines = [ln for ln in txt.splitlines() if "Maximum resident" in ln]
+    rss = int(rss_lines[0].split(":")[1]) if rss_lines else 0
     return {"rc": rc, "seconds": round(wall, 1), "peak_rss_mb": round(rss / 1024), "peak_rss_kb": rss,
             "swap_growth_mb": round((base["SwapFree"] - state["min_swap_free"]) / 1024),
-            "min_mem_available_mb": round(state["min_avail"] / 1024), "swap_used_before_mb": round((base["SwapTotal"] - base["SwapFree"]) / 1024)}
+            "min_mem_available_mb": round(state["min_avail"] / 1024), "swap_used_before_mb": round((base["SwapTotal"] - base["SwapFree"]) / 1024),
+            "breach": state["breach"]}
 
 
 def record(vintage: int, step: str, res: dict) -> None:

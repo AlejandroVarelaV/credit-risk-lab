@@ -1,6 +1,6 @@
 # Phase 1 checks
 
-`<30`: a count from 1 to 29. `s`: hidden so that no `<30` cell can be recovered from totals or margins.
+`<30`: a count that covers 1 to 29 distinct loans. `s`: hidden so that no `<30` cell can be recovered from totals or margins.
 
 ## HARP indicator and missing DTI by vintage (loans)
 
@@ -75,3 +75,59 @@ The episode is the first one starting in t+1..t+12. The flag looks at the whole 
 | 2015 | 596548 | 83 | 0.014 |
 | 2016 | 465190 | 141 | 0.030 |
 | all | 10425333 | 9684 | 0.093 |
+
+## PD panel: from candidate loan-quarters to kept rows
+
+| step | loan-quarters |
+|---|---|
+| candidates | 10425333 |
+| in an open default episode | 248821 |
+| terminated in that month | 129152 |
+| censored: code 16 or 96 within 12 months | 9684 |
+| censored: records stop | 0 |
+| no record that month | 215 |
+| kept | 10037461 |
+
+## default_12m by observation year (loan-quarters)
+
+| year | rows | defaults | rate % |
+|---|---|---|---|
+| 2005 | 99960 | 485 | 0.485 |
+| 2006 | 279739 | 1982 | 0.709 |
+| 2007 | 446009 | 6201 | 1.390 |
+| 2008 | 595841 | 20088 | 3.371 |
+| 2009 | 666860 | 25521 | 3.827 |
+| 2010 | 723434 | 17604 | 2.433 |
+| 2011 | 779383 | 15008 | 1.926 |
+| 2012 | 798715 | 11519 | 1.442 |
+| 2013 | 802453 | 8265 | 1.030 |
+| 2014 | 898447 | 6777 | 0.754 |
+| 2015 | 986491 | 6169 | 0.625 |
+| 2016 | 1051562 | 6610 | 0.629 |
+| 2017 | 1008758 | 7423 | 0.736 |
+| 2018 | 899809 | 4747 | 0.528 |
+
+## LGD episodes by outcome
+
+| outcome | episodes |
+|---|---|
+| liquidated | 15624 |
+| prepaid | 3191 |
+| cured | 13676 |
+| censored | 1707 |
+| unresolved | 71 |
+| all | 34269 |
+
+## Liquidated episodes with a reported loss of zero
+
+| loss status | episodes |
+|---|---|
+| true_zero | <30 |
+| suspect_zero | 0 |
+
+## Merged episodes still open (the population of the open-episode bug)
+
+| where | episodes |
+|---|---|
+| all default years | 72 |
+| of which in mart_lgd_defaults | <30 |

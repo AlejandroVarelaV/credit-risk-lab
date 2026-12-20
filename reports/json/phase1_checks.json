@@ -441,66 +441,6 @@
    "v": 1361,
    "m": null
   },
-  "pd.2016.rows": {
-   "v": 1051562,
-   "m": null
-  },
-  "pd.2016.flag": {
-   "v": 1133,
-   "m": null
-  },
-  "pd.2016.noflag": {
-   "v": 5477,
-   "m": null
-  },
-  "pd.2016.defaults": {
-   "v": 6610,
-   "m": null
-  },
-  "pd.2016.nodefault": {
-   "v": 1044952,
-   "m": null
-  },
-  "pd.2017.rows": {
-   "v": 1008758,
-   "m": null
-  },
-  "pd.2017.flag": {
-   "v": 2510,
-   "m": null
-  },
-  "pd.2017.noflag": {
-   "v": 4913,
-   "m": null
-  },
-  "pd.2017.defaults": {
-   "v": 7423,
-   "m": null
-  },
-  "pd.2017.nodefault": {
-   "v": 1001335,
-   "m": null
-  },
-  "pd.2018.rows": {
-   "v": 899809,
-   "m": null
-  },
-  "pd.2018.flag": {
-   "v": 1018,
-   "m": null
-  },
-  "pd.2018.noflag": {
-   "v": 3729,
-   "m": null
-  },
-  "pd.2018.defaults": {
-   "v": 4747,
-   "m": null
-  },
-  "pd.2018.nodefault": {
-   "v": 895062,
-   "m": null
-  },
   "lgd.liquidated.loss": {
    "v": 14492,
    "m": null
@@ -703,6 +643,254 @@
   },
   "cen.all.other": {
    "v": 10415649,
+   "m": null
+  },
+  "funnel.kept": {
+   "v": 10037461,
+   "m": null
+  },
+  "funnel.open": {
+   "v": 248821,
+   "m": null
+  },
+  "funnel.terminated": {
+   "v": 129152,
+   "m": null
+  },
+  "funnel.no_record": {
+   "v": 215,
+   "m": null
+  },
+  "funnel.stops": {
+   "v": 0,
+   "m": null
+  },
+  "pd.2005.rows": {
+   "v": 99960,
+   "m": null
+  },
+  "pd.2005.defaults": {
+   "v": 485,
+   "m": null
+  },
+  "pd.2005.nodefault": {
+   "v": 99475,
+   "m": null
+  },
+  "pd.2006.rows": {
+   "v": 279739,
+   "m": null
+  },
+  "pd.2006.defaults": {
+   "v": 1982,
+   "m": null
+  },
+  "pd.2006.nodefault": {
+   "v": 277757,
+   "m": null
+  },
+  "pd.2007.rows": {
+   "v": 446009,
+   "m": null
+  },
+  "pd.2007.defaults": {
+   "v": 6201,
+   "m": null
+  },
+  "pd.2007.nodefault": {
+   "v": 439808,
+   "m": null
+  },
+  "pd.2008.rows": {
+   "v": 595841,
+   "m": null
+  },
+  "pd.2008.defaults": {
+   "v": 20088,
+   "m": null
+  },
+  "pd.2008.nodefault": {
+   "v": 575753,
+   "m": null
+  },
+  "pd.2009.rows": {
+   "v": 666860,
+   "m": null
+  },
+  "pd.2009.defaults": {
+   "v": 25521,
+   "m": null
+  },
+  "pd.2009.nodefault": {
+   "v": 641339,
+   "m": null
+  },
+  "pd.2010.rows": {
+   "v": 723434,
+   "m": null
+  },
+  "pd.2010.defaults": {
+   "v": 17604,
+   "m": null
+  },
+  "pd.2010.nodefault": {
+   "v": 705830,
+   "m": null
+  },
+  "pd.2011.rows": {
+   "v": 779383,
+   "m": null
+  },
+  "pd.2011.defaults": {
+   "v": 15008,
+   "m": null
+  },
+  "pd.2011.nodefault": {
+   "v": 764375,
+   "m": null
+  },
+  "pd.2012.rows": {
+   "v": 798715,
+   "m": null
+  },
+  "pd.2012.defaults": {
+   "v": 11519,
+   "m": null
+  },
+  "pd.2012.nodefault": {
+   "v": 787196,
+   "m": null
+  },
+  "pd.2013.rows": {
+   "v": 802453,
+   "m": null
+  },
+  "pd.2013.defaults": {
+   "v": 8265,
+   "m": null
+  },
+  "pd.2013.nodefault": {
+   "v": 794188,
+   "m": null
+  },
+  "pd.2014.rows": {
+   "v": 898447,
+   "m": null
+  },
+  "pd.2014.defaults": {
+   "v": 6777,
+   "m": null
+  },
+  "pd.2014.nodefault": {
+   "v": 891670,
+   "m": null
+  },
+  "pd.2015.rows": {
+   "v": 986491,
+   "m": null
+  },
+  "pd.2015.defaults": {
+   "v": 6169,
+   "m": null
+  },
+  "pd.2015.nodefault": {
+   "v": 980322,
+   "m": null
+  },
+  "pd.2016.rows": {
+   "v": 1051562,
+   "m": null
+  },
+  "pd.2016.defaults": {
+   "v": 6610,
+   "m": null
+  },
+  "pd.2016.nodefault": {
+   "v": 1044952,
+   "m": null
+  },
+  "pd.2017.rows": {
+   "v": 1008758,
+   "m": null
+  },
+  "pd.2017.defaults": {
+   "v": 7423,
+   "m": null
+  },
+  "pd.2017.nodefault": {
+   "v": 1001335,
+   "m": null
+  },
+  "pd.2018.rows": {
+   "v": 899809,
+   "m": null
+  },
+  "pd.2018.defaults": {
+   "v": 4747,
+   "m": null
+  },
+  "pd.2018.nodefault": {
+   "v": 895062,
+   "m": null
+  },
+  "out.prepaid": {
+   "v": 3191,
+   "m": null
+  },
+  "out.cured": {
+   "v": 13676,
+   "m": null
+  },
+  "out.censored": {
+   "v": 1707,
+   "m": null
+  },
+  "out.unresolved": {
+   "v": 71,
+   "m": null
+  },
+  "zero.true": {
+   "v": null,
+   "m": "<30"
+  },
+  "zero.suspect": {
+   "v": 0,
+   "m": null
+  },
+  "zero.rest": {
+   "v": null,
+   "m": "s"
+  },
+  "bug.chains": {
+   "v": 72,
+   "m": null
+  },
+  "bug.in_mart": {
+   "v": null,
+   "m": "<30"
+  },
+  "pd.2016.flag": {
+   "v": 1133,
+   "m": null
+  },
+  "pd.2016.noflag": {
+   "v": 5477,
+   "m": null
+  },
+  "pd.2017.flag": {
+   "v": 2510,
+   "m": null
+  },
+  "pd.2017.noflag": {
+   "v": 4913,
+   "m": null
+  },
+  "pd.2018.flag": {
+   "v": 1018,
+   "m": null
+  },
+  "pd.2018.noflag": {
+   "v": 3729,
    "m": null
   }
  },
@@ -1135,48 +1323,6 @@
    ]
   ],
   [
-   "pd.2016.defaults",
-   [
-    "pd.2016.flag",
-    "pd.2016.noflag"
-   ]
-  ],
-  [
-   "pd.2016.rows",
-   [
-    "pd.2016.defaults",
-    "pd.2016.nodefault"
-   ]
-  ],
-  [
-   "pd.2017.defaults",
-   [
-    "pd.2017.flag",
-    "pd.2017.noflag"
-   ]
-  ],
-  [
-   "pd.2017.rows",
-   [
-    "pd.2017.defaults",
-    "pd.2017.nodefault"
-   ]
-  ],
-  [
-   "pd.2018.defaults",
-   [
-    "pd.2018.flag",
-    "pd.2018.noflag"
-   ]
-  ],
-  [
-   "pd.2018.rows",
-   [
-    "pd.2018.defaults",
-    "pd.2018.nodefault"
-   ]
-  ],
-  [
    "lgd.liquidated.all",
    [
     "lgd.liquidated.loss",
@@ -1368,6 +1514,172 @@
    [
     "cen.all.both",
     "cen.all.other"
+   ]
+  ],
+  [
+   "cen.all.candidates",
+   [
+    "funnel.kept",
+    "funnel.open",
+    "funnel.terminated",
+    "cen.all.both",
+    "funnel.no_record",
+    "funnel.stops"
+   ]
+  ],
+  [
+   "pd.2005.rows",
+   [
+    "pd.2005.defaults",
+    "pd.2005.nodefault"
+   ]
+  ],
+  [
+   "pd.2006.rows",
+   [
+    "pd.2006.defaults",
+    "pd.2006.nodefault"
+   ]
+  ],
+  [
+   "pd.2007.rows",
+   [
+    "pd.2007.defaults",
+    "pd.2007.nodefault"
+   ]
+  ],
+  [
+   "pd.2008.rows",
+   [
+    "pd.2008.defaults",
+    "pd.2008.nodefault"
+   ]
+  ],
+  [
+   "pd.2009.rows",
+   [
+    "pd.2009.defaults",
+    "pd.2009.nodefault"
+   ]
+  ],
+  [
+   "pd.2010.rows",
+   [
+    "pd.2010.defaults",
+    "pd.2010.nodefault"
+   ]
+  ],
+  [
+   "pd.2011.rows",
+   [
+    "pd.2011.defaults",
+    "pd.2011.nodefault"
+   ]
+  ],
+  [
+   "pd.2012.rows",
+   [
+    "pd.2012.defaults",
+    "pd.2012.nodefault"
+   ]
+  ],
+  [
+   "pd.2013.rows",
+   [
+    "pd.2013.defaults",
+    "pd.2013.nodefault"
+   ]
+  ],
+  [
+   "pd.2014.rows",
+   [
+    "pd.2014.defaults",
+    "pd.2014.nodefault"
+   ]
+  ],
+  [
+   "pd.2015.rows",
+   [
+    "pd.2015.defaults",
+    "pd.2015.nodefault"
+   ]
+  ],
+  [
+   "pd.2016.rows",
+   [
+    "pd.2016.defaults",
+    "pd.2016.nodefault"
+   ]
+  ],
+  [
+   "pd.2017.rows",
+   [
+    "pd.2017.defaults",
+    "pd.2017.nodefault"
+   ]
+  ],
+  [
+   "pd.2018.rows",
+   [
+    "pd.2018.defaults",
+    "pd.2018.nodefault"
+   ]
+  ],
+  [
+   "funnel.kept",
+   [
+    "pd.2005.rows",
+    "pd.2006.rows",
+    "pd.2007.rows",
+    "pd.2008.rows",
+    "pd.2009.rows",
+    "pd.2010.rows",
+    "pd.2011.rows",
+    "pd.2012.rows",
+    "pd.2013.rows",
+    "pd.2014.rows",
+    "pd.2015.rows",
+    "pd.2016.rows",
+    "pd.2017.rows",
+    "pd.2018.rows"
+   ]
+  ],
+  [
+   "lgd.other.all",
+   [
+    "out.prepaid",
+    "out.cured",
+    "out.censored",
+    "out.unresolved"
+   ]
+  ],
+  [
+   "lgd.liquidated.loss",
+   [
+    "zero.true",
+    "zero.suspect",
+    "zero.rest"
+   ]
+  ],
+  [
+   "pd.2016.defaults",
+   [
+    "pd.2016.flag",
+    "pd.2016.noflag"
+   ]
+  ],
+  [
+   "pd.2017.defaults",
+   [
+    "pd.2017.flag",
+    "pd.2017.noflag"
+   ]
+  ],
+  [
+   "pd.2018.defaults",
+   [
+    "pd.2018.flag",
+    "pd.2018.noflag"
    ]
   ]
  ],
@@ -2184,6 +2496,478 @@
      }
     ]
    ]
+  },
+  {
+   "title": "PD panel: from candidate loan-quarters to kept rows",
+   "columns": [
+    "step",
+    "loan-quarters"
+   ],
+   "rows": [
+    [
+     "candidates",
+     {
+      "cell": "cen.all.candidates"
+     }
+    ],
+    [
+     "in an open default episode",
+     {
+      "cell": "funnel.open"
+     }
+    ],
+    [
+     "terminated in that month",
+     {
+      "cell": "funnel.terminated"
+     }
+    ],
+    [
+     "censored: code 16 or 96 within 12 months",
+     {
+      "cell": "cen.all.both"
+     }
+    ],
+    [
+     "censored: records stop",
+     {
+      "cell": "funnel.stops"
+     }
+    ],
+    [
+     "no record that month",
+     {
+      "cell": "funnel.no_record"
+     }
+    ],
+    [
+     "kept",
+     {
+      "cell": "funnel.kept"
+     }
+    ]
+   ]
+  },
+  {
+   "title": "default_12m by observation year (loan-quarters)",
+   "columns": [
+    "year",
+    "rows",
+    "defaults",
+    "rate %"
+   ],
+   "rows": [
+    [
+     "2005",
+     {
+      "cell": "pd.2005.rows"
+     },
+     {
+      "cell": "pd.2005.defaults"
+     },
+     {
+      "rate": [
+       "pd.2005.defaults",
+       "pd.2005.rows"
+      ]
+     }
+    ],
+    [
+     "2006",
+     {
+      "cell": "pd.2006.rows"
+     },
+     {
+      "cell": "pd.2006.defaults"
+     },
+     {
+      "rate": [
+       "pd.2006.defaults",
+       "pd.2006.rows"
+      ]
+     }
+    ],
+    [
+     "2007",
+     {
+      "cell": "pd.2007.rows"
+     },
+     {
+      "cell": "pd.2007.defaults"
+     },
+     {
+      "rate": [
+       "pd.2007.defaults",
+       "pd.2007.rows"
+      ]
+     }
+    ],
+    [
+     "2008",
+     {
+      "cell": "pd.2008.rows"
+     },
+     {
+      "cell": "pd.2008.defaults"
+     },
+     {
+      "rate": [
+       "pd.2008.defaults",
+       "pd.2008.rows"
+      ]
+     }
+    ],
+    [
+     "2009",
+     {
+      "cell": "pd.2009.rows"
+     },
+     {
+      "cell": "pd.2009.defaults"
+     },
+     {
+      "rate": [
+       "pd.2009.defaults",
+       "pd.2009.rows"
+      ]
+     }
+    ],
+    [
+     "2010",
+     {
+      "cell": "pd.2010.rows"
+     },
+     {
+      "cell": "pd.2010.defaults"
+     },
+     {
+      "rate": [
+       "pd.2010.defaults",
+       "pd.2010.rows"
+      ]
+     }
+    ],
+    [
+     "2011",
+     {
+      "cell": "pd.2011.rows"
+     },
+     {
+      "cell": "pd.2011.defaults"
+     },
+     {
+      "rate": [
+       "pd.2011.defaults",
+       "pd.2011.rows"
+      ]
+     }
+    ],
+    [
+     "2012",
+     {
+      "cell": "pd.2012.rows"
+     },
+     {
+      "cell": "pd.2012.defaults"
+     },
+     {
+      "rate": [
+       "pd.2012.defaults",
+       "pd.2012.rows"
+      ]
+     }
+    ],
+    [
+     "2013",
+     {
+      "cell": "pd.2013.rows"
+     },
+     {
+      "cell": "pd.2013.defaults"
+     },
+     {
+      "rate": [
+       "pd.2013.defaults",
+       "pd.2013.rows"
+      ]
+     }
+    ],
+    [
+     "2014",
+     {
+      "cell": "pd.2014.rows"
+     },
+     {
+      "cell": "pd.2014.defaults"
+     },
+     {
+      "rate": [
+       "pd.2014.defaults",
+       "pd.2014.rows"
+      ]
+     }
+    ],
+    [
+     "2015",
+     {
+      "cell": "pd.2015.rows"
+     },
+     {
+      "cell": "pd.2015.defaults"
+     },
+     {
+      "rate": [
+       "pd.2015.defaults",
+       "pd.2015.rows"
+      ]
+     }
+    ],
+    [
+     "2016",
+     {
+      "cell": "pd.2016.rows"
+     },
+     {
+      "cell": "pd.2016.defaults"
+     },
+     {
+      "rate": [
+       "pd.2016.defaults",
+       "pd.2016.rows"
+      ]
+     }
+    ],
+    [
+     "2017",
+     {
+      "cell": "pd.2017.rows"
+     },
+     {
+      "cell": "pd.2017.defaults"
+     },
+     {
+      "rate": [
+       "pd.2017.defaults",
+       "pd.2017.rows"
+      ]
+     }
+    ],
+    [
+     "2018",
+     {
+      "cell": "pd.2018.rows"
+     },
+     {
+      "cell": "pd.2018.defaults"
+     },
+     {
+      "rate": [
+       "pd.2018.defaults",
+       "pd.2018.rows"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "title": "LGD episodes by outcome",
+   "columns": [
+    "outcome",
+    "episodes"
+   ],
+   "rows": [
+    [
+     "liquidated",
+     {
+      "cell": "lgd.liquidated.all"
+     }
+    ],
+    [
+     "prepaid",
+     {
+      "cell": "out.prepaid"
+     }
+    ],
+    [
+     "cured",
+     {
+      "cell": "out.cured"
+     }
+    ],
+    [
+     "censored",
+     {
+      "cell": "out.censored"
+     }
+    ],
+    [
+     "unresolved",
+     {
+      "cell": "out.unresolved"
+     }
+    ],
+    [
+     "all",
+     {
+      "cell": "lgd.all.all"
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Liquidated episodes with a reported loss of zero",
+   "columns": [
+    "loss status",
+    "episodes"
+   ],
+   "rows": [
+    [
+     "true_zero",
+     {
+      "cell": "zero.true"
+     }
+    ],
+    [
+     "suspect_zero",
+     {
+      "cell": "zero.suspect"
+     }
+    ]
+   ]
+  },
+  {
+   "title": "Merged episodes still open (the population of the open-episode bug)",
+   "columns": [
+    "where",
+    "episodes"
+   ],
+   "rows": [
+    [
+     "all default years",
+     {
+      "cell": "bug.chains"
+     }
+    ],
+    [
+     "of which in mart_lgd_defaults",
+     {
+      "cell": "bug.in_mart"
+     }
+    ]
+   ]
   }
- ]
+ ],
+ "loans": {
+  "lgd.other.not_applicable": 15643,
+  "lgd.other.all": 16623,
+  "lgd.all.not_applicable": 15643,
+  "lgd.all.all": 31336,
+  "cen.2005.candidates": 49901,
+  "cen.2005.both": 432,
+  "cen.2005.other": 49469,
+  "cen.2006.candidates": 49930,
+  "cen.2006.both": 600,
+  "cen.2006.other": 49330,
+  "cen.2007.candidates": 49895,
+  "cen.2007.both": 754,
+  "cen.2007.other": 49141,
+  "cen.2008.candidates": 49891,
+  "cen.2008.both": 439,
+  "cen.2008.other": 49452,
+  "cen.2009.candidates": 49966,
+  "cen.2009.both": 169,
+  "cen.2009.other": 49797,
+  "cen.2010.candidates": 49954,
+  "cen.2010.both": 127,
+  "cen.2010.other": 49827,
+  "cen.2011.candidates": 49951,
+  "cen.2011.both": 160,
+  "cen.2011.other": 49791,
+  "cen.2012.candidates": 49951,
+  "cen.2012.both": 143,
+  "cen.2012.other": 49808,
+  "cen.2013.candidates": 49869,
+  "cen.2013.both": 96,
+  "cen.2013.other": 49773,
+  "cen.2014.candidates": 49681,
+  "cen.2014.both": 94,
+  "cen.2014.other": 49587,
+  "cen.2015.candidates": 48989,
+  "cen.2015.both": 33,
+  "cen.2015.other": 48956,
+  "cen.2016.candidates": 49633,
+  "cen.2016.both": 54,
+  "cen.2016.other": 49579,
+  "cen.all.candidates": 597611,
+  "cen.all.both": 3101,
+  "cen.all.other": 594510,
+  "funnel.kept": 596091,
+  "funnel.open": 30085,
+  "funnel.no_record": 89,
+  "pd.2005.rows": 44096,
+  "pd.2005.defaults": 265,
+  "pd.2005.nodefault": 43912,
+  "pd.2006.rows": 89877,
+  "pd.2006.defaults": 963,
+  "pd.2006.nodefault": 89391,
+  "pd.2007.rows": 133979,
+  "pd.2007.defaults": 3128,
+  "pd.2007.nodefault": 132511,
+  "pd.2008.rows": 172908,
+  "pd.2008.defaults": 8857,
+  "pd.2008.nodefault": 168740,
+  "pd.2009.rows": 201517,
+  "pd.2009.defaults": 10671,
+  "pd.2009.nodefault": 194486,
+  "pd.2010.rows": 214733,
+  "pd.2010.defaults": 7891,
+  "pd.2010.nodefault": 209872,
+  "pd.2011.rows": 225450,
+  "pd.2011.defaults": 6624,
+  "pd.2011.nodefault": 221287,
+  "pd.2012.rows": 238369,
+  "pd.2012.defaults": 5132,
+  "pd.2012.nodefault": 234977,
+  "pd.2013.rows": 234360,
+  "pd.2013.defaults": 3702,
+  "pd.2013.nodefault": 231967,
+  "pd.2014.rows": 253052,
+  "pd.2014.defaults": 3057,
+  "pd.2014.nodefault": 251177,
+  "pd.2015.rows": 278281,
+  "pd.2015.defaults": 2767,
+  "pd.2015.nodefault": 276606,
+  "pd.2016.rows": 297241,
+  "pd.2016.defaults": 3152,
+  "pd.2016.nodefault": 295621,
+  "pd.2017.rows": 264929,
+  "pd.2017.defaults": 3016,
+  "pd.2017.nodefault": 262859,
+  "pd.2018.rows": 235559,
+  "pd.2018.defaults": 2041,
+  "pd.2018.nodefault": 234297,
+  "out.cured": 12199,
+  "pd.2016.flag": 749,
+  "pd.2016.noflag": 2406,
+  "pd.2017.flag": 918,
+  "pd.2017.noflag": 2103,
+  "pd.2018.flag": 456,
+  "pd.2018.noflag": 1589
+ },
+ "per": {
+  "dis.2016.Y.liquidated": 8,
+  "dis.2016.Y.prepaid": 8,
+  "dis.2016.Y.cured": 8,
+  "dis.2016.Y.censored_unresolved": 8,
+  "dis.2016.N.liquidated": 8,
+  "dis.2016.N.prepaid": 8,
+  "dis.2016.N.cured": 8,
+  "dis.2016.N.censored_unresolved": 8,
+  "zero.true": 8,
+  "zero.rest": 8,
+  "bug.in_mart": 8
+ },
+ "stats": {
+  "recompute_within_tolerance_pct": 100.0
+ }
 }

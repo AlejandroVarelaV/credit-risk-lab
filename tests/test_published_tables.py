@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from crl import config, phase1_checks, publish
+from crl import config, publish, readme
 
 REPORTS = config.ROOT / "reports"
 PUBLICATIONS = sorted((REPORTS / "json").glob("*.json"))
@@ -14,23 +14,30 @@ def test_published_table_keeps_the_rule(path):
     assert publish.check(json.loads(path.read_text())) == []
 
 
+def load(path):
+    return json.loads(path.read_text())
+
+
 def test_every_report_file_is_covered():
-    """A table written by hand would escape the check: only publications and their renderings may exist."""
+    """A table or figure written by hand would escape the check: only publications and their renderings may exist."""
     assert PUBLICATIONS, "no publication found"
-    allowed = set(PUBLICATIONS) | {REPORTS / f"{p.stem}.md" for p in PUBLICATIONS}
-    found = {p for p in REPORTS.rglob("*") if p.is_file() and p.relative_to(REPORTS).parts[0] not in ("explained", "figures")}
-    assert found <= allowed, sorted(str(p.relative_to(REPORTS)) for p in found - allowed)
+    allowed = set(PUBLICATIONS)
+    for p in PUBLICATIONS:
+        if load(p)["tables"]:
+            allowed.add(REPORTS / f"{p.stem}.md")
+        else:
+            allowed |= {REPORTS / "figures" / n for n in (f"{p.stem}_dark.svg", f"{p.stem}_light.svg", f"{p.stem}.png")}
+    found = {p for p in REPORTS.rglob("*") if p.is_file() and p.relative_to(REPORTS).parts[0] != "explained"}
+    assert found == allowed, sorted(str(p.relative_to(REPORTS)) for p in found ^ allowed)
 
 
-@pytest.mark.parametrize("path", PUBLICATIONS, ids=lambda p: p.name)
+@pytest.mark.parametrize("path", [p for p in PUBLICATIONS if load(p)["tables"]], ids=lambda p: p.name)
 def test_rendering_matches_publication(path):
-    pub = json.loads(path.read_text())
-    assert (REPORTS / f"{path.stem}.md").read_text() == publish.render(pub)
+    assert (REPORTS / f"{path.stem}.md").read_text() == publish.render(load(path))
 
 
-def test_readme_block_is_generated_from_the_publication():
-    pub = json.loads(phase1_checks.JSON_PATH.read_text())
-    assert phase1_checks.readme_block(pub, config.load_params("real")) in phase1_checks.README.read_text()
+def test_readme_is_generated_from_the_result_files():
+    assert readme.README.read_text() == readme.build()
 
 
 def test_one_small_part_gets_a_second_hidden_cell():

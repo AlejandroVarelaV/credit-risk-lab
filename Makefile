@@ -3,7 +3,7 @@ PY      ?= .venv/bin/python
 PROFILE ?= real
 export PYTHONPATH := src:.
 
-.PHONY: report fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
+.PHONY: report checks readme fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
 
 fixture:            ## synthetic, seeded fixture (raw zips + macro series) in data/fixture
 	$(PY) -m crl.fixture.generate
@@ -25,16 +25,23 @@ lint:
 
 test: lint pytest   ## ruff + pytest (fixture based)
 
-report:             ## published tables with two-round suppression (reports/) and the generated README block
+report:             ## published tables with two-round suppression (reports/)
 	$(PY) -m crl.phase1_checks --profile $(PROFILE)
 
-figures:            ## Phase 1 step 4 (not built yet)
-	@echo "figures: NOT IMPLEMENTED in the synthetic stage" && exit 1
+figures:            ## chart and table data (suppressed) and dark/light SVG + PNG
+	$(PY) -m crl.figure_data --profile $(PROFILE)
+	$(PY) -m crl.viz.charts
 
-explain:            ## Phase 1 step 4 (not built yet)
-	@echo "explain: NOT IMPLEMENTED in the synthetic stage" && exit 1
+checks:             ## real data: truncation and label tests on 2012, episode reference on every vintage
+	$(PY) -m crl.real_checks all
 
-all-steps: ingest macro dbt dbt-test figures explain
+readme:             ## README.md from the result files
+	$(PY) -m crl.readme
+
+explain:            ## local page reports/explained/phase1.html
+	$(PY) -m crl.explain
+
+all-steps: ingest macro dbt dbt-test checks report figures readme explain
 
 all:                ## rebuild everything from the raw zips, recording peak memory and run time
 	/usr/bin/time -v -o data/make_all.time $(MAKE) PROFILE=real all-steps
