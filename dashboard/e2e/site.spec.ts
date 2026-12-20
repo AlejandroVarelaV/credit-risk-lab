@@ -37,7 +37,7 @@ for (const width of [390, 1440]) {
   test(`map tiles are all the same square at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await ready(page);
-    const sizes = await page.locator("#states .tile").evaluateAll((tiles) => tiles.map((t) => [t.clientWidth, t.clientHeight]));
+    const sizes = await page.locator("#states .tile").evaluateAll((tiles) => tiles.map((t) => [(t as HTMLElement).offsetWidth, (t as HTMLElement).offsetHeight]));
     const all = sizes.flat();
     expect(Math.max(...all) - Math.min(...all)).toBeLessThanOrEqual(1);
     expect(Math.min(...all)).toBeGreaterThanOrEqual(24);
@@ -64,6 +64,89 @@ for (const [width, shown] of [[390, false], [767, false], [768, true], [1440, tr
     expect(await noSideScroll(page)).toBe(0);
   });
 }
+
+/** Every visible text node inside a chart, with the size it is drawn at (SVG text is scaled by its transform). */
+const textSizes = (page: Page) =>
+  page.locator("section.figure").evaluateAll((figures) =>
+    figures.flatMap((figure) => {
+      const out: { chart: string; text: string; size: number }[] = [];
+      const walker = document.createTreeWalker(figure, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const el = node.parentElement!;
+        if (!node.textContent!.trim() || !el.checkVisibility({ visibilityProperty: true })) continue;
+        const ctm = el instanceof SVGGraphicsElement ? el.getScreenCTM() : null;
+        const size = parseFloat(getComputedStyle(el).fontSize) * (ctm ? Math.hypot(ctm.c, ctm.d) : 1);
+        out.push({ chart: figure.id, text: node.textContent!.trim().slice(0, 30), size });
+      }
+      return out;
+    }),
+  );
+
+/** Labels wider than their box. */
+const clipped = (page: Page) =>
+  page.locator(".tile, .heat-grid > span").evaluateAll((els) =>
+    els.filter((el) => el.checkVisibility() && el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
+  );
+
+for (const [width, min] of [[390, 11], [1440, 12]] as const) {
+  test(`no chart text below ${min} px at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await ready(page);
+    for (const summary of await page.locator("summary").all()) await summary.click();
+    await page.locator('#states .tile[aria-label^="Nevada"]').click();
+    await page.locator("#curves .legend button", { hasText: "2007" }).click();
+    const seen = await textSizes(page);
+    if (await page.locator("#period-1").isVisible()) {
+      await page.locator("#period-1").check();
+      seen.push(...(await textSizes(page)));
+    }
+    expect(new Set(seen.map((s) => s.chart))).toEqual(new Set(["curves", "states", "rolls", "vintages"]));
+    const smallest = Math.min(...seen.map((s) => s.size));
+    console.log(`${width} px: ${seen.length} text elements measured, smallest ${smallest.toFixed(1)} px`);
+    expect(seen.filter((s) => s.size < min)).toEqual([]);
+    expect(await clipped(page)).toEqual([]);
+    expect(await noSideScroll(page)).toBe(0);
+  });
+}
+
+test("the text size measure does catch small and scaled-down text", async ({ page }) => {
+  await ready(page);
+  await page.locator("#curves").evaluate((figure) => {
+    figure.insertAdjacentHTML("beforeend", '<p style="font-size:9px">tiny</p><svg width="100" height="20" viewBox="0 0 400 80"><text y="40" font-size="24">shrunk</text></svg>');
+  });
+  const small = (await textSizes(page)).filter((s) => s.size < 11);
+  expect(small.map((s) => [s.text, Math.round(s.size)])).toEqual([["tiny", 9], ["shrunk", 6]]);
+});
+
+for (const width of [561, 961]) {
+  test(`no clipped label at the ${width} px breakpoint`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await ready(page);
+    expect(await clipped(page)).toEqual([]);
+    expect(await noSideScroll(page)).toBe(0);
+  });
+}
+
+test("phone map shows codes, the tapped value and the highest five", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  const nevada = page.locator('#states .tile[aria-label^="Nevada"]');
+  await expect(nevada.locator("span")).toBeHidden();
+  await nevada.click();
+  await expect(page.locator("#states .readout")).toContainText("Nevada: ");
+  await expect(page.locator("#states .top5 li")).toHaveCount(5);
+  const first = await page.locator("#states .top5 li span").first().innerText();
+  await expect(page.locator("#states .readout")).toContainText(first);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator("#states .top5")).toBeHidden();
+  await expect(nevada.locator("span")).toBeVisible();
+});
+
+test("states that are not shown are outlined, not filled", async ({ page }) => {
+  await ready(page);
+  const style = await page.locator("#states .tile.nodata").first().evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderTopStyle]);
+  expect(style).toEqual(["rgba(0, 0, 0, 0)", "solid"]);
+});
 
 test("four charts, each with a title, a subtitle and a table", async ({ page }) => {
   await ready(page);

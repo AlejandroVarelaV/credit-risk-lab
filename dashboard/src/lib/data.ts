@@ -89,7 +89,7 @@ export function stateMap() {
     const loans = s.loans ? (cells[s.loans]?.v ?? null) : null;
     const defaulted = s.defaulted ? (cells[s.defaulted]?.v ?? null) : null;
     const shown = loans !== null && defaulted !== null && loans >= min && defaulted >= min;
-    return { code: s.code, name: s.name, row: s.row, col: s.col, loans: shown ? loans : null, rate: shown ? (100 * defaulted) / loans : null };
+    return { code: s.code, name: s.name, row: s.row, col: s.col, territory: "territory" in s, loans: shown ? loans : null, rate: shown ? (100 * defaulted) / loans : null };
   });
   const highest = Math.max(...states.map((s) => s.rate ?? 0));
   return {
@@ -98,13 +98,18 @@ export function stateMap() {
     horizon: figure.horizon,
     vintages: figure.vintages as [number, number],
     states: states
-      .map((s) => ({ ...s, style: s.rate === null ? textOn(theme.nodata) : shade(s.rate / highest) }))
+      .map((s) => ({ ...s, style: s.rate === null ? { background: "transparent", color: theme.text } : shade(s.rate / highest) }))
       .sort((a, b) => a.row - b.row || a.col - b.col),
   };
 }
 export type State = ReturnType<typeof stateMap>["states"][number];
 
+export function highestStates(states: State[], n = 5) {
+  return states.flatMap((s) => (s.rate === null ? [] : [{ code: s.code, name: s.name, rate: s.rate }])).sort((a, b) => b.rate - a.rate || a.name.localeCompare(b.name)).slice(0, n);
+}
+
 // ---------------------------------------------------------------- roll rates
+export const STATE_SHORT: Record<string, string> = { current: "current", "30": "30 d", "60": "60 d", "90+": "90+ d", prepaid: "paid", liquidated: "liq." };
 export const STATE_LABEL: Record<string, string> = { current: "current", "30": "30 days", "60": "60 days", "90+": "90+ days", prepaid: "prepaid", liquidated: "liquidated" };
 
 export function rollRates() {

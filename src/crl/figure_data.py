@@ -330,7 +330,7 @@ def state_map(rows: list[tuple], tiles: dict) -> dict:
                                   "national": {"loans": total["loans"], "defaulted": total["defaulted"]}}, fixed=public)
     span = f"{CRISIS[0]}-{CRISIS[1]}"
     pub["subtitle"] = f"Loans of {span} that defaulted within {HORIZON} months of first payment, by property state (% of loans)"
-    pub["note"] = (f"Grey with ·: fewer than {publish.MIN_CELL} loans or {publish.MIN_CELL} defaults, or pooled so that such a count "
+    pub["note"] = (f"Outlined with ·: fewer than {publish.MIN_CELL} loans or {publish.MIN_CELL} defaults, or pooled so that such a count "
                    "cannot be worked out. One square per state, in an approximate US layout. " + SOURCE)
     pub["title"] = pub["alt"] = f"Share of {span} loans that defaulted within {HORIZON} months, by state"
     rates = {s["code"]: state_rate(pub, s) for s in states}
@@ -342,7 +342,7 @@ def state_map(rows: list[tuple], tiles: dict) -> dict:
     listed = named[0] if len(named) == 1 else ", ".join(named[:-1]) + " and " + named[-1]
     pub["title"] = f"{listed} had the highest {span} default rates, against {national:.1f}% nationally"
     pub["alt"] = (f"Tile map of the United States. Share of {span} loans that defaulted within {HORIZON} months of first payment: "
-                  f"{listed} are highest; the national rate is {national:.1f}%. {len(states) - len(known)} states or territories are grey.")
+                  f"{listed} are highest; the national rate is {national:.1f}%. {len(states) - len(known)} states or territories are outlined and not shown.")
     return pub
 
 

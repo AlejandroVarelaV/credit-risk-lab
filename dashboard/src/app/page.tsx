@@ -3,7 +3,7 @@ import Figure from "@/components/Figure";
 import TileMap from "@/components/TileMap";
 import roadmap from "@/config/roadmap.json";
 import {
-  MARK, STATE_LABEL, curves, definitions, headlines, howBuilt, int, monthName, pct, project, rollRates, shade, stateMap, theme, vintageTable,
+  MARK, STATE_LABEL, STATE_SHORT, curves, definitions, headlines, highestStates, howBuilt, int, monthName, pct, project, rollRates, shade, stateMap, theme, vintageTable,
 } from "@/lib/data";
 import { pointAt } from "@/lib/point";
 
@@ -99,8 +99,14 @@ export default function Page() {
             <span>0%</span>
             <i style={{ background: `linear-gradient(90deg, ${theme.panel}, ${theme.accent})` }} />
             <span>{pct(map.highest)}</span>
-            <em style={{ background: theme.nodata }} />
+            <em />
             <span>{MARK} not shown</span>
+          </div>
+          <div className="top5">
+            <h3>Highest 5</h3>
+            <ol>
+              {highestStates(map.states).map((s) => <li key={s.code}><span>{s.name}</span> <span>{pct(s.rate)}</span></li>)}
+            </ol>
           </div>
         </Figure>
 
@@ -141,9 +147,9 @@ export default function Page() {
                 <p className="period">{p.period}</p>
                 <div className="heat-grid">
                   <span className="corner">from ↓ to →</span>
-                  {roll.to.map((t) => <span key={t} className="head">{STATE_LABEL[t]}</span>)}
+                  {roll.to.map((t) => <span key={t} className="head"><span className="long">{STATE_LABEL[t]}</span><span className="short">{STATE_SHORT[t]}</span></span>)}
                   {p.rows.map((r) => [
-                    <span key={r.from} className="side">{STATE_LABEL[r.from]}</span>,
+                    <span key={r.from} className="side"><span className="long">{STATE_LABEL[r.from]}</span><span className="short">{STATE_SHORT[r.from]}</span></span>,
                     ...r.cells.map((x, j) => (
                       <span key={`${r.from}-${roll.to[j]}`} className="heat" style={shade(x.share === null ? 0 : Math.sqrt(x.share / 100))}>
                         {x.share === null ? MARK : x.share > 0 && x.share < 0.05 ? "<0.1" : x.share.toFixed(1)}
@@ -154,6 +160,7 @@ export default function Page() {
               </div>
             ))}
           </div>
+          <p className="key">d = days late, paid = prepaid, liq. = liquidated.</p>
         </Figure>
 
         <Figure

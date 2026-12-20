@@ -1,19 +1,20 @@
-# One square per state or territory in an approximate US layout: row from the top, column from the west.
+# Tile-grid layout of the 50 states and DC: "us_state_grid3" from the grid collection used by the R package geofacet,
+# https://github.com/hafen/grid-designer/blob/master/grids/us_state_grid3.csv (positions here are zero-based).
+# Puerto Rico, Guam and the Virgin Islands are not in that layout: they sit in a separate row below (territory: true).
 AK: {name: "Alaska", row: 0, col: 0}
-ME: {name: "Maine", row: 0, col: 11}
-VT: {name: "Vermont", row: 1, col: 10}
-NH: {name: "New Hampshire", row: 1, col: 11}
+ME: {name: "Maine", row: 0, col: 10}
+WI: {name: "Wisconsin", row: 1, col: 5}
+VT: {name: "Vermont", row: 1, col: 9}
+NH: {name: "New Hampshire", row: 1, col: 10}
 WA: {name: "Washington", row: 2, col: 0}
 ID: {name: "Idaho", row: 2, col: 1}
 MT: {name: "Montana", row: 2, col: 2}
 ND: {name: "North Dakota", row: 2, col: 3}
 MN: {name: "Minnesota", row: 2, col: 4}
 IL: {name: "Illinois", row: 2, col: 5}
-WI: {name: "Wisconsin", row: 2, col: 6}
-MI: {name: "Michigan", row: 2, col: 7}
-NY: {name: "New York", row: 2, col: 9}
-RI: {name: "Rhode Island", row: 2, col: 10}
-MA: {name: "Massachusetts", row: 2, col: 11}
+MI: {name: "Michigan", row: 2, col: 6}
+NY: {name: "New York", row: 2, col: 8}
+MA: {name: "Massachusetts", row: 2, col: 9}
 OR: {name: "Oregon", row: 3, col: 0}
 NV: {name: "Nevada", row: 3, col: 1}
 WY: {name: "Wyoming", row: 3, col: 2}
@@ -24,6 +25,7 @@ OH: {name: "Ohio", row: 3, col: 6}
 PA: {name: "Pennsylvania", row: 3, col: 7}
 NJ: {name: "New Jersey", row: 3, col: 8}
 CT: {name: "Connecticut", row: 3, col: 9}
+RI: {name: "Rhode Island", row: 3, col: 10}
 CA: {name: "California", row: 4, col: 0}
 UT: {name: "Utah", row: 4, col: 1}
 CO: {name: "Colorado", row: 4, col: 2}
@@ -50,6 +52,6 @@ GA: {name: "Georgia", row: 6, col: 7}
 HI: {name: "Hawaii", row: 7, col: 0}
 TX: {name: "Texas", row: 7, col: 3}
 FL: {name: "Florida", row: 7, col: 8}
-PR: {name: "Puerto Rico", row: 7, col: 10}
-VI: {name: "Virgin Islands", row: 7, col: 11}
-GU: {name: "Guam", row: 7, col: 1}
+GU: {name: "Guam", row: 8, col: 0, territory: true}
+PR: {name: "Puerto Rico", row: 8, col: 1, territory: true}
+VI: {name: "Virgin Islands", row: 8, col: 2, territory: true}

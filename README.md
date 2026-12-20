@@ -19,7 +19,7 @@ Turn Freddie Mac loan-level sample files (vintages 2005-2016) into two tested, l
 
 ![Share of loans that defaulted within 36 months of first payment, by vintage: highest 2007 at 9.32%, lowest 2013 at 0.78%.](reports/figures/default_rate_table.png)
 
-![Tile map of the United States. Share of 2006-2008 loans that defaulted within 36 months of first payment: Nevada (16.8%), Florida (15.6%) and Arizona (13.0%) are highest; the national rate is 6.8%. 12 states or territories are grey.](reports/figures/state_map.png)
+![Tile map of the United States. Share of 2006-2008 loans that defaulted within 36 months of first payment: Nevada (16.8%), Florida (15.6%) and Arizona (13.0%) are highest; the national rate is 6.8%. 12 states or territories are outlined and not shown.](reports/figures/state_map.png)
 
 In the figures, `·` marks a count of fewer than 30 loans, or one hidden so that such a count cannot be worked out. Technical notes:
 

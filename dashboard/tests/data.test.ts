@@ -5,7 +5,7 @@ import roadmap from "@/config/roadmap.json";
 import curvesJson from "@/data/cumulative_default.json";
 import tableJson from "@/data/default_rate_table.json";
 import mapJson from "@/data/state_map.json";
-import { contrast, curves, headlines, howBuilt, monthName, pct, rate, rollRates, shade, stateMap, vintageTable } from "@/lib/data";
+import { contrast, curves, headlines, howBuilt, monthName, pct, rate, rollRates, shade, stateMap, highestStates, theme, vintageTable } from "@/lib/data";
 import { pointAt } from "@/lib/point";
 
 const root = join(import.meta.dirname, "..", "..");
@@ -62,10 +62,10 @@ describe("hidden cells never show a value", () => {
     expect(hidden.every((c) => c.share === null)).toBe(true);
   });
 
-  it("gives grey states neither a rate nor a loan count", () => {
-    const grey = stateMap().states.filter((s) => s.rate === null);
-    expect(grey.length).toBeGreaterThan(0);
-    expect(grey.every((s) => s.loans === null)).toBe(true);
+  it("gives states that are not shown neither a rate nor a loan count", () => {
+    const hidden = stateMap().states.filter((s) => s.rate === null);
+    expect(hidden.length).toBeGreaterThan(0);
+    expect(hidden.every((s) => s.loans === null)).toBe(true);
   });
 });
 
@@ -74,7 +74,22 @@ describe("state map", () => {
     const { states } = stateMap();
     expect(states.map((s) => s.code).sort()).toEqual(mapJson.figure.states.map((s) => s.code).sort());
     expect(new Set(states.map((s) => `${s.row},${s.col}`)).size).toBe(states.length);
-    expect(Math.max(...states.map((s) => s.col))).toBeLessThan(12);
+    expect(Math.max(...states.map((s) => s.col))).toBeLessThan(11);
+  });
+});
+
+describe("layout and ranking", () => {
+  it("puts the territories in their own row below every state", () => {
+    const { states } = stateMap();
+    const territories = states.filter((s) => s.territory);
+    expect(territories.map((s) => s.code).sort()).toEqual(["GU", "PR", "VI"]);
+    expect(new Set(territories.map((s) => s.row)).size).toBe(1);
+    expect(territories[0].row).toBeGreaterThan(Math.max(...states.filter((s) => !s.territory).map((s) => s.row)));
+  });
+  it("ranks the five highest rates and skips states that are not shown", () => {
+    const top = highestStates(stateMap().states);
+    const rates = stateMap().states.flatMap((s) => (s.rate === null ? [] : [s.rate])).sort((a, b) => b - a);
+    expect(top.map((s) => s.rate)).toEqual(rates.slice(0, 5));
   });
 });
 
@@ -97,7 +112,7 @@ describe("roadmap", () => {
 
 describe("contrast", () => {
   it("is at least AA for text on every tile and heatmap step", () => {
-    const fills = [...stateMap().states.map((s) => s.style), ...Array.from({ length: 101 }, (_, i) => shade(i / 100))];
+    const fills = [...stateMap().states.map((s) => (s.rate === null ? { ...s.style, background: theme.panel } : s.style)), ...Array.from({ length: 101 }, (_, i) => shade(i / 100))];
     for (const f of fills) expect(contrast(f.color, f.background)).toBeGreaterThanOrEqual(4.5);
   });
 });

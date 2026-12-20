@@ -42,12 +42,15 @@ main > section { margin-top: 24px; background: var(--panel); border-radius: 10px
 .legend button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 10px; border: 1px solid var(--grid); border-radius: 6px; background: none; color: var(--text); font: inherit; cursor: pointer; }
 .legend button[aria-pressed="true"] { border-color: var(--accent); background: var(--background); }
 
-.tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; max-width: 760px; }
-.tile { position: relative; aspect-ratio: 1; min-width: 0; min-height: 0; overflow: hidden; padding: 0; border: 0; border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 0.8rem/1.15 var(--font-body), sans-serif; cursor: pointer; }
+.tiles { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 2px; max-width: 760px; }
+.tile { position: relative; aspect-ratio: 1; min-width: 0; min-height: 0; overflow: hidden; padding: 0; border: 0; border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 13px/1.15 var(--font-body), sans-serif; cursor: pointer; }
+.tile.nodata { border: 1.5px solid var(--muted); }
+.tile.territory { margin-top: 14px; }
 .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--text); }
 .scale { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
 .scale i { width: 140px; height: 10px; border: 1px solid var(--grid); }
-.scale em { width: 14px; height: 14px; margin-left: 12px; }
+.scale em { width: 14px; height: 14px; margin-left: 12px; border: 1.5px solid var(--muted); }
+.top5, .key, .short { display: none; }
 
 .periods { border: 0; padding: 0; margin: 0 0 8px; display: none; gap: 16px; }
 .periods legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -55,24 +58,31 @@ main > section { margin-top: 24px; background: var(--panel); border-radius: 10px
 .periods input { accent-color: var(--accent); width: 18px; height: 18px; }
 .heatmaps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .period { margin: 0 0 4px; color: var(--accent); font-weight: 600; }
-.heat-grid { display: grid; grid-template-columns: 4.2em repeat(6, minmax(0, 1fr)); gap: 2px; font-size: 0.8rem; }
-.heat-grid .head { font-size: 0.7rem; text-align: center; align-self: end; color: var(--muted); }
-.heat-grid .side, .heat-grid .corner { font-size: 0.7rem; align-self: center; color: var(--muted); }
+.heat-grid { display: grid; grid-template-columns: 4.2em repeat(6, minmax(0, 1fr)); gap: 2px; font-size: 13px; }
+.heat-grid .head { font-size: 12px; text-align: center; align-self: end; color: var(--muted); }
+.heat-grid .side, .heat-grid .corner { font-size: 12px; align-self: center; color: var(--muted); }
 .heat { display: flex; align-items: center; justify-content: center; min-height: 38px; border-radius: 2px; }
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .periods { display: flex; }
   .heatmaps { grid-template-columns: minmax(0, 1fr); }
   .heatmap { display: none; }
   .figure:has(#period-0:checked) .panel-0, .figure:has(#period-1:checked) .panel-1 { display: block; }
 }
+/* phone: state codes only (the value is in the readout), short heatmap labels, nothing under 11 px */
 @media (max-width: 560px) {
-  .tile { font-size: 0.68rem; }
+  .tile { font-size: 11px; }
   .tile span { display: none; }
   .tile.nodata span { display: block; position: absolute; bottom: 1px; line-height: 0.6; }
-}
-@media (max-width: 420px) {
-  .heat-grid { grid-template-columns: 3.6em repeat(6, minmax(0, 1fr)); font-size: 0.72rem; }
-  .heat-grid .head { font-size: 0.6rem; }
+  .top5 { display: block; margin-top: 12px; }
+  .top5 h3 { font-size: 1rem; margin: 0 0 4px; }
+  .top5 ol { margin: 0; padding-left: 1.4em; max-width: 260px; }
+  .top5 li span { display: inline-block; }
+  .top5 li span:first-child { width: 9em; }
+  .heat-grid { grid-template-columns: 3.6em repeat(6, minmax(0, 1fr)); font-size: 11.5px; }
+  .heat-grid .head, .heat-grid .side, .heat-grid .corner { font-size: 11px; }
+  .long { display: none; }
+  .short { display: inline; }
+  .key { display: block; font-size: 12px; color: var(--muted); margin: 6px 0 0; }
 }
 
 .bars { list-style: none; padding: 0; margin: 0; }

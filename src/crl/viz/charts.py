@@ -189,6 +189,9 @@ def table(s: Style, pub: dict):
     return fig
 
 
+TERRITORY_GAP = 0.35  # of a tile, above the row of territories
+
+
 def tiles(s: Style, pub: dict):
     fg = pub["figure"]
     fig, top, bottom = canvas(s, 9.6, 7.6, pub["title"], pub["subtitle"], pub["note"])
@@ -199,23 +202,29 @@ def tiles(s: Style, pub: dict):
     rows = 1 + max(x["row"] for x in fg["states"])
     ax = fig.add_axes([0.04, bottom + 0.06, 0.92, top - bottom - 0.06])
     ax.set_xlim(0, cols)
-    ax.set_ylim(rows, 0)
+    ax.set_ylim(rows + TERRITORY_GAP, 0)
     ax.set_aspect("equal")
     ax.axis("off")
     for x in fg["states"]:
         r = rates[x["code"]]
-        fill = to_rgb(s.c["nodata"]) if r is None else cmap(r / highest)[:3]
-        ax.add_patch(Rectangle((x["col"] + 0.04, x["row"] + 0.04), 0.92, 0.92, facecolor=fill, lw=0))
+        y = x["row"] + (TERRITORY_GAP if x.get("territory") else 0)
+        fill = to_rgb(s.c["background"]) if r is None else cmap(r / highest)[:3]
+        ax.add_patch(Rectangle((x["col"] + 0.04, y + 0.04), 0.92, 0.92, facecolor="none" if r is None else fill,
+                               edgecolor=s.c["muted"], lw=1.2 if r is None else 0))
         hexfill = to_hex(fill)
         colour = max((s.c["text"], s.c["background"], "#000000", "#ffffff"), key=lambda t: contrast(t, hexfill))
-        ax.text(x["col"] + 0.5, x["row"] + 0.36, x["code"], ha="center", va="center", color=colour, fontproperties=s.f(10.5, s.bold))
-        ax.text(x["col"] + 0.5, x["row"] + 0.68, "·" if r is None else f"{r:.1f}%", ha="center", va="center", color=colour,
+        ax.text(x["col"] + 0.5, y + 0.36, x["code"], ha="center", va="center", color=colour, fontproperties=s.f(10.5, s.bold))
+        ax.text(x["col"] + 0.5, y + 0.68, "·" if r is None else f"{r:.1f}%", ha="center", va="center", color=colour,
                 fontproperties=s.f(9.5))
     key = fig.add_axes([0.04, bottom + 0.012, 0.3, 0.018])
     key.imshow([[i / 100 for i in range(101)]], aspect="auto", cmap=cmap, extent=(0, highest, 0, 1))
     key.set_yticks([])
     key.set_xticks([0, highest], ["0%", f"{highest:.1f}%"])
     style_axes(s, key)
+    side = 0.16  # inches
+    fig.add_artist(Rectangle((0.38, bottom + 0.012 + 0.018 / 2 - side / 7.6 / 2), side / 9.6, side / 7.6, transform=fig.transFigure,
+                             fill=False, edgecolor=s.c["muted"], lw=1.2))
+    fig.text(0.405, bottom + 0.012 + 0.018 / 2, "· not shown", va="center", color=s.c["muted"], fontproperties=s.f(10.5))
     return fig
 
 

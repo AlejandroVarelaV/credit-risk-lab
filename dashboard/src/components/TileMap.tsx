@@ -49,7 +49,7 @@ export default function TileMap({ alt, states, horizon, min }: Props) {
               tiles.current[i] = el;
             }}
             type="button"
-            className={s.rate === null ? "tile nodata" : "tile"}
+            className={["tile", s.rate === null && "nodata", s.territory && "territory"].filter(Boolean).join(" ")}
             style={{ gridRow: s.row + 1, gridColumn: s.col + 1, ...s.style }}
             tabIndex={i === focus ? 0 : -1}
             aria-label={text(s)}
