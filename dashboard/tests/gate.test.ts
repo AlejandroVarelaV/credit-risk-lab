@@ -7,6 +7,7 @@ import { problems } from "../scripts/gate.mjs";
 let dir = "";
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "gate-"));
+  mkdirSync(join(dir, "islands"), { recursive: true });
   mkdirSync(join(dir, "_next", "static", "chunks"), { recursive: true });
   writeFileSync(join(dir, "index.html"), "<p>ok</p>");
 });
@@ -14,11 +15,11 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 describe("publication gate", () => {
   it("accepts a clean export", () => {
-    writeFileSync(join(dir, "_next", "static", "chunks", "a1.js"), "1");
+    writeFileSync(join(dir, "islands", "loader-A1B2.js"), "1");
     expect(problems(dir).out).toEqual([]);
   });
 
-  it.each(["data.csv", "loans.parquet", "cumulative_default.json", "AGENTS.md", ".env", "_next/static/chunks/a.js.map"])("rejects %s", (name) => {
+  it.each(["data.csv", "loans.parquet", "cumulative_default.json", "AGENTS.md", ".env", "_next/static/chunks/a.js.map", "_next/static/chunks/runtime.js", "index.txt"])("rejects %s", (name) => {
     writeFileSync(join(dir, name), "x");
     expect(problems(dir).out).toEqual([`not on the allowlist: ${name}`]);
   });

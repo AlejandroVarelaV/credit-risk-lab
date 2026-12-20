@@ -148,6 +148,57 @@ test("states that are not shown are outlined, not filled", async ({ page }) => {
   expect(style).toEqual(["rgba(0, 0, 0, 0)", "solid"]);
 });
 
+const island = (page: Page, name: string) => page.locator(`[data-island="${name}"]`);
+
+test.describe("hydration", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("only our scripts load, after first paint, and the map waits until it is scrolled to", async ({ page }) => {
+    const scripts: string[] = [];
+    page.on("request", (r) => r.resourceType() === "script" && scripts.push(new URL(r.url()).pathname));
+    await ready(page);
+    await expect(island(page, "curves")).toHaveAttribute("data-hydrated", "true");
+    await expect(island(page, "map")).not.toHaveAttribute("data-hydrated", "true");
+    expect(scripts.every((s) => s.startsWith("/islands/"))).toBe(true);
+    expect(scripts.some((s) => s.includes("/map-"))).toBe(false);
+    const [paint, curves] = await page.evaluate(() => [
+      performance.getEntriesByName("first-contentful-paint")[0].startTime,
+      performance.getEntriesByName("island:curves")[0].startTime,
+    ]);
+    expect(curves).toBeGreaterThan(paint);
+    await island(page, "map").scrollIntoViewIfNeeded();
+    await expect(island(page, "map")).toHaveAttribute("data-hydrated", "true");
+    expect(scripts.some((s) => s.includes("/map-"))).toBe(true);
+  });
+
+  test("a click before the chart was ever in view hydrates it and is not lost", async ({ page }) => {
+    await ready(page);
+    await page.locator('#states .tile[aria-label^="Nevada"]').dispatchEvent("click");
+    await expect(island(page, "map")).toHaveAttribute("data-hydrated", "true");
+    await expect(page.locator("#states .readout")).toContainText("Nevada: ");
+  });
+
+  test("without scripts the charts and tables are still there", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("http://127.0.0.1:4173/");
+    await expect(page.locator("#curves svg path").first()).toBeAttached();
+    await expect(page.locator("#states .tile")).toHaveCount(54);
+    await page.locator("#states summary").click();
+    await expect(page.locator("#states table")).toBeVisible();
+    await context.close();
+  });
+});
+
+test("the curve plot is roughly square on a phone and keeps the 2006-2008 curves apart", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  const box = (await page.getByTestId("curve-area").boundingBox())!;
+  console.log(`curve plot at 390 px: ${Math.round(box.width)} x ${Math.round(box.height)} px`);
+  expect(box.height / box.width).toBeGreaterThan(1);
+  expect(box.height / box.width).toBeLessThan(1.25);
+});
+
 test("four charts, each with a title, a subtitle and a table", async ({ page }) => {
   await ready(page);
   const figures = page.locator("section.figure");
@@ -175,12 +226,20 @@ test("curves: hover highlights, legend isolates, slider works from the keyboard"
   await expect(page.locator('#curves path[data-vintage="2007"]')).toHaveAttribute("opacity", "0.25");
   const slider = page.locator('#curves input[type="range"]');
   await slider.focus();
+  const before = Number(await slider.inputValue());
   await page.keyboard.press("ArrowRight");
-  await expect(slider).toHaveValue(/\d+/);
+  await expect(slider).toHaveValue(String(before + 1));
+  await expect(page.locator("#curves label.month")).toHaveText(`Month ${before + 1}`);
+  const path = page.locator('#curves path[data-vintage="2013"]');
+  await expect(path).toHaveAttribute("stroke-width", "4");
+  await expect(path).toHaveAttribute("vector-effect", "non-scaling-stroke");
+  await expect(page.locator("#curves path[data-vintage]")).toHaveCount(12);
 });
 
 test("map: arrow keys move and read out a state", async ({ page }) => {
   await ready(page);
+  await island(page, "map").scrollIntoViewIfNeeded();
+  await expect(island(page, "map")).toHaveAttribute("data-hydrated", "true");
   const first = page.locator('#states .tile[tabindex="0"]');
   await expect(first).toHaveCount(1);
   await first.focus();

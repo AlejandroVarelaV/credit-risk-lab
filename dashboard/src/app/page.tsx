@@ -1,5 +1,6 @@
 import Curves from "@/components/Curves";
 import Figure from "@/components/Figure";
+import Island from "@/components/Island";
 import TileMap from "@/components/TileMap";
 import roadmap from "@/config/roadmap.json";
 import {
@@ -66,9 +67,13 @@ export default function Page() {
             </table>
           }
         >
-          <Curves
-            alt={c.alt} series={c.series} maxMonth={c.maxMonth} maxRate={c.maxRate} horizon={c.horizon}
-            xTicks={c.xTicks} yTicks={c.yTicks} colors={theme.series} faded={theme.faded}
+          <Island
+            name="curves"
+            component={Curves}
+            props={{
+              alt: c.alt, series: c.series, maxMonth: c.maxMonth, maxRate: c.maxRate, horizon: c.horizon,
+              xTicks: c.xTicks, yTicks: c.yTicks, colors: theme.series, faded: theme.faded,
+            }}
           />
         </Figure>
 
@@ -94,7 +99,7 @@ export default function Page() {
             </table>
           }
         >
-          <TileMap alt={map.alt} states={map.states} horizon={map.horizon} min={definitions.min_cell} />
+          <Island name="map" component={TileMap} props={{ alt: map.alt, states: map.states, horizon: map.horizon, min: definitions.min_cell }} />
           <div className="scale" aria-label={`Colour scale from 0% to ${pct(map.highest)}`} role="img">
             <span>0%</span>
             <i style={{ background: `linear-gradient(90deg, ${theme.panel}, ${theme.accent})` }} />

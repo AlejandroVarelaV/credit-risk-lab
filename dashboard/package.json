@@ -8,7 +8,7 @@
   },
   "scripts": {
     "prebuild": "node scripts/licences.mjs",
-    "build": "NEXT_TELEMETRY_DISABLED=1 next build",
+    "build": "NEXT_TELEMETRY_DISABLED=1 next build && node scripts/islands.mjs",
     "serve": "node scripts/serve.mjs out 4173",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -21,6 +21,7 @@
     "d3-scale": "4.0.3",
     "d3-shape": "3.2.1",
     "next": "16.5.3",
+    "preact": "10.29.8",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -32,6 +33,7 @@
     "@types/node": "20.19.43",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "esbuild": "0.25.12",
     "lighthouse": "12.8.2",
     "typescript": "5.9.3",
     "vitest": "3.2.7"

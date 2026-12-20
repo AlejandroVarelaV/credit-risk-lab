@@ -65,7 +65,8 @@ export function curves() {
     }),
   }));
   const maxMonth = Math.max(...raw.flatMap((s) => s.points.map((p) => p[0])));
-  const y = scaleLinear().domain([0, Math.max(...raw.flatMap((s) => s.points.map((p) => p[1])))]).nice();
+  // just above the highest point, so the curves use the height
+  const y = scaleLinear().domain([0, 1.04 * Math.max(...raw.flatMap((s) => s.points.map((p) => p[1])))]);
   const maxRate = y.domain()[1];
   // paths live in a 1000 x 1000 box that is stretched to the plot; labels are HTML, placed by percentage
   const x = scaleLinear().domain([0, maxMonth]).range([0, 1000]);

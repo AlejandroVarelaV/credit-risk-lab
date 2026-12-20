@@ -113,7 +113,8 @@ cd dashboard && npm ci && npm run build && npm test
 npm run gate                         # checks every exported file (needs gitleaks)
 ```
 
-The exported site is `dashboard/out/`. Set `NEXT_PUBLIC_SITE_URL` to the public address for the social preview tags.
+The build then removes Next's browser runtime from the export and hydrates only the two interactive charts, with Preact, once they
+are in view or first used (`scripts/islands.mjs`). The exported site is `dashboard/out/`. Set `NEXT_PUBLIC_SITE_URL` to the public address for the social preview tags.
 
 ## Limitations
 

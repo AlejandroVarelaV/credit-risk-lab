@@ -7,13 +7,10 @@ import { join, relative, sep } from "node:path";
 export const ALLOWED = [
   /^(index|404|_not-found)\.html$/,
   /^404\/index\.html$/,
-  /^_not-found\/index\.html$/,
-  /^(index|404|_not-found|__next\.[\w$.-]+)\.txt$/,
-  /^_not-found\/(index|__next\.[\w$.\/-]+)\.txt$/,
-  /^_next\/static\/[\w~.\/-]+\.(js|css|woff2)$/,
+  /^islands\/(loader|curves|map|chunk)-[A-Z0-9]+\.js$/,
+  /^_next\/static\/[\w~.\/-]+\.(css|woff2)$/,
   /^_next\/static\/media\/icon\.[\w~.-]+\.svg$/,
-  /^_next\/static\/[\w-]+\/_(build|ssg|clientMiddleware)Manifest\.js$/,
-  /^licenses\/[\w-]+-OFL\.txt$/,
+  /^licenses\/[\w-]+-(OFL|MIT)\.txt$/,
   /^(og\.png|icon\.svg|robots\.txt)$/,
 ];
 // PYYQnXXXXXXX: product letter, origination year, quarter, sequence number

@@ -70,6 +70,7 @@ main > section { margin-top: 24px; background: var(--panel); border-radius: 10px
 }
 /* phone: state codes only (the value is in the readout), short heatmap labels, nothing under 11 px */
 @media (max-width: 560px) {
+  .plot-area { height: auto; aspect-ratio: 1 / 1.15; }
   .tile { font-size: 11px; }
   .tile span { display: none; }
   .tile.nodata span { display: block; position: absolute; bottom: 1px; line-height: 0.6; }
