@@ -124,3 +124,42 @@ def test_dti_has_two_missing_bins_split_by_harp():
     W = binning.woe_matrix({"dti": s}, pd.DataFrame({"dti": dti, "harp_indicator": h}), "harp_indicator")
     assert W["dti"][harp].nunique() == 1 and W["dti"][other_missing].nunique() == 1
     assert W["dti"][harp].iloc[0] != W["dti"][other_missing].iloc[0]
+
+
+def test_channel_codes_collapse_to_third_party_and_missing_stays_missing():
+    import duckdb
+
+    from crl import config
+    from crl.pd import data
+
+    collapse = config.load_params("fixture")["pd"]["collapse_categories"]
+    expr = data.collapse_expr("channel", collapse)
+    rows = duckdb.sql(f"select {expr} from (values ('R'), ('B'), ('C'), ('T'), (NULL)) t(channel)").fetchall()
+    assert [r[0] for r in rows] == ["R", "third party", "third party", "third party", None]
+    assert data.collapse_expr("fico", collapse) == "fico"
+
+
+def test_binning_loader_applies_the_same_category_groups(tmp_path, monkeypatch):
+    import duckdb
+
+    from crl.pd import run_binning
+
+    f = tmp_path / "rows.parquet"
+    duckdb.sql(f"copy (select 'L' || i as loan_id, 2005 as obs_year, 0 as default_12m, false as disaster_default, 'dev_train' as split, c as channel "
+               f"from (values (1, 'R'), (2, 'B'), (3, 'C'), (4, 'T'), (5, NULL)) t(i, c)) to '{f}' (format parquet)")
+    monkeypatch.setattr(run_binning, "out_path", lambda profile: f)
+    df = run_binning.load_split("fixture", "dev_train", ["channel"])
+    assert sorted(df["channel"].dropna().unique()) == ["R", "third party"] and int(df["channel"].isna().sum()) == 1
+
+
+def test_a_category_no_bin_knows_is_an_error_not_a_missing_value():
+    import pandas as pd
+
+    from crl.pd import binning
+
+    spec = {"kind": "categorical", "bins": [{"cats": ["R"], "woe": 0.1}, {"cats": ["B", "C"], "woe": -0.1}],
+            "missing": [{"name": "missing", "woe": 0.0, "merged_into": None}], "missing_names": ["missing"]}
+    ok = pd.DataFrame({"channel": pd.Categorical(["R", "B", None])})
+    assert binning.woe_matrix({"channel": spec}, ok)["channel"].tolist() == pytest.approx([0.1, -0.1, 0.0], abs=1e-6)
+    with pytest.raises(ValueError, match="no bin knows"):
+        binning.woe_matrix({"channel": spec}, pd.DataFrame({"channel": pd.Categorical(["R", "T"])}))

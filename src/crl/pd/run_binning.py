@@ -6,15 +6,16 @@ import argparse
 import numpy as np
 
 from crl import config
-from crl.pd import binning
+from crl.pd import binning, data
 from crl.pd.extract import out_path
 
 
 def load_split(profile: str, split: str = "dev_train", columns: list[str] | None = None):
     p = config.load_params(profile)["pd"]
     cols = columns or [*p["candidates"], *p.get("evidence_columns", [])]
+    collapse = p.get("collapse_categories", {})       # the same category groups as every other step (data.load)
     con = config.connect(":memory:")
-    df = con.execute(f"select loan_id, obs_year, default_12m, disaster_default, {', '.join(dict.fromkeys(cols))} "
+    df = con.execute(f"select loan_id, obs_year, default_12m, disaster_default, {', '.join(dict.fromkeys(data.collapse_expr(c, collapse) for c in cols))} "
                      f"from read_parquet('{out_path(profile)}') where split = '{split}'").df()
     if "current_status" in df:
         df["current_status"] = df["current_status"].map(lambda s: float(s) if isinstance(s, str) and s.isdigit() else np.nan)

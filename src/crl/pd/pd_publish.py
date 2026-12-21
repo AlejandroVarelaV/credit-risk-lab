@@ -33,7 +33,7 @@ WHOLE_VARS = {"fico", "months_since_first_payment", "orig_term", "n_borrowers"}
 UNIT_LABEL = {"updated_ltv": "Updated LTV (%)", "dti": "Debt-to-income (%)", "ltv": "LTV (%)", "cltv": "CLTV (%)", "mi_pct": "Mortgage insurance (%)",
               "orig_spread": "Origination spread (percentage points)", "months_since_first_payment": "Months since first payment (months)",
               "orig_term": "Original term (months)", "current_balance": "Current balance ($)", "worst_status_12m": "Worst delinquency in 12 months (payments behind)"}  # noqa: E501
-CHANNEL_NAME = {"R": "Retail", "B": "Broker", "C": "Correspondent", "T": "Third party, not specified"}
+CHANNEL_NAME = {"third party": "Third party (broker, correspondent or unspecified)", "R": "Retail", "B": "Broker", "C": "Correspondent", "T": "Third party, not specified"}  # noqa: E501
 
 
 def readable(var: str, spec: dict, i: int, members_by_size: dict[int, list[str]] | None = None) -> tuple[str, list[str] | None]:

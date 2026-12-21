@@ -95,6 +95,10 @@ pd:                                # Phase 2 (PD model). Declared before any mod
   discrete_min_defaults: 100       # merge adjacent categories until each bin holds at least this many defaults ...
   discrete_min_nondefaults: 100    # ... and this many non-defaults (after pooling adjacent violators of the monotone direction)
   missing_min_defaults: 100        # a missing bin with fewer defaults (or no rows) is merged into the regular bin with the nearest default rate
+  # Category collapse, applied when the rows are loaded (a missing value stays missing). channel: T (third party, not specified) disappears after the 2008
+  # vintage and is replaced by B (broker) and C (correspondent), so T alone mixes channel and vintage era; B, C and T become one group against retail (R).
+  collapse_categories:
+    channel: {"third party": [B, C, T]}
   dti_missing_split: harp_indicator   # missing DTI gets two bins: HARP loans ('Y') and other
   # Scorecard model selection (declared before fitting): fit on the WoE columns of the variables that survive the IV and correlation screens;
   # drop any variable whose coefficient has the wrong sign (the one with the largest |z| first, refit, repeat); if more than max_model_vars

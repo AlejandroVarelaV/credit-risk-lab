@@ -212,6 +212,11 @@ def woe_vector(spec: dict) -> np.ndarray:
 def woe_matrix(specs: dict[str, dict], df: pd.DataFrame, aux_col: str | None = None) -> pd.DataFrame:
     out = {}
     for name, spec in specs.items():
+        if spec["kind"] != "numeric":          # a category that no bin knows must not silently become "missing" (values are never printed)
+            known = {c for b in spec["bins"] for c in b["cats"]}
+            unseen = int((df[name].notna() & ~df[name].isin(known)).sum())
+            if unseen:
+                raise ValueError(f"{name}: {unseen} rows hold a category that no bin knows; the bins and the data are out of step")
         aux = df[aux_col] if (aux_col and n_missing(spec) > 1) else None
         out[name] = woe_vector(spec)[assign(spec, df[name], aux)]
     return pd.DataFrame(out, index=df.index)

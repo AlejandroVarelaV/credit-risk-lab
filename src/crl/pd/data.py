@@ -12,11 +12,21 @@ CAT_COLS = ["purpose", "occupancy", "property_type", "channel", "state", "harp_i
 ID_COLS = ["loan_id", "obs_year", "default_12m", "disaster_default"]
 
 
+def collapse_expr(col: str, collapse: dict) -> str:
+    """SELECT expression of a column, with the declared category groups merged (a missing value stays missing)."""
+    if col not in collapse:
+        return col
+    arms = "".join(f" when {col} in ({', '.join(repr(m) for m in members)}) then {target!r}" for target, members in collapse[col].items())
+    return f"case{arms} else {col} end as {col}"
+
+
 def load(profile: str, split: str, columns: list[str] | None = None) -> pd.DataFrame:
     p = config.load_params(profile)["pd"]
     cols = list(dict.fromkeys(columns or [*p["candidates"], *p.get("evidence_columns", [])]))
+    collapse = p.get("collapse_categories", {})
+
     con = config.connect(":memory:")
-    tbl = con.sql(f"select {', '.join(dict.fromkeys([*ID_COLS, *cols]))} from read_parquet('{out_path(profile)}') where split = '{split}' "
+    tbl = con.sql(f"select {', '.join(dict.fromkeys([*ID_COLS, *(collapse_expr(c, collapse) for c in cols)]))} from read_parquet('{out_path(profile)}') where split = '{split}' "  # noqa: E501
                       "order by loan_id, obs_year").to_arrow_table()
     df = tbl.to_pandas(strings_to_categorical=True)
     con.close()

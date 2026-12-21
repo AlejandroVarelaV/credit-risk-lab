@@ -80,6 +80,40 @@ class PD:
                        f"loans of that age behave.")
         return "\n".join(out)
 
+    def channel_facts(self) -> dict:
+        """Pooled channel shares by vintage range and the 2005-2007 default rates by channel, from the published cells only."""
+        m = self.f["channel_mix"]
+
+        def pooled(first: int, last: int, ch: str):
+            rows = [r for r in m["by_vintage"] if first <= int(r["key"]) <= last]
+            cells = [r["cells"][ch] for r in rows]
+            if not rows or any(self.pub["cells"][x]["m"] for x in cells + [r["total"] for r in rows]):
+                return None
+            return 100 * sum(self.v(x) for x in cells) / sum(self.v(r["total"]) for r in rows)
+
+        def f(x) -> str:
+            return "n/a" if x is None else f"{x:.1f}%"
+
+        early = {x["group"]: x["channels"] for x in m["groups"]}.get("2005-2007", {})
+
+        def drate(ch):
+            t = early.get(ch)
+            if not t or self.pub["cells"][t["rows"]]["m"] or self.pub["cells"][t["defaults"]]["m"]:
+                return None
+            return f"{100 * self.v(t['defaults']) / self.v(t['rows']):.2f}%"
+
+        parts_e = [pooled(2005, 2007, c) for c in "BCT"]
+        parts_l = [pooled(2009, 2016, c) for c in "BCT"]
+        return {"f": f, "pooled": pooled, "rate_T": drate("T"), "rate_R": drate("R"),
+                "tp_early": None if None in parts_e else sum(parts_e), "tp_late": None if parts_l[0] is None or parts_l[1] is None else sum(x or 0 for x in parts_l)}
+
+    def channel_log(self) -> str:
+        k = self.channel_facts()
+        return (f"- **Channel codes collapsed.** `B` (broker), `C` (correspondent) and `T` (third party, not specified) are one `third party` group against retail (`R`); "
+                f"a missing channel stays missing. `T` disappears after the 2008 vintage and is replaced by `B` and `C` (in the 2005-2007 vintages `T` holds {k['f'](k['pooled'](2005, 2007, 'T'))} of rows, "
+                f"from the 2009 vintage {k['f'](k['pooled'](2009, 2016, 'T'))}), so `T` alone mixes channel and era. Evidence that the third-party signal is real: within the 2005-2007 "
+                f"vintages, where `T` stands for third party as a whole, `T` loans defaulted at {k['rate_T']} against {k['rate_R']} for retail. See the channel mix tables below.")
+
     def channel_block(self) -> str:
         """Channel mix tables (share of rows by vintage and by observation year) and what they show, from the published cells only."""
         m = self.f.get("channel_mix")
@@ -97,27 +131,10 @@ class PD:
                 lines.append(f"| {r['key']} | {self.n(r['total'])} | " + " | ".join(share(r["cells"][c], r["total"]) for c in chans) + " |")
             return "\n".join(lines)
 
-        def pooled(first: int, last: int, ch: str):
-            rows = [r for r in m["by_vintage"] if first <= int(r["key"]) <= last]
-            cells = [r["cells"][ch] for r in rows]
-            if not rows or any(self.pub["cells"][x]["m"] for x in cells + [r["total"] for r in rows]):
-                return None
-            return 100 * sum(self.v(x) for x in cells) / sum(self.v(r["total"]) for r in rows)
-
-        def f(x) -> str:
-            return "n/a" if x is None else f"{x:.1f}%"
-
-        g = {x["group"]: x["channels"] for x in m["groups"]}
-        early = g.get("2005-2007", {})
-
-        def drate(group, ch):
-            t = group.get(ch)
-            if not t or self.pub["cells"][t["rows"]]["m"] or self.pub["cells"][t["defaults"]]["m"]:
-                return None
-            return f"{100 * self.v(t['defaults']) / self.v(t['rows']):.2f}%"
-
-        tp_early = None if None in (pooled(2005, 2007, "B"), pooled(2005, 2007, "C"), pooled(2005, 2007, "T")) else sum(pooled(2005, 2007, c) for c in "BCT")
-        tp_late = None if None in (pooled(2009, 2016, "B"), pooled(2009, 2016, "C")) else pooled(2009, 2016, "B") + pooled(2009, 2016, "C") + (pooled(2009, 2016, "T") or 0)
+        k = self.channel_facts()
+        f, drate_t, drate_r = k["f"], k["rate_T"], k["rate_R"]
+        pooled = k["pooled"]
+        tp_early, tp_late = k["tp_early"], k["tp_late"]
         return f"""### Channel mix
 
 Share of rows by channel code: `R` retail, `B` broker, `C` correspondent, `T` third party, not specified. By origination year (vintage; every loan row of that vintage in the PD sample):
@@ -132,8 +149,8 @@ By observation year:
 
 - *Reporting code.* In the 2005-2007 vintages `T` holds {f(pooled(2005, 2007, 'T'))} of rows while `B` and `C` hold {f(pooled(2005, 2007, 'B'))} and {f(pooled(2005, 2007, 'C'))}; from the 2009 vintage `T` is {f(pooled(2009, 2016, 'T'))} and `B` and `C` hold {f(pooled(2009, 2016, 'B'))} and {f(pooled(2009, 2016, 'C'))}. The 2008 vintage has both. This pattern is consistent with the file starting to say whether a third-party loan came through a broker or a correspondent, not with a new kind of lender appearing; the data documentation should be checked to confirm it.
 - *Population.* Taking `B`, `C` and `T` together as third party, they are {f(tp_early)} of rows in the 2005-2007 vintages and {f(tp_late)} in the 2009-2016 vintages, while retail is {f(pooled(2005, 2007, 'R'))} and {f(pooled(2009, 2016, 'R'))}. That is a real shift towards retail after the crisis.
-- *What it does to the model.* `T` exists almost only in the 2005-2008 vintages, so in development its coefficient mixes the effect of the channel with the effect of the vintage era. Within the 2005-2007 vintages `T` loans defaulted at {drate(early, 'T')} of rows against {drate(early, 'R')} for `R`, so the code carries signal beyond the vintage, but the two cannot be separated here. Out of time `T` is a small and shrinking share of rows, which is the main reason the channel input drifts.
-- *Decision.* `channel` stays in the model as binned; nothing was dropped. Collapsing `B`, `C` and `T` into one third-party group would remove the reporting artefact and is the option to consider if a reviewer asks for it.
+- *Why one group.* `T` alone mixes channel and vintage era: it exists almost only in the 2005-2008 vintages. Within the 2005-2007 vintages, when `B` and `C` were hardly used and `T` stands for third party as a whole, `T` loans defaulted at {drate_t} of rows against {drate_r} for `R`, so the third-party signal is real: the same-vintage comparison removes the era. Before the collapse `T` was a small and shrinking share of rows out of time, which was the main reason the channel input drifted.
+- *Decision.* `B`, `C` and `T` are collapsed into one `third party` group against retail (`R`); a missing channel stays missing. `channel` stays in the model.
 
 """
 
@@ -283,6 +300,7 @@ Out of time the scorecard predicts {100 * over:.2f}% against {100 * obs:.2f}% ob
 - **Binning rule.** A flat minimum of {int(100 * p['min_bin_share'])}% of rows per bin removed the delinquency signal: `current_status` 30 and 60 days late hold {share(cs, 1)} and {share(cs, 2)}; `previously_defaulted` {share(pdef, 1)}; `modified_flag` {share(mf, 1)}; and `n_30plus_12m` was forced into two bins. Continuous variables keep the {int(100 * p['min_bin_share'])}% rule; discrete behavioural variables ({", ".join(f"`{v}`" for v in p['discrete_behavioural'])}) use natural categories, merging adjacent ones only until each bin has {p['discrete_min_defaults']} defaults and {p['discrete_min_nondefaults']} non-defaults. For example `n_30plus_12m` with exactly one delinquency: {share(n30, 1)}.
 - **HARP.** `harp_indicator` is not a model variable. Missing DTI gets two bins, "missing, HARP" ({r.n(dm['missing, HARP']['rows'])} rows, {r.n(dm['missing, HARP']['defaults'])} defaults) and "missing, other" ({r.n(dm['missing, other']['rows'])} rows, {r.n(dm['missing, other']['defaults'])} defaults).
 - **Origination spread replaces `orig_rate`.** The rate level mostly dates the loan. Out-of-time PSI by observation year is {rate_psi} for `orig_rate` and {sprd_psi} for the spread. Spread = `orig_rate` minus the monthly mean of the Freddie Mac PMMS rate (MORTGAGE30US; MORTGAGE15US for terms of {p_macro()} months or less) in the origination month (first payment month minus {config.load_params('real')['orig_date_lag_months']}). A row whose origination month is not before the observation month gets no spread.
+{r.channel_log()}
 - **Small missing bins** (under {p['missing_min_defaults']} defaults) are merged into the bin with the nearest default rate: {merged}.
 - **PMMS source.** {src}. Weekly rates, cached with their pull date in `data/macro/`. Citation: Freddie Mac, Primary Mortgage Market Survey (PMMS), 30-year and 15-year fixed-rate mortgage averages (https://www.freddiemac.com/pmms), also distributed by the Federal Reserve Bank of St. Louis (FRED) as MORTGAGE30US and MORTGAGE15US. {fred_check}
 

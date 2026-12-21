@@ -55,25 +55,25 @@ Candidates: `fico`, `ltv`, `cltv`, `dti`, `orig_spread`, `orig_term`, `purpose`,
 
 Variables are binned on the development training set only (WoE = ln(share of non-defaults / share of defaults), so a positive WoE is safer), screened by IV (drop below 0.02) and correlation (|corr| above 0.6: keep the higher IV), and fitted by logistic regression. A coefficient with the wrong sign removes the variable. Dropped in selection: `previously_defaulted` (wrong sign); `mi_pct` (wrong sign).
 
-- `previously_defaulted`. Alone it has the right sign (coefficient -1.00, z -60.9) and higher default rates in its risky bin. Univariate default rates, development training rows: 0: 926,461 rows, 19,163 defaults, 2.07% defaulted; 1: 8,272 rows, 1,122 defaults, 13.56% defaulted. Its coefficient turns positive (the wrong sign) as soon as `worst_status_12m` is added to it, and in the model with the other candidates it is +0.247 (z +12.6). With the sign the economics require it cannot be used alongside the other variables: what it adds is already carried by them, and the opposite sign it takes has no economic reading. It was dropped and the model refitted, as the selection rule requires.
-- `mi_pct`. Alone it has the right sign (coefficient -1.00, z -52.6) and higher default rates in its risky bin. Univariate default rates, development training rows: [-inf, 10.5): 811,507 rows, 15,029 defaults, 1.85% defaulted; [10.5, inf): 123,226 rows, 5,256 defaults, 4.27% defaulted. Its coefficient turns positive (the wrong sign) as soon as `updated_ltv` is added to it, and in the model with the other candidates it is +0.034 (z +1.4). With the sign the economics require it cannot be used alongside the other variables: what it adds is already carried by them, and the opposite sign it takes has no economic reading. It was dropped and the model refitted, as the selection rule requires.
+- `previously_defaulted`. Alone it has the right sign (coefficient -1.00, z -60.9) and higher default rates in its risky bin. Univariate default rates, development training rows: 0: 926,461 rows, 19,163 defaults, 2.07% defaulted; 1: 8,272 rows, 1,122 defaults, 13.56% defaulted. Its coefficient turns positive (the wrong sign) as soon as `worst_status_12m` is added to it, and in the model with the other candidates it is +0.246 (z +12.5). With the sign the economics require it cannot be used alongside the other variables: what it adds is already carried by them, and the opposite sign it takes has no economic reading. It was dropped and the model refitted, as the selection rule requires.
+- `mi_pct`. Alone it has the right sign (coefficient -1.00, z -52.6) and higher default rates in its risky bin. Univariate default rates, development training rows: [-inf, 10.5): 811,507 rows, 15,029 defaults, 1.85% defaulted; [10.5, inf): 123,226 rows, 5,256 defaults, 4.27% defaulted. Its coefficient turns positive (the wrong sign) as soon as `updated_ltv` is added to it, and in the model with the other candidates it is +0.024 (z +1.0). With the sign the economics require it cannot be used alongside the other variables: what it adds is already carried by them, and the opposite sign it takes has no economic reading. It was dropped and the model refitted, as the selection rule requires.
 
 | variable | coefficient | standard error | p-value | VIF |
 |---|---|---|---|---|
-| worst_status_12m | -0.809 | 0.005 | 0 | 1.06 |
-| fico | -0.495 | 0.010 | 0 | 1.18 |
-| updated_ltv | -0.593 | 0.012 | 0 | 1.31 |
-| months_since_first_payment | -0.229 | 0.017 | 6.5e-40 | 1.12 |
-| dti | -0.416 | 0.017 | 3.9e-131 | 1.14 |
-| orig_term | -0.296 | 0.023 | 1.5e-38 | 1.23 |
-| channel | -0.371 | 0.018 | 1.7e-95 | 1.11 |
-| state | -0.586 | 0.020 | 5.1e-197 | 1.04 |
-| n_borrowers | -0.736 | 0.028 | 1.7e-157 | 1.06 |
-| orig_spread | -0.690 | 0.033 | 9.7e-98 | 1.14 |
-| purpose | -0.326 | 0.036 | 3.6e-19 | 1.09 |
-| current_balance | -0.812 | 0.042 | 6.4e-82 | 1.31 |
+| worst_status_12m | -0.810 | 0.005 | 0 | 1.06 |
+| fico | -0.525 | 0.010 | 0 | 1.16 |
+| updated_ltv | -0.602 | 0.012 | 0 | 1.31 |
+| months_since_first_payment | -0.266 | 0.017 | 5.3e-53 | 1.10 |
+| dti | -0.427 | 0.017 | 2.7e-137 | 1.15 |
+| orig_term | -0.308 | 0.023 | 7.3e-42 | 1.23 |
+| state | -0.592 | 0.020 | 9.2e-201 | 1.04 |
+| n_borrowers | -0.731 | 0.028 | 1.1e-155 | 1.06 |
+| orig_spread | -0.623 | 0.033 | 3.8e-81 | 1.13 |
+| channel | -0.232 | 0.034 | 5e-12 | 1.07 |
+| purpose | -0.365 | 0.036 | 1e-23 | 1.09 |
+| current_balance | -0.778 | 0.042 | 9.1e-76 | 1.31 |
 
-The intercept is shifted so that the mean predicted PD, each observation year weighted equally, equals the long-run rate (shift -0.0379 in logit). Points:
+The intercept is shifted so that the mean predicted PD, each observation year weighted equally, equals the long-run rate (shift -0.0242 in logit). Points:
 
 - Factor = PDO / ln(2), with PDO = 20
 - Offset = 600 - Factor x ln(50)
@@ -81,7 +81,7 @@ The intercept is shifted so that the mean predicted PD, each observation year we
 
 So 600 points are odds of 50:1 (good:bad) and every 20 points double the odds. The points table (variable, bin, points) is in `reports/json/pd_points.json`.
 
-![Bar charts of scorecard points by group for the five variables with the widest point range: Worst delinquency in 12 months (payments behind) (98 points), Updated LTV (%) (59 points), FICO score (44 points), State group (25 points), Origination spread (percentage points) (21 points). More points mean lower default risk. Groups with fewer than 30 loans are not shown.](reports/figures/pd_points.png)
+![Bar charts of scorecard points by group for the five variables with the widest point range: Worst delinquency in 12 months (payments behind) (98 points), Updated LTV (%) (60 points), FICO score (47 points), State group (25 points), Debt-to-income (%) (21 points). More points mean lower default risk. Groups with fewer than 30 loans are not shown.](reports/figures/pd_points.png)
 
 ### Rating scale
 
@@ -89,16 +89,16 @@ So 600 points are odds of 50:1 (good:bad) and every 20 points double the odds. T
 
 | grade | PD range | grade PD | development rows | out-of-time rows | out-of-time defaults | observed | binomial p |
 |---|---|---|---|---|---|---|---|
-| 1 | below 0.10% | 0.07% | 5.7% | 121,147 | 35 | 0.03% | 1.55e-08 |
-| 2 | 0.10% to 0.23% | 0.16% | 12.1% | 209,144 | 160 | 0.08% | 5.93e-28 |
-| 3 | 0.23% to 0.51% | 0.36% | 22.2% | 337,318 | 492 | 0.15% | 2.53e-123 |
-| 4 | 0.51% to 1.15% | 0.79% | 27.0% | 323,930 | 991 | 0.31% | 6.33e-274 |
-| 5 | 1.15% to 2.60% | 1.69% | 19.4% | 150,260 | 1,115 | 0.74% | 7.05e-227 |
-| 6 | 2.60% to 5.88% | 3.67% | 7.8% | 37,755 | 942 | 2.50% | 6.53e-38 |
-| 7 | 5.88% to 13.28% | 8.76% | 2.8% | 17,035 | 1,225 | 7.19% | 1.08e-13 |
-| 8 | 13.28% and above | 28.90% | 3.0% | 14,366 | 2,627 | 18.29% | 2.97e-189 |
+| 1 | below 0.10% | 0.07% | 5.6% | 107,936 | 31 | 0.03% | 1.51e-07 |
+| 2 | 0.10% to 0.23% | 0.16% | 11.5% | 186,568 | 136 | 0.07% | 2.35e-27 |
+| 3 | 0.23% to 0.51% | 0.36% | 21.7% | 313,529 | 426 | 0.14% | 2.03e-127 |
+| 4 | 0.51% to 1.15% | 0.79% | 27.4% | 338,338 | 950 | 0.28% | 4.94e-324 |
+| 5 | 1.15% to 2.60% | 1.69% | 20.1% | 184,930 | 1,157 | 0.63% | 0 |
+| 6 | 2.60% to 5.88% | 3.66% | 7.9% | 45,898 | 914 | 1.99% | 6.93e-96 |
+| 7 | 5.88% to 13.28% | 8.77% | 2.8% | 17,656 | 1,192 | 6.75% | 6.65e-23 |
+| 8 | 13.28% and above | 28.75% | 3.0% | 16,100 | 2,781 | 17.27% | 7.13e-251 |
 
-![Predicted PD and observed default rate by rating grade with 95% Jeffreys intervals, for development and out-of-time data, log scale. Out of time, observed default rates are below the grade PDs in 8 of 8 grades; overall 0.63% observed against 1.09% predicted.](reports/figures/pd_calibration.png)
+![Predicted PD and observed default rate by rating grade with 95% Jeffreys intervals, for development and out-of-time data, log scale. Out of time, observed default rates are below the grade PDs in 8 of 8 grades; overall 0.63% observed against 1.20% predicted.](reports/figures/pd_calibration.png)
 
 ### Results
 
@@ -106,28 +106,29 @@ AUC and Gini with 95% intervals from 1,000 bootstrap resamples of loans.
 
 | model | sample | AUC | Gini | KS |
 |---|---|---|---|---|
-| Scorecard | in-time holdout | 0.893 (0.889-0.897) | 0.785 (0.778-0.794) | 0.620 |
-| Scorecard | out of time, all defaults | 0.880 (0.875-0.884) | 0.759 (0.750-0.767) | 0.611 |
-| Scorecard | out of time, without disaster defaults | 0.880 (0.876-0.886) | 0.761 (0.751-0.771) | 0.615 |
-| XGBoost | in-time holdout | 0.904 (0.901-0.908) | 0.809 (0.802-0.817) | 0.635 |
-| XGBoost | out of time, all defaults | 0.893 (0.889-0.897) | 0.787 (0.779-0.795) | 0.617 |
-| XGBoost | out of time, without disaster defaults | 0.897 (0.893-0.902) | 0.795 (0.786-0.804) | 0.627 |
+| Scorecard | in-time holdout | 0.892 (0.888-0.896) | 0.783 (0.775-0.792) | 0.616 |
+| Scorecard | out of time, all defaults | 0.876 (0.871-0.880) | 0.752 (0.743-0.760) | 0.603 |
+| Scorecard | out of time, without disaster defaults | 0.876 (0.871-0.882) | 0.753 (0.743-0.763) | 0.606 |
+| XGBoost | in-time holdout | 0.903 (0.899-0.907) | 0.805 (0.798-0.813) | 0.630 |
+| XGBoost | out of time, all defaults | 0.890 (0.886-0.894) | 0.780 (0.772-0.788) | 0.612 |
+| XGBoost | out of time, without disaster defaults | 0.894 (0.889-0.898) | 0.788 (0.779-0.797) | 0.622 |
 
-Out of time the scorecard predicts 1.09% against 0.63% observed. Score PSI, development against out of time: scorecard 0.164, XGBoost 0.228.
+Out of time the scorecard predicts 1.20% against 0.63% observed. Score PSI, development against out of time: scorecard 0.105, XGBoost 0.187.
 
-![ROC curves for the scorecard and XGBoost, in-time holdout and out-of-time sample. The scorecard ranks out-of-time loans with AUC 0.880, against 0.893 in time; XGBoost 0.893 against 0.904. Points are drawn at score bins with about equal numbers of defaults.](reports/figures/pd_roc.png)
+![ROC curves for the scorecard and XGBoost, in-time holdout and out-of-time sample. The scorecard ranks out-of-time loans with AUC 0.876, against 0.892 in time; XGBoost 0.890 against 0.903. Points are drawn at score bins with about equal numbers of defaults.](reports/figures/pd_roc.png)
 
 ![SHAP summary for the XGBoost model on 20,000 development rows, aggregated to quantile bins of each feature, and dependence plots for Updated LTV (%), FICO score, Worst delinquency in 12 months (payments behind). Higher SHAP values raise predicted default risk.](reports/figures/pd_shap.png)
 
-![Heat map of the population stability index of each model input by observation year against the development training set. 4 of 22 inputs drifted by more than 0.25 PSI out of time; the largest shift is Months since first payment (months) in 2018 (PSI 4.14). Bands: below 0.1 stable, 0.1 to 0.25 moderate, above 0.25 large.](reports/figures/pd_psi.png)
+![Heat map of the population stability index of each model input by observation year against the development training set. 3 of 22 inputs drifted by more than 0.25 PSI out of time; the largest shift is Months since first payment (months) in 2018 (PSI 4.14). Bands: below 0.1 stable, 0.1 to 0.25 moderate, above 0.25 large.](reports/figures/pd_psi.png)
 
-**Champion or challenger?** XGBoost ranks better: the Gini difference, XGBoost minus scorecard, is in time +0.023 (95% interval +0.021 to +0.026) and out of time +0.027 (95% interval +0.024 to +0.031); without disaster defaults, out of time, +0.034 (+0.030 to +0.038). The intervals come from 1,000 paired bootstrap resamples of loans: each resample scores both models on the same loans, with the same seed. **The scorecard is kept as the champion** for interpretability, stability (score PSI, development against out of time: 0.164 for the scorecard against 0.228 for XGBoost) and points that a reviewer can audit on paper. No gain threshold was declared in advance; the difference and its interval are reported and the choice between ranking power and transparency is the reviewer's.
+**Champion or challenger?** XGBoost ranks better: the Gini difference, XGBoost minus scorecard, is in time +0.022 (95% interval +0.019 to +0.025) and out of time +0.028 (95% interval +0.025 to +0.032); without disaster defaults, out of time, +0.035 (+0.032 to +0.039). The intervals come from 1,000 paired bootstrap resamples of loans: each resample scores both models on the same loans, with the same seed. **The scorecard is kept as the champion** for interpretability, stability (score PSI, development against out of time: 0.105 for the scorecard against 0.187 for XGBoost) and points that a reviewer can audit on paper. No gain threshold was declared in advance; the difference and its interval are reported and the choice between ranking power and transparency is the reviewer's.
 
 ### Decision log (Phase 2)
 
 - **Binning rule.** A flat minimum of 5% of rows per bin removed the delinquency signal: `current_status` 30 and 60 days late hold 1.55% of rows, 30.6% defaulted and 0.45% of rows, 74.0% defaulted; `previously_defaulted` 0.88% of rows, 13.6% defaulted; `modified_flag` 0.59% of rows, 9.8% defaulted; and `n_30plus_12m` was forced into two bins. Continuous variables keep the 5% rule; discrete behavioural variables (`current_status`, `n_30plus_12m`, `worst_status_12m`, `previously_defaulted`, `modified_flag`) use natural categories, merging adjacent ones only until each bin has 100 defaults and 100 non-defaults. For example `n_30plus_12m` with exactly one delinquency: 2.30% of rows, 11.4% defaulted.
 - **HARP.** `harp_indicator` is not a model variable. Missing DTI gets two bins, "missing, HARP" (79,014 rows, 854 defaults) and "missing, other" (14,882 rows, 445 defaults).
 - **Origination spread replaces `orig_rate`.** The rate level mostly dates the loan. Out-of-time PSI by observation year is 1.49-2.48 for `orig_rate` and 0.19-0.29 for the spread. Spread = `orig_rate` minus the monthly mean of the Freddie Mac PMMS rate (MORTGAGE30US; MORTGAGE15US for terms of 240 months or less) in the origination month (first payment month minus 2). A row whose origination month is not before the observation month gets no spread.
+- **Channel codes collapsed.** `B` (broker), `C` (correspondent) and `T` (third party, not specified) are one `third party` group against retail (`R`); a missing channel stays missing. `T` disappears after the 2008 vintage and is replaced by `B` and `C` (in the 2005-2007 vintages `T` holds 54.8% of rows, from the 2009 vintage 0.0%), so `T` alone mixes channel and era. Evidence that the third-party signal is real: within the 2005-2007 vintages, where `T` stands for third party as a whole, `T` loans defaulted at 3.52% against 2.58% for retail. See the channel mix tables below.
 - **Small missing bins** (under 100 defaults) are merged into the bin with the nearest default rate: `cltv` (52 rows, 0 defaults); `fico` (533 rows, fewer than 30 defaults); `ltv` (46 rows, 0 defaults); `mi_pct` (fewer than 30 rows, 0 defaults); `n_borrowers` (211 rows, 0 defaults); `orig_spread` (fewer than 30 rows, fewer than 30 defaults); `updated_ltv` (46 rows, 0 defaults).
 - **PMMS source.** Freddie Mac PMMS history file (FRED was not reachable). Weekly rates, cached with their pull date in `data/macro/`. Citation: Freddie Mac, Primary Mortgage Market Survey (PMMS), 30-year and 15-year fixed-rate mortgage averages (https://www.freddiemac.com/pmms), also distributed by the Federal Reserve Bank of St. Louis (FRED) as MORTGAGE30US and MORTGAGE15US. Comparison with FRED: NOT RUN. FRED refused the request on 2026-12-21 (the same happened on the first attempt), so the cached Freddie Mac values are not cross-checked; `python ingest/fred.py --check-fred` repeats the check when FRED answers.
 
@@ -172,8 +173,8 @@ By observation year:
 
 - *Reporting code.* In the 2005-2007 vintages `T` holds 54.8% of rows while `B` and `C` hold 0.0% and 0.1%; from the 2009 vintage `T` is 0.0% and `B` and `C` hold 8.9% and 26.4%. The 2008 vintage has both. This pattern is consistent with the file starting to say whether a third-party loan came through a broker or a correspondent, not with a new kind of lender appearing; the data documentation should be checked to confirm it.
 - *Population.* Taking `B`, `C` and `T` together as third party, they are 54.9% of rows in the 2005-2007 vintages and 35.3% in the 2009-2016 vintages, while retail is 45.1% and 64.7%. That is a real shift towards retail after the crisis.
-- *What it does to the model.* `T` exists almost only in the 2005-2008 vintages, so in development its coefficient mixes the effect of the channel with the effect of the vintage era. Within the 2005-2007 vintages `T` loans defaulted at 3.52% of rows against 2.58% for `R`, so the code carries signal beyond the vintage, but the two cannot be separated here. Out of time `T` is a small and shrinking share of rows, which is the main reason the channel input drifts.
-- *Decision.* `channel` stays in the model as binned; nothing was dropped. Collapsing `B`, `C` and `T` into one third-party group would remove the reporting artefact and is the option to consider if a reviewer asks for it.
+- *Why one group.* `T` alone mixes channel and vintage era: it exists almost only in the 2005-2008 vintages. Within the 2005-2007 vintages, when `B` and `C` were hardly used and `T` stands for third party as a whole, `T` loans defaulted at 3.52% of rows against 2.58% for `R`, so the third-party signal is real: the same-vintage comparison removes the era. Before the collapse `T` was a small and shrinking share of rows out of time, which was the main reason the channel input drifted.
+- *Decision.* `B`, `C` and `T` are collapsed into one `third party` group against retail (`R`); a missing channel stays missing. `channel` stays in the model.
 
 ### PD limitations
 
