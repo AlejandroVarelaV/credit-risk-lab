@@ -1,0 +1,14 @@
+{
+ "history_table": "1.A",
+ "note": "Index levels and rates are published rounded (house price index to the nearest integer, rates to one decimal).",
+ "page_bytes": 343606,
+ "page_sha256": "9cbd81b582c0e44d42f5ea673c67c14a5853ddb056bc805d071760513dada0aa",
+ "retrieved": "2026-12-22",
+ "source": "Board of Governors of the Federal Reserve System, 2019 Supervisory Scenarios (February 2019)",
+ "tables": {
+  "adverse": "3.A",
+  "baseline": "2.A",
+  "severely_adverse": "4.A"
+ },
+ "url": "https://www.federalreserve.gov/publications/2019-february-supervisory-scenarios.htm"
+}

@@ -20,7 +20,7 @@ with p as (
   from f
 )
 select
-  loan_id, vintage, period, period_idx, upb, status, status_num, status_rank, mod_flag, zb_code, zb_date,
+  loan_id, vintage, period, period_idx, upb, remaining_months, status, status_num, status_rank, mod_flag, zb_code, zb_date,
   defect_settlement_date, current_rate, is_trigger, is_current, mod_y,
   case when is_current
        then row_number() over (partition by loan_id, is_current, run_key order by period_idx) else 0 end as run00,

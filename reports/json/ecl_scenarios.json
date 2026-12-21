@@ -1,0 +1,233 @@
+{
+ "cells": {},
+ "figure": {
+  "history_last": {
+   "hpi": 205.0,
+   "quarter": "2018Q4",
+   "unemployment": 3.8
+  },
+  "paths": {
+   "adverse": [
+    {
+     "hpi": 201.0,
+     "quarter": "2019Q1",
+     "unemployment": 4.3
+    },
+    {
+     "hpi": 198.0,
+     "quarter": "2019Q2",
+     "unemployment": 5.1
+    },
+    {
+     "hpi": 194.0,
+     "quarter": "2019Q3",
+     "unemployment": 5.7
+    },
+    {
+     "hpi": 190.0,
+     "quarter": "2019Q4",
+     "unemployment": 6.2
+    },
+    {
+     "hpi": 185.0,
+     "quarter": "2020Q1",
+     "unemployment": 6.6
+    },
+    {
+     "hpi": 181.0,
+     "quarter": "2020Q2",
+     "unemployment": 6.8
+    },
+    {
+     "hpi": 178.0,
+     "quarter": "2020Q3",
+     "unemployment": 7.0
+    },
+    {
+     "hpi": 176.0,
+     "quarter": "2020Q4",
+     "unemployment": 7.0
+    },
+    {
+     "hpi": 176.0,
+     "quarter": "2021Q1",
+     "unemployment": 6.9
+    },
+    {
+     "hpi": 178.0,
+     "quarter": "2021Q2",
+     "unemployment": 6.7
+    },
+    {
+     "hpi": 179.0,
+     "quarter": "2021Q3",
+     "unemployment": 6.6
+    },
+    {
+     "hpi": 182.0,
+     "quarter": "2021Q4",
+     "unemployment": 6.4
+    },
+    {
+     "hpi": 184.0,
+     "quarter": "2022Q1",
+     "unemployment": 6.3
+    }
+   ],
+   "baseline": [
+    {
+     "hpi": 207.0,
+     "quarter": "2019Q1",
+     "unemployment": 3.7
+    },
+    {
+     "hpi": 208.0,
+     "quarter": "2019Q2",
+     "unemployment": 3.6
+    },
+    {
+     "hpi": 209.0,
+     "quarter": "2019Q3",
+     "unemployment": 3.6
+    },
+    {
+     "hpi": 210.0,
+     "quarter": "2019Q4",
+     "unemployment": 3.6
+    },
+    {
+     "hpi": 212.0,
+     "quarter": "2020Q1",
+     "unemployment": 3.6
+    },
+    {
+     "hpi": 213.0,
+     "quarter": "2020Q2",
+     "unemployment": 3.6
+    },
+    {
+     "hpi": 214.0,
+     "quarter": "2020Q3",
+     "unemployment": 3.7
+    },
+    {
+     "hpi": 216.0,
+     "quarter": "2020Q4",
+     "unemployment": 3.8
+    },
+    {
+     "hpi": 217.0,
+     "quarter": "2021Q1",
+     "unemployment": 3.9
+    },
+    {
+     "hpi": 219.0,
+     "quarter": "2021Q2",
+     "unemployment": 4.0
+    },
+    {
+     "hpi": 221.0,
+     "quarter": "2021Q3",
+     "unemployment": 4.0
+    },
+    {
+     "hpi": 222.0,
+     "quarter": "2021Q4",
+     "unemployment": 4.0
+    },
+    {
+     "hpi": 224.0,
+     "quarter": "2022Q1",
+     "unemployment": 4.1
+    }
+   ],
+   "severely_adverse": [
+    {
+     "hpi": 199.0,
+     "quarter": "2019Q1",
+     "unemployment": 4.7
+    },
+    {
+     "hpi": 193.0,
+     "quarter": "2019Q2",
+     "unemployment": 6.3
+    },
+    {
+     "hpi": 186.0,
+     "quarter": "2019Q3",
+     "unemployment": 7.5
+    },
+    {
+     "hpi": 178.0,
+     "quarter": "2019Q4",
+     "unemployment": 8.4
+    },
+    {
+     "hpi": 170.0,
+     "quarter": "2020Q1",
+     "unemployment": 9.2
+    },
+    {
+     "hpi": 163.0,
+     "quarter": "2020Q2",
+     "unemployment": 9.7
+    },
+    {
+     "hpi": 156.0,
+     "quarter": "2020Q3",
+     "unemployment": 10.0
+    },
+    {
+     "hpi": 152.0,
+     "quarter": "2020Q4",
+     "unemployment": 9.9
+    },
+    {
+     "hpi": 151.0,
+     "quarter": "2021Q1",
+     "unemployment": 9.7
+    },
+    {
+     "hpi": 153.0,
+     "quarter": "2021Q2",
+     "unemployment": 9.5
+    },
+    {
+     "hpi": 154.0,
+     "quarter": "2021Q3",
+     "unemployment": 9.2
+    },
+    {
+     "hpi": 157.0,
+     "quarter": "2021Q4",
+     "unemployment": 8.9
+    },
+    {
+     "hpi": 160.0,
+     "quarter": "2022Q1",
+     "unemployment": 8.6
+    }
+   ]
+  },
+  "source": {
+   "history_table": "1.A",
+   "note": "Index levels and rates are published rounded (house price index to the nearest integer, rates to one decimal).",
+   "page_bytes": 343606,
+   "page_sha256": "9cbd81b582c0e44d42f5ea673c67c14a5853ddb056bc805d071760513dada0aa",
+   "retrieved": "2026-12-22",
+   "source": "Board of Governors of the Federal Reserve System, 2019 Supervisory Scenarios (February 2019)",
+   "tables": {
+    "adverse": "3.A",
+    "baseline": "2.A",
+    "severely_adverse": "4.A"
+   },
+   "url": "https://www.federalreserve.gov/publications/2019-february-supervisory-scenarios.htm"
+  }
+ },
+ "kind": "results",
+ "loans": {},
+ "min_cell": 30,
+ "per": {},
+ "relations": [],
+ "tables": []
+}

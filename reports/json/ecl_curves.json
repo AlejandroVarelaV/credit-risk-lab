@@ -1,0 +1,206 @@
+{
+ "cells": {
+  "cur.0.defaults": {
+   "m": null,
+   "v": 3978
+  },
+  "cur.0.prepayments": {
+   "m": null,
+   "v": 47832
+  },
+  "cur.0.rows": {
+   "m": null,
+   "v": 395914
+  },
+  "cur.1.defaults": {
+   "m": null,
+   "v": 5598
+  },
+  "cur.1.prepayments": {
+   "m": null,
+   "v": 48125
+  },
+  "cur.1.rows": {
+   "m": null,
+   "v": 280166
+  },
+  "cur.2.defaults": {
+   "m": null,
+   "v": 5537
+  },
+  "cur.2.prepayments": {
+   "m": null,
+   "v": 39559
+  },
+  "cur.2.rows": {
+   "m": null,
+   "v": 194845
+  },
+  "cur.3.defaults": {
+   "m": null,
+   "v": 4291
+  },
+  "cur.3.prepayments": {
+   "m": null,
+   "v": 26272
+  },
+  "cur.3.rows": {
+   "m": null,
+   "v": 125612
+  },
+  "cur.4.defaults": {
+   "m": null,
+   "v": 3034
+  },
+  "cur.4.prepayments": {
+   "m": null,
+   "v": 17899
+  },
+  "cur.4.rows": {
+   "m": null,
+   "v": 79608
+  },
+  "cur.5.defaults": {
+   "m": null,
+   "v": 1815
+  },
+  "cur.5.prepayments": {
+   "m": null,
+   "v": 12134
+  },
+  "cur.5.rows": {
+   "m": null,
+   "v": 51009
+  },
+  "cur.6.defaults": {
+   "m": null,
+   "v": 888
+  },
+  "cur.6.prepayments": {
+   "m": null,
+   "v": 7789
+  },
+  "cur.6.rows": {
+   "m": null,
+   "v": 28422
+  },
+  "cur.7.defaults": {
+   "m": null,
+   "v": 323
+  },
+  "cur.7.prepayments": {
+   "m": null,
+   "v": 3118
+  },
+  "cur.7.rows": {
+   "m": null,
+   "v": 12012
+  },
+  "cur.defaults": {
+   "m": null,
+   "v": 25464
+  },
+  "cur.prepayments": {
+   "m": null,
+   "v": 202728
+  },
+  "cur.rows": {
+   "m": null,
+   "v": 1167588
+  }
+ },
+ "figure": {
+  "bands": [
+   {
+    "age_first": 0,
+    "age_last": 0,
+    "open_ended": false
+   },
+   {
+    "age_first": 1,
+    "age_last": 1,
+    "open_ended": false
+   },
+   {
+    "age_first": 2,
+    "age_last": 2,
+    "open_ended": false
+   },
+   {
+    "age_first": 3,
+    "age_last": 3,
+    "open_ended": false
+   },
+   {
+    "age_first": 4,
+    "age_last": 4,
+    "open_ended": false
+   },
+   {
+    "age_first": 5,
+    "age_last": 5,
+    "open_ended": false
+   },
+   {
+    "age_first": 6,
+    "age_last": 6,
+    "open_ended": false
+   },
+   {
+    "age_first": 7,
+    "age_last": 7,
+    "open_ended": true
+   }
+  ],
+  "max_age_observed": 7,
+  "min_defaults": 100
+ },
+ "kind": "results",
+ "loans": {
+  "cur.0.rows": 374937
+ },
+ "min_cell": 30,
+ "per": {},
+ "relations": [
+  [
+   "cur.rows",
+   [
+    "cur.0.rows",
+    "cur.1.rows",
+    "cur.2.rows",
+    "cur.3.rows",
+    "cur.4.rows",
+    "cur.5.rows",
+    "cur.6.rows",
+    "cur.7.rows"
+   ]
+  ],
+  [
+   "cur.defaults",
+   [
+    "cur.0.defaults",
+    "cur.1.defaults",
+    "cur.2.defaults",
+    "cur.3.defaults",
+    "cur.4.defaults",
+    "cur.5.defaults",
+    "cur.6.defaults",
+    "cur.7.defaults"
+   ]
+  ],
+  [
+   "cur.prepayments",
+   [
+    "cur.0.prepayments",
+    "cur.1.prepayments",
+    "cur.2.prepayments",
+    "cur.3.prepayments",
+    "cur.4.prepayments",
+    "cur.5.prepayments",
+    "cur.6.prepayments",
+    "cur.7.prepayments"
+   ]
+  ]
+ ],
+ "tables": []
+}

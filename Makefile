@@ -3,7 +3,7 @@ PY      ?= .venv/bin/python
 PROFILE ?= real
 export PYTHONPATH := src:.
 
-.PHONY: lgd lgd-fixture lgd-figures explain-lgd pd pd-figures explain-pd pd-fixture dashboard-data report checks readme fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
+.PHONY: ecl-stage1 ecl-stage1-fixture lgd lgd-fixture lgd-figures explain-lgd pd pd-figures explain-pd pd-fixture dashboard-data report checks readme fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
 
 fixture:            ## synthetic, seeded fixture (raw zips + macro series) in data/fixture
 	$(PY) -m crl.fixture.generate
@@ -112,3 +112,19 @@ lgd-fixture: PROFILE=fixture
 lgd-fixture:        ## the same on the synthetic fixture (no real data)
 	$(PY) -m crl.lgd.build --profile fixture
 	$(PY) -m crl.lgd.realised --profile fixture
+
+# ---- Phase 4 (IFRS 9 ECL), stop 1: portfolio, staging, satellite model, seasoning and prepayment curves, scenario paths.
+ecl-stage1:         ## portfolio marts, staging, satellite, curves, scenarios (real data under the memory monitor)
+	$(WATCH) ecl_portfolio -- $(PY) -m crl.ecl.portfolio --profile $(PROFILE)
+	$(WATCH) ecl_stage -- $(PY) -m crl.ecl.stage1 --profile $(PROFILE)
+	$(WATCH) ecl_curves -- $(PY) -m crl.ecl.curves --profile $(PROFILE)
+	$(WATCH) ecl_satellite -- $(PY) -m crl.ecl.satellite --profile $(PROFILE)
+	$(PY) -m crl.ecl.publish1 --profile $(PROFILE)
+
+ecl-stage1-fixture: PROFILE=fixture
+ecl-stage1-fixture:
+	$(PY) -m crl.ecl.portfolio --profile fixture
+	$(PY) -m crl.ecl.stage1 --profile fixture
+	$(PY) -m crl.ecl.curves --profile fixture
+	$(PY) -m crl.ecl.satellite --profile fixture
+	$(PY) -m crl.ecl.publish1 --profile fixture

@@ -26,6 +26,17 @@ models:
         data_tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]
       - name: exit_12m
         data_tests: [{accepted_values: {arguments: {values: [default, prepaid, none]}}}]
+  - name: mart_ecl_portfolio
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [loan_id, report_date]}
+    columns:
+      - name: n_open_episodes
+        data_tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]
+  - name: mart_ecl_first_dec
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [loan_id]}
   - name: mart_lgd_defaults
     data_tests:
       - unique_combination:

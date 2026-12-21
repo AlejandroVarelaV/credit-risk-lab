@@ -5,6 +5,7 @@ select
   {{ ym_date('period') }} as period,
   year({{ ym_date('period') }}) * 12 + month({{ ym_date('period') }}) - 1 as period_idx,
   upb,
+  remaining_months,
   case when status ~ '^[0-9]{1,3}$' then lpad(status, 2, '0') else status end as status,
   mod_flag,
   disaster_flag,
