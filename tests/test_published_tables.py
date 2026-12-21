@@ -93,3 +93,28 @@ def test_no_cell_is_hidden_without_need_and_public_cells_stay():
     relations = [["r1", ["a", "b"]], ["r2", ["c", "d"]], ["t", ["r1", "r2"]]]
     marks = publish.suppress(values, relations, fixed=("t",))
     assert marks == {"a": "<30", "b": "s"}
+
+
+def test_a_cell_pinned_by_public_values_through_two_equations_is_shown():
+    # t is public and hidden d1 + d2 = t; y = y1 + y2 with y1 = d1 and y2 = d2, so y is public although no single equation says so
+    values = {"t": 200, "d1": 80, "d2": 120, "y1": 80, "y2": 120, "y": 200, "rest": 500, "all": 700}
+    relations = [["t", ["d1", "d2"]], ["d1", ["y1"]], ["d2", ["y2"]], ["y", ["y1", "y2"]], ["all", ["y", "rest"]]]
+    marks = publish.suppress(values, relations, fixed=("t", "all"), hidden={"d1": "s", "d2": "s"})
+    assert "y" not in marks and "rest" not in marks and {"d1", "d2", "y1", "y2"} <= set(marks)
+    assert publish.recoverable(values, marks, relations) == []
+
+
+def test_a_hidden_cell_that_public_values_already_give_away_is_an_error():
+    values = {"t": 200, "d": 200}
+    with pytest.raises(ValueError, match="recoverable|cannot|public"):
+        publish.suppress(values, [["t", ["d"]]], fixed=("t",), hidden={"d": "s"})
+
+
+def test_wanted_cells_stay_visible_when_protection_can_go_elsewhere():
+    # one small part per group: by size the solver would hide the small neighbours, but it must find protection without hiding the totals asked for
+    values = {"a": 5, "b": 40, "c": 100, "t": 145, "d": 50, "e": 60, "u": 110, "all": 255}
+    relations = [["t", ["a", "b", "c"]], ["u", ["d", "e"]], ["all", ["t", "u"]]]
+    marks = publish.suppress(values, relations, keep=("all", "t", "c", "b"))
+    assert not {"all", "t", "c"} & set(marks)          # b cannot stay as well: a would follow from t - b - c
+    assert "a" in marks and "b" in marks
+    assert publish.recoverable(values, marks, relations) == []

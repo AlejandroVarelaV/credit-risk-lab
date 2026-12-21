@@ -1,11 +1,12 @@
 import Curves from "@/components/Curves";
 import Figure from "@/components/Figure";
 import Island from "@/components/Island";
+import LgdModel from "@/components/LgdModel";
 import PdModel from "@/components/PdModel";
 import TileMap from "@/components/TileMap";
 import roadmap from "@/config/roadmap.json";
 import {
-  MARK, STATE_LABEL, STATE_SHORT, curves, definitions, headlines, highestStates, howBuilt, int, monthName, pct, project, rollRates, shade, stateMap, theme, vintageTable,
+  MARK, STATE_LABEL, STATE_SHORT, curves, definitions, headlines, highestStates, howBuilt, int, monthName, pct, project, rollRates, shade, stateMap, theme, vintageTable, why,
 } from "@/lib/data";
 import { pointAt } from "@/lib/point";
 
@@ -17,6 +18,7 @@ export default function Page() {
   const phases = roadmap.done.length + roadmap.planned.length;
   const built = new Date().toISOString().slice(0, 10);
   const pdIntro = `A scorecard and a gradient-boosted challenger estimate the chance that a loan defaults within the next ${definitions.pd_horizon_months} months. Both are fitted on older loans and checked on later ones that they never saw.`;
+  const lgdIntro = "Loss given default is the share of the balance never recovered. A two-stage model estimates first whether a default loses money at all, then how much, and is checked on later defaults that it never saw.";
   const tableMonths = [12, c.horizon, 60, 120];
 
   return (
@@ -42,6 +44,7 @@ export default function Page() {
           title={c.title}
           subtitle={c.subtitle}
           note={c.note}
+          why={why("curves")}
           table={
             <table>
               <thead>
@@ -84,6 +87,7 @@ export default function Page() {
           title={map.title}
           subtitle={map.subtitle}
           note={map.note}
+          why={why("states")}
           table={
             <table>
               <thead>
@@ -122,6 +126,7 @@ export default function Page() {
           title={roll.title}
           subtitle={roll.subtitle}
           note={roll.note}
+          why={why("rolls")}
           table={
             <table>
               <thead>
@@ -175,6 +180,7 @@ export default function Page() {
           title={table.title}
           subtitle={table.subtitle}
           note={table.note}
+          why={why("vintages")}
           table={
             <table>
               <thead>
@@ -210,6 +216,13 @@ export default function Page() {
           <p>{pdIntro}</p>
         </section>
         <PdModel />
+
+        <section className="phase" aria-labelledby="lgd-title">
+          <p className="badge">Phase 3 of {phases}</p>
+          <h2 id="lgd-title">LGD model</h2>
+          <p>{lgdIntro}</p>
+        </section>
+        <LgdModel />
 
         <section aria-labelledby="built-title">
           <h2 id="built-title">How this was built</h2>

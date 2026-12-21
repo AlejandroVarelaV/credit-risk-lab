@@ -100,7 +100,7 @@ for (const [width, min] of [[390, 11], [1440, 12]] as const) {
       await page.locator("#period-1").check();
       seen.push(...(await textSizes(page)));
     }
-    expect(new Set(seen.map((s) => s.chart))).toEqual(new Set(["curves", "states", "rolls", "vintages", "pd-roc", "pd-calibration", "pd-points"]));
+    expect(new Set(seen.map((s) => s.chart))).toEqual(new Set(["curves", "states", "rolls", "vintages", "pd-roc", "pd-calibration", "pd-points", "lgd-distribution", "lgd-ltv", "lgd-year"]));
     const smallest = Math.min(...seen.map((s) => s.size));
     console.log(`${width} px: ${seen.length} text elements measured, smallest ${smallest.toFixed(1)} px`);
     expect(seen.filter((s) => s.size < min)).toEqual([]);
@@ -199,10 +199,10 @@ test("the curve plot is roughly square on a phone and keeps the 2006-2008 curves
   expect(box.height / box.width).toBeLessThan(1.25);
 });
 
-test("seven charts, each with a title, a subtitle and a table", async ({ page }) => {
+test("ten charts, each with a title, a subtitle and a table", async ({ page }) => {
   await ready(page);
   const figures = page.locator("section.figure");
-  await expect(figures).toHaveCount(7);
+  await expect(figures).toHaveCount(10);
   for (const figure of await figures.all()) {
     await expect(figure.locator("h2")).not.toBeEmpty();
     await expect(figure.locator(".subtitle")).not.toBeEmpty();

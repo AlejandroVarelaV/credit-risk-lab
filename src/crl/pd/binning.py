@@ -19,7 +19,8 @@ import numpy as np
 import pandas as pd
 
 NUMERIC = ["fico", "ltv", "cltv", "dti", "orig_rate", "orig_spread", "orig_term", "units", "n_borrowers", "mi_pct", "months_since_first_payment",
-           "current_status", "worst_status_12m", "n_30plus_12m", "previously_defaulted", "modified_flag", "updated_ltv", "current_balance"]
+           "current_status", "worst_status_12m", "n_30plus_12m", "previously_defaulted", "modified_flag", "updated_ltv", "current_balance",
+           "orig_ltv", "ebal", "modified_before_default", "hpi_12m_change_state", "hpi_12m_change_national"]
 CATEGORICAL = ["purpose", "occupancy", "property_type", "channel", "state", "harp_indicator"]
 SMOOTH = 0.5  # added to good and bad counts of a bin when computing WoE, so an empty cell cannot give an infinite value
 

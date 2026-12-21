@@ -10,6 +10,10 @@ import checksJson from "@/data/phase1_checks.json";
 import projectJson from "@/data/project.json";
 import rollJson from "@/data/roll_rates.json";
 import mapJson from "@/data/state_map.json";
+import lgdYearJson from "@/data/lgd_by_year.json";
+import lgdDistributionJson from "@/data/lgd_distribution.json";
+import lgdLtvJson from "@/data/lgd_ltv.json";
+import whyJson from "@/data/why.json";
 import tokens from "@/data/tokens.json";
 
 export type Cell = { v: number | null; m: string | null };
@@ -262,5 +266,62 @@ export function pdPoints() {
       variable: v.variable, label: v.label, range: v.range,
       bins: v.bins.map((b) => ({ bin: b.bin, members: (b as { members?: string[] | null }).members ?? null, points: b.points, width: (100 * (b.points - lo)) / (hi - lo), rows: count(cells[b.rows]), defaults: count(cells[b.defaults]) })),
     })),
+  };
+}
+
+/** The "why" line of a chart; absent when the published numbers did not support one. */
+export function why(chart: string): string | undefined {
+  return (whyJson.figure.lines as Record<string, { text: string }>)[chart]?.text;
+}
+
+const HIST_LABELS = ["no loss", ...Array.from({ length: 10 }, (_, i) => `${10 * i}-${10 * i + 10}%`), "over 100%"];
+
+/** Phase 3: how loss given default is spread. */
+export function lgdDistribution() {
+  const { figure, title, alt, subtitle, note } = lgdDistributionJson;
+  const cells = lgdDistributionJson.cells as Cells;
+  const rows = figure.bins.map((id, i) => ({ label: HIST_LABELS[i], count: count(cells[id]), share: rate(cells, id, figure.total) }));
+  const top = Math.max(...rows.map((r) => r.share ?? 0), 1);
+  return { title, alt, subtitle, note, rows: rows.map((r) => ({ ...r, width: (100 * (r.share ?? 0)) / top })) };
+}
+
+type Bucket = { realised: number; realised_ci: number[]; model: number; model_ci: number[]; benchmark: number } | null;
+
+/** Phase 3: realised against predicted loss by updated LTV, in shares of the balance turned into percent. */
+export function lgdLtv() {
+  const { figure, title, alt, subtitle, note } = lgdLtvJson;
+  const panels = figure.panels as { label: string; rows: Bucket[] }[];
+  const top = Math.max(...panels.flatMap((p) => p.rows.flatMap((r) => (r ? [r.realised, r.model, r.benchmark] : []))), 0.01);
+  const part = (x: number | undefined) => (x === undefined ? null : 100 * x);
+  const width = (x: number | undefined) => (x === undefined ? 0 : (100 * x) / top);
+  return {
+    title, alt, subtitle, note,
+    panels: panels.map((p) => ({
+      label: p.label,
+      rows: p.rows.map((r, i) => ({
+        bucket: figure.labels[i], realised: part(r?.realised), model: part(r?.model), benchmark: part(r?.benchmark),
+        realisedWidth: width(r?.realised), modelWidth: width(r?.model),
+      })),
+    })),
+  };
+}
+
+/** Phase 3: loss and cure share by the year the default started. */
+export function lgdByYear() {
+  const { figure, title, alt, subtitle, note } = lgdYearJson;
+  const cells = lgdYearJson.cells as Cells;
+  const rows = figure.rows as { year: number; realised: number | null; model: number | null; cured: string; all: string }[];
+  const share = (x: number | null) => (x === null ? null : 100 * x);
+  const series = [
+    { key: "realised", label: "Mean loss per default", values: rows.map((r) => share(r.realised)) },
+    { key: "cured", label: "Share of default episodes that cured", values: rows.map((r) => rate(cells, r.cured, r.all)) },
+  ];
+  return {
+    title, alt, subtitle, note,
+    panels: series.map((s) => {
+      const top = Math.max(...s.values.map((v) => v ?? 0), 1);
+      return { ...s, rows: rows.map((r, i) => ({ year: r.year, value: s.values[i], width: (100 * (s.values[i] ?? 0)) / top, downturn: figure.downturn_years.includes(r.year) })) };
+    }),
+    table: rows.map((r, i) => ({ year: r.year, realised: series[0].values[i], model: share(r.model), cured: series[1].values[i] })),
   };
 }

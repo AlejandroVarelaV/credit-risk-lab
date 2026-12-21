@@ -1,5 +1,5 @@
 import Figure from "@/components/Figure";
-import { MARK, pct, pdCalibration, pdPoints, pdRoc } from "@/lib/data";
+import { MARK, pct, pdCalibration, pdPoints, pdRoc, why } from "@/lib/data";
 
 /** Phase 2: three static charts (no script needed), each with its table. */
 export default function PdModel() {
@@ -13,6 +13,7 @@ export default function PdModel() {
         title={roc.title}
         subtitle={roc.subtitle}
         note={roc.note}
+        why={why("pd-roc")}
         table={
           <table>
             <thead>
@@ -61,6 +62,7 @@ export default function PdModel() {
         title={cal.title}
         subtitle={cal.subtitle}
         note={cal.note}
+        why={why("pd-calibration")}
         table={
           <table>
             <thead>
@@ -91,6 +93,7 @@ export default function PdModel() {
         title={pts.title}
         subtitle={pts.subtitle}
         note={pts.note}
+        why={why("pd-points")}
         table={
           <table>
             <thead>

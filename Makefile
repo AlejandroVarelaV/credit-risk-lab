@@ -3,7 +3,7 @@ PY      ?= .venv/bin/python
 PROFILE ?= real
 export PYTHONPATH := src:.
 
-.PHONY: pd pd-figures explain-pd pd-fixture dashboard-data report checks readme fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
+.PHONY: lgd lgd-fixture lgd-figures explain-lgd pd pd-figures explain-pd pd-fixture dashboard-data report checks readme fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
 
 fixture:            ## synthetic, seeded fixture (raw zips + macro series) in data/fixture
 	$(PY) -m crl.fixture.generate
@@ -54,7 +54,7 @@ pytest:
 	.venv/bin/pytest -q
 
 ci-pipeline: PROFILE=fixture
-ci-pipeline: fixture ingest macro dbt dbt-test pd-fixture
+ci-pipeline: fixture ingest macro dbt dbt-test pd-fixture lgd-fixture
 
 ci: lint pytest ci-pipeline   ## ruff + full pytest + the fixture pipeline; any failure fails the target (no network access)
 
@@ -91,3 +91,24 @@ pd-fixture:         ## the same pipeline on the synthetic fixture (no real data)
 	$(PY) -m crl.pd.xgb_run --profile fixture
 	$(PY) -m crl.pd.validate_run --profile fixture
 	$(PY) -m crl.pd.pd_publish --profile fixture
+
+# ---- Phase 3 (LGD). One command; every step that reads loan-level data runs under the memory monitor.
+lgd:                ## LGD on real data: dataset, realised LGD, models, validation, published JSON, figures, why lines, README, explanation page
+	$(WATCH) lgd_build -- $(PY) -m crl.lgd.build --profile $(PROFILE)
+	$(WATCH) lgd_realised -- $(PY) -m crl.lgd.realised --profile $(PROFILE)
+	$(WATCH) lgd_model -- $(PY) -m crl.lgd.model --profile $(PROFILE)
+	$(WATCH) lgd_validate -- $(PY) -m crl.lgd.validate --profile $(PROFILE)
+	$(WATCH) lgd_publish -- $(PY) -m crl.lgd.lgd_publish --profile $(PROFILE)
+	$(WATCH) lgd_why -- $(PY) -m crl.why --profile $(PROFILE)
+	$(MAKE) lgd-figures readme explain-lgd
+
+lgd-figures:        ## dark/light SVG and PNG of the Phase 3 figures, from reports/json/lgd_*.json
+	$(PY) -m crl.viz.charts_lgd
+
+explain-lgd:        ## reports/explained/phase3.html
+	$(PY) -m crl.lgd.explain_lgd
+
+lgd-fixture: PROFILE=fixture
+lgd-fixture:        ## the same on the synthetic fixture (no real data)
+	$(PY) -m crl.lgd.build --profile fixture
+	$(PY) -m crl.lgd.realised --profile fixture

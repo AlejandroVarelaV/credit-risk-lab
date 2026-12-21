@@ -81,7 +81,7 @@ def test_negative_control_truncation_test_fails_on_leaky_copy(tmp_path):
 def test_macro_publication_lag_all_rows(q):
     """reference period + publication lag <= observation date, for every row of both marts (independent of the dbt test)."""
     p = config.load_params("fixture")
-    for tbl, tcol in (("mart_pd_panel", "obs_date"), ("mart_lgd_defaults", "default_date")):
+    for tbl, tcol in (("mart_pd_panel", "obs_date"), ("mart_lgd_defaults", "default_date"), ("mart_lgd_features", "default_date")):
         bad = q(f"""select count(*) from {tbl} where
             (hpi_ref_date is not null and year(hpi_ref_date)*12 + month(hpi_ref_date) - 1 + 2 + {p['hpi_pub_lag_months']}
                   > year({tcol})*12 + month({tcol}) - 1)
@@ -98,6 +98,60 @@ def test_macro_publication_lag_all_rows(q):
     assert q("select count(*) from mart_pd_panel where orig_spread is not null")[0][0] > 1000
     # with a 1-month publication lag for HPI but a lag so small that it fails, the check is able to see violations
     assert q("select count(*) from mart_pd_panel where hpi_ref_date is null or unrate_ref_date is null")[0][0] >= 0
+
+
+def test_lgd_feature_macro_lags(q):
+    """HPI 12-month changes of mart_lgd_features, recomputed from the macro series: the reference quarter is the Phase 1 one (lagged and
+    already published at the default month), the change is that quarter over four quarters before; the PMMS month precedes the default."""
+    p = config.load_params("fixture")
+    hpi = {(s, d.year * 4 + (d.month - 1) // 3): v for s, d, v in q("select series_id, ref_date, value from stg_macro where series_id like '%STHPI'")}
+    rows = q("""select default_date, hpi_series, hpi_ref_date, hpi_12m_change_state, hpi_12m_change_national, pmms_ref_date
+                from mart_lgd_features""")
+    assert len(rows) == q("select count(*) from mart_lgd_defaults")[0][0] > 0
+    for default, series, ref, state_chg, nat_chg, pmms in rows:
+        t = default.year * 12 + default.month - 1
+        want = min(t // 3 - p["hpi_lag_quarters"], (t - p["hpi_pub_lag_months"] - 2) // 3)
+        assert ref.year * 4 + (ref.month - 1) // 3 == want
+        assert (want * 3 + 2) + p["hpi_pub_lag_months"] <= t
+        for s, got in ((series, state_chg), (p["macro"]["national_hpi"], nat_chg)):
+            assert got == pytest.approx(hpi[(s, want)] / hpi[(s, want - 4)] - 1)
+        assert pmms is None or pmms.year * 12 + pmms.month - 1 < t
+
+
+FORBIDDEN_FEATURES = {"months_to_resolution", "resolution_date", "outcome", "loss_status", "covid_overlap", "end_zb_code", "zb_removal_upb",
+                      "mi_recoveries", "net_sales_proceeds", "non_mi_recoveries", "total_expenses", "actual_loss", "reported_actual_loss",
+                      "defect_settlement_date", "modified_in_episode", "n_episodes_merged"}
+
+
+def _lgd_compare(full: Path, trunc: Path, cutoff: str) -> dict:
+    return leakcheck.compare(full / "crl.duckdb", trunc / "crl.duckdb", "mart_lgd_features",
+                             f"x.default_date <= DATE '{cutoff}-01'", ["loan_id", "episode_id"])
+
+
+@pytest.mark.parametrize("cutoff", ["2010-03", "2013-05"])
+def test_lgd_features_identical_after_truncating_at_the_default_month(fx, tmp_path, cutoff, q):
+    """Cut every performance row after a default month: the features of episodes starting up to then must not change."""
+    trunc = build.build_truncated(fx, tmp_path / "trunc", cutoff.replace("-", ""))
+    res = _lgd_compare(fx, trunc, cutoff)
+    expected = q(f"select count(*) from mart_lgd_defaults where default_date <= DATE '{cutoff}-01'")[0][0]
+    assert res["rows_full"] == expected > 0 and res["identical"], res
+    assert q(f"select count(*) from mart_lgd_features where default_date = DATE '{cutoff}-01'")[0][0] > 0
+    cols = {r[0] for r in q("select column_name from information_schema.columns where table_name = 'mart_lgd_features'")}
+    assert not cols & FORBIDDEN_FEATURES
+
+
+def test_negative_control_lgd_truncation_fails_on_leaky_copy(fx, tmp_path):
+    leaky = tmp_path / "leaky_project"
+    shutil.copytree(REAL_PROJECT, leaky, ignore=shutil.ignore_patterns("target", "logs", "dbt_packages"))
+    f = leaky / "models" / "marts" / "mart_lgd_features.sql"
+    s = f.read_text().replace("h.months_since_first_payment, h.modified_before_default,", """h.months_since_first_payment, h.modified_before_default,
+  (select count(*) from {{ ref('int_loan_months') }} x where x.loan_id = h.loan_id) as n_records,""")
+    assert "n_records" in s, "leak injection failed"
+    f.write_text(s)
+    full = build.copy_data(fx, tmp_path / "full")
+    build.build_dbt(full, leaky)
+    res = _lgd_compare(full, build.build_truncated(fx, tmp_path / "trunc", "201305", leaky), "2013-05")
+    assert not res["identical"] and list(res["columns_with_differences"]) == ["n_records"], res
 
 
 def test_dbt_test_suite_passes_on_fixture(fx):

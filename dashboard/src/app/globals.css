@@ -137,3 +137,9 @@ footer { margin-top: 24px; }
   .pairs li { grid-template-columns: 1fr; }
   .pairs .values { grid-column: 1; }
 }
+
+/* Phase 3: LGD model, and the "why" line under every chart */
+.why { margin: 0.8em 0 0.4em; border-left: 3px solid var(--accent); padding-left: 10px; }
+.bars.wide li { grid-template-columns: 6em 1fr 4.5em; }
+.bars.wide i { background: var(--accent); }
+.panel-title { font-size: 1rem; margin: 10px 0 4px; }

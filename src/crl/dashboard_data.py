@@ -11,6 +11,9 @@ TOKENS = config.ROOT / "src" / "crl" / "viz" / "tokens.json"
 FILES = [
     "cumulative_default.json",
     "default_rate_table.json",
+    "lgd_by_year.json",
+    "lgd_distribution.json",
+    "lgd_ltv.json",
     "pd_calibration.json",
     "pd_points.json",
     "pd_roc.json",
@@ -18,6 +21,7 @@ FILES = [
     "project.json",
     "roll_rates.json",
     "state_map.json",
+    "why.json",
 ]
 
 

@@ -42,3 +42,10 @@ models:
     data_tests:
       - unique_combination:
           arguments: {columns: [vintage, outcome]}
+  - name: mart_lgd_features
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [loan_id, episode_id]}
+    columns:
+      - name: foreclosure_regime
+        data_tests: [not_null, {accepted_values: {arguments: {values: [judicial, power_of_sale, unclassified]}}}]

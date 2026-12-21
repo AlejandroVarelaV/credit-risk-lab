@@ -20,7 +20,8 @@ def _bounds(mark: str, min_cell: int, per: int = 1) -> tuple:
     return (1, (min_cell - 1) * per) if mark == "<30" else (0, None)
 
 
-def recoverable(values: dict, marks: dict, relations: list, min_cell: int = MIN_CELL, first_only: bool = False, per: dict | None = None) -> list[str]:
+def recoverable(values: dict, marks: dict, relations: list, min_cell: int = MIN_CELL, first_only: bool = False, per: dict | None = None,
+                only: set | None = None) -> list[str]:
     """values: shown cells only need to be present. relations: [total_id, [part_ids]]. Returns hidden ids with one possible value."""
     hidden = sorted(marks)
     col = {c: i for i, c in enumerate(hidden)}
@@ -45,6 +46,8 @@ def recoverable(values: dict, marks: dict, relations: list, min_cell: int = MIN_
 
     bad = []
     for i, cell in enumerate(hidden):
+        if only is not None and cell not in only:
+            continue
         obj = np.zeros(len(hidden))
         obj[i] = 1
         for sign in (1, -1):
@@ -66,19 +69,51 @@ def recoverable(values: dict, marks: dict, relations: list, min_cell: int = MIN_
     return bad
 
 
+def determined(values: dict, public: set, relations: list) -> set:
+    """Non-public cells whose value follows from the public ones by the equations alone (unit vector in the row space)."""
+    cols = sorted({c for t, parts in relations for c in (t, *parts)} - public)
+    rows = [[(c == t) - (c in parts) for c in cols] for t, parts in relations if set(cols) & {t, *parts}]
+    if not rows:
+        return set()
+    _, s, vt = np.linalg.svd(np.array(rows, float), full_matrices=False)
+    basis = vt[: int((s > 1e-9).sum())]
+    return {c for i, c in enumerate(cols) if (basis[:, i] ** 2).sum() > 1 - 1e-9}
+
+
+def keepable(values: dict, relations: list, wanted: tuple, fixed: set, protected: dict, min_cell: int, per: dict | None) -> set:
+    """`fixed` plus every cell of `wanted`, taken in order, that can stay visible: no protected cell becomes recoverable even when every
+    cell not yet kept is hidden. `protected`: {cell: mark} of the cells that must stay hidden."""
+    kept = set(fixed)
+    for c in wanted:
+        if c in kept or c in protected:
+            continue
+        marks = {k: protected.get(k, "s") for k in values if k not in kept and k != c}
+        if not recoverable(values, marks, relations, min_cell, first_only=True, per=per, only=set(protected)):
+            kept.add(c)
+    return kept
+
+
 def suppress(values: dict, relations: list, min_cell: int = MIN_CELL, fixed: tuple = (), loans: dict | None = None,
-             per: dict | None = None) -> dict:
-    """Return {cell_id: "<30" | "s"}. First every cell with 1..min_cell-1 distinct loans (`loans`, default: the value itself), then
+             per: dict | None = None, hidden: dict | None = None, prefer: tuple | dict = (), keep: tuple = ()) -> dict:
+    """Return {cell_id: "<30" | "s"}.
+    `hidden`: cells already hidden by an earlier publication, with its marks; they stay hidden and protected. `prefer`: cells to keep
+    visible if any other choice
+    protects the small ones (a preference, never a requirement); a dict {cell: rank} keeps the higher ranks
+    in preference to the lower. First every cell with 1..min_cell-1 distinct loans (`loans`, default: the value itself), then
     further cells until none is recoverable, then every further cell that turns out not to be needed is shown again.
     `fixed` cells are public knowledge and are never hidden."""
     for total, parts in relations:
         if values[total] != sum(values[p] for p in parts):
             raise ValueError(f"relation does not hold for total cell {total}")
-    fixed = set(fixed)
+    fixed, hidden = set(fixed), hidden or {}
+    rank = dict(prefer) if isinstance(prefer, dict) else {c: 1 for c in prefer}
     loans = loans or {}
     marks = {c: "<30" for c, v in values.items() if 0 < loans.get(c, v) < min_cell}
+    marks.update(hidden)
     if fixed & set(marks):
         raise ValueError("a public cell holds a small count")
+    if keep:
+        fixed = keepable(values, relations, keep, fixed, dict(marks), min_cell, per)
     totals = {t for t, _ in relations}
     # a cell that follows from public cells alone is public too: hiding it would protect nothing
     grew = True
@@ -89,6 +124,12 @@ def suppress(values: dict, relations: list, min_cell: int = MIN_CELL, fixed: tup
             if len(unknown) == 1 and unknown[0] not in marks:
                 fixed.add(unknown[0])
                 grew = True
+    if hidden:
+        # with an earlier publication in the system, public cells can pin a cell through a chain of equations, not only through one
+        known = determined(values, fixed, relations)
+        if leaked := sorted(known & set(marks)):
+            raise ValueError(f"already recoverable from public cells: {', '.join(leaked[:5])}")
+        fixed |= known
     while bad := recoverable(values, marks, relations, min_cell, per=per):
         def usable(c: str, shown=marks) -> bool:
             return c not in shown and c not in fixed
@@ -99,8 +140,8 @@ def suppress(values: dict, relations: list, min_cell: int = MIN_CELL, fixed: tup
         cand = candidates({bad[0]}) or candidates(set(bad)) or candidates(set(marks)) or [c for c in values if usable(c)]
         if not cand:
             raise ValueError(f"cannot protect suppressed cell(s): {', '.join(bad[:5])}")
-        marks[min(cand, key=lambda c: (values[c] == 0, c in totals, values[c], c))] = "s"
-    for c in sorted((c for c, m in marks.items() if m == "s"), key=lambda c: (c not in totals, -values[c], c)):
+        marks[min(cand, key=lambda c: (rank.get(c, 0), values[c] == 0, c in totals, values[c], c))] = "s"
+    for c in sorted((c for c, m in marks.items() if m == "s" and c not in hidden), key=lambda c: (-rank.get(c, 0), c not in totals, -values[c], c)):
         trial = {k: m for k, m in marks.items() if k != c}
         if not recoverable(values, trial, relations, min_cell, first_only=True, per=per):
             marks = trial
@@ -108,9 +149,9 @@ def suppress(values: dict, relations: list, min_cell: int = MIN_CELL, fixed: tup
 
 
 def make(values: dict, relations: list, tables: list, min_cell: int = MIN_CELL, fixed: tuple = (), loans: dict | None = None,
-         per: dict | None = None) -> dict:
+         per: dict | None = None, hidden: dict | None = None, prefer: tuple | dict = (), keep: tuple = ()) -> dict:
     loans, per = loans or {}, per or {}
-    marks = suppress(values, relations, min_cell, fixed, loans, per)
+    marks = suppress(values, relations, min_cell, fixed, loans, per, hidden, prefer, keep)
     cells = {c: {"v": None, "m": marks[c]} if c in marks else {"v": int(v), "m": None} for c, v in values.items()}
     # only shown cells carry their loan count (it is at least min_cell); a hidden cell must not leak one
     return {"min_cell": min_cell, "cells": cells, "relations": relations, "tables": tables,
@@ -170,3 +211,26 @@ def render(pub: dict) -> str:
         out += ["| " + " | ".join(text(pub, c) for c in row) + " |" for row in t["rows"]]
         out.append("")
     return "\n".join(out)
+
+
+def amounts_hidden(values: dict, hidden: set, relations: list) -> set:
+    """Additive amounts (dollars) published beside counts. `hidden`: cells whose count is suppressed, so their amount is too. A hidden
+    amount is recoverable when the relations pin it down (its unit vector lies in the row space over the unknown amounts); further
+    amounts are hidden until none is. Cells that count nothing hold a known amount of 0 and are never unknowns."""
+    unknown = {c for c in hidden if c in values and values[c] != 0}
+    rels = [(t, parts) for t, parts in relations if all(c in values for c in (t, *parts))]
+    while True:
+        cols = sorted(unknown)
+        rows = [[(c == t) - (c in parts) for c in cols] for t, parts in rels if unknown & {t, *parts}]
+        if not cols or not rows:
+            return unknown
+        a = np.array(rows, float)
+        _, s, vt = np.linalg.svd(a, full_matrices=False)
+        basis = vt[: int((s > 1e-9).sum())]
+        bad = [c for i, c in enumerate(cols) if (basis[:, i] ** 2).sum() > 1 - 1e-9]
+        if not bad:
+            return unknown
+        cand = [c for t, parts in rels if bad[0] in (t, *parts) for c in (t, *parts) if c not in unknown and values[c] != 0]
+        if not cand:
+            raise ValueError(f"cannot protect the amount of {bad[0]}")
+        unknown.add(min(cand, key=lambda c: (values[c], c)))

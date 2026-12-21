@@ -5,7 +5,7 @@ import roadmap from "@/config/roadmap.json";
 import curvesJson from "@/data/cumulative_default.json";
 import tableJson from "@/data/default_rate_table.json";
 import mapJson from "@/data/state_map.json";
-import { contrast, curves, headlines, howBuilt, monthName, pct, pdCalibration, pdPoints, pdRoc, rate, rollRates, shade, stateMap, highestStates, theme, vintageTable } from "@/lib/data";
+import { contrast, curves, headlines, howBuilt, monthName, pct, pdCalibration, pdPoints, pdRoc, rate, rollRates, shade, stateMap, highestStates, theme, vintageTable, lgdByYear, lgdDistribution, lgdLtv, why } from "@/lib/data";
 import { pointAt } from "@/lib/point";
 
 const root = join(import.meta.dirname, "..", "..");
@@ -14,7 +14,7 @@ const copies = readdirSync(join(root, "dashboard", "src", "data"));
 describe("data copy", () => {
   it("holds the expected files", () => {
     expect(copies.sort()).toEqual(
-      ["cumulative_default.json", "default_rate_table.json", "pd_calibration.json", "pd_points.json", "pd_roc.json", "phase1_checks.json", "project.json", "roll_rates.json", "state_map.json", "tokens.json"],
+      ["cumulative_default.json", "default_rate_table.json", "lgd_by_year.json", "lgd_distribution.json", "lgd_ltv.json", "pd_calibration.json", "pd_points.json", "pd_roc.json", "phase1_checks.json", "project.json", "roll_rates.json", "state_map.json", "tokens.json", "why.json"],
     );
   });
   it.each(copies)("%s is identical to its source", (name) => {
@@ -143,6 +143,27 @@ describe("PD model section", () => {
     for (const v of pdPoints().variables) for (const b of v.bins) {
       expect(b.bin).not.toMatch(/inf|\[/);
       if (b.members) expect(b.members.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("LGD model section", () => {
+  it("draws shares that add up to at most the whole sample", () => {
+    const rows = lgdDistribution().rows;
+    expect(rows).toHaveLength(12);
+    expect(rows.reduce((a, r) => a + (r.share ?? 0), 0)).toBeLessThanOrEqual(100.001);
+  });
+  it("gives a bucket either every value or none", () => {
+    for (const p of lgdLtv().panels) for (const r of p.rows) expect([r.realised, r.model, r.benchmark].filter((x) => x === null).length % 3).toBe(0);
+  });
+  it("shows no value for a hidden cure count and marks the downturn years", () => {
+    const year = lgdByYear();
+    expect(year.panels).toHaveLength(2);
+    expect(year.panels[0].rows.filter((r) => r.downturn).map((r) => r.year)).toEqual([2008, 2009, 2010]);
+  });
+  it("has no why line with a missing number", () => {
+    for (const chart of ["curves", "states", "rolls", "vintages", "pd-roc", "pd-calibration", "pd-points", "lgd-distribution", "lgd-ltv", "lgd-year"]) {
+      expect(why(chart) ?? "").not.toMatch(/undefined|NaN|null|·/);
     }
   });
 });
