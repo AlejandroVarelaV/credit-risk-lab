@@ -3,7 +3,7 @@ PY      ?= .venv/bin/python
 PROFILE ?= real
 export PYTHONPATH := src:.
 
-.PHONY: dashboard-data report checks readme fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
+.PHONY: pd pd-figures explain-pd pd-fixture dashboard-data report checks readme fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
 
 fixture:            ## synthetic, seeded fixture (raw zips + macro series) in data/fixture
 	$(PY) -m crl.fixture.generate
@@ -54,9 +54,40 @@ pytest:
 	.venv/bin/pytest -q
 
 ci-pipeline: PROFILE=fixture
-ci-pipeline: fixture ingest macro dbt dbt-test
+ci-pipeline: fixture ingest macro dbt dbt-test pd-fixture
 
 ci: lint pytest ci-pipeline   ## ruff + full pytest + the fixture pipeline; any failure fails the target (no network access)
 
 negative-control:   ## the truncation test failing on a leaky copy of the dbt project
 	.venv/bin/pytest -q -s tests/test_leakage.py -k negative
+
+# ---- Phase 2 (PD model). Every real-data step runs under the memory monitor (stop: available < 500 MB or swap growth > 300 MB in one step).
+WATCH = $(PY) -m crl.memwatch
+
+pd:                 ## PD model on real data: extract, bins, scorecard, XGBoost, validation, published JSON, figures, README, explanation page
+	$(WATCH) pd_extract -- $(PY) -m crl.pd.extract --profile $(PROFILE)
+	$(WATCH) pd_binning -- $(PY) -m crl.pd.run_binning --profile $(PROFILE)
+	$(WATCH) pd_prepare -- $(PY) -m crl.pd.prepare --profile $(PROFILE)
+	$(WATCH) pd_channel -- $(PY) -m crl.pd.channel_mix --profile $(PROFILE)
+	$(WATCH) pd_scorecard -- $(PY) -m crl.pd.scorecard_run --profile $(PROFILE)
+	$(WATCH) pd_xgb -- $(PY) -m crl.pd.xgb_run --profile $(PROFILE)
+	$(WATCH) pd_validate -- $(PY) -m crl.pd.validate_run --profile $(PROFILE)
+	$(WATCH) pd_publish -- $(PY) -m crl.pd.pd_publish --profile $(PROFILE)
+	$(MAKE) pd-figures readme explain-pd
+
+pd-figures:         ## dark/light SVG and PNG of the five Phase 2 figures, from reports/json/pd_*.json
+	$(PY) -m crl.viz.charts_pd
+
+explain-pd:         ## local page reports/explained/phase2.html
+	$(PY) -m crl.pd.explain_pd
+
+pd-fixture: PROFILE=fixture
+pd-fixture:         ## the same pipeline on the synthetic fixture (no real data)
+	$(PY) -m crl.pd.extract --profile fixture
+	$(PY) -m crl.pd.run_binning --profile fixture
+	$(PY) -m crl.pd.prepare --profile fixture
+	$(PY) -m crl.pd.channel_mix --profile fixture
+	$(PY) -m crl.pd.scorecard_run --profile fixture
+	$(PY) -m crl.pd.xgb_run --profile fixture
+	$(PY) -m crl.pd.validate_run --profile fixture
+	$(PY) -m crl.pd.pd_publish --profile fixture

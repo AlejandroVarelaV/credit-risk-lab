@@ -5,7 +5,7 @@ import roadmap from "@/config/roadmap.json";
 import curvesJson from "@/data/cumulative_default.json";
 import tableJson from "@/data/default_rate_table.json";
 import mapJson from "@/data/state_map.json";
-import { contrast, curves, headlines, howBuilt, monthName, pct, rate, rollRates, shade, stateMap, highestStates, theme, vintageTable } from "@/lib/data";
+import { contrast, curves, headlines, howBuilt, monthName, pct, pdCalibration, pdPoints, pdRoc, rate, rollRates, shade, stateMap, highestStates, theme, vintageTable } from "@/lib/data";
 import { pointAt } from "@/lib/point";
 
 const root = join(import.meta.dirname, "..", "..");
@@ -14,7 +14,7 @@ const copies = readdirSync(join(root, "dashboard", "src", "data"));
 describe("data copy", () => {
   it("holds the expected files", () => {
     expect(copies.sort()).toEqual(
-      ["cumulative_default.json", "default_rate_table.json", "phase1_checks.json", "project.json", "roll_rates.json", "state_map.json", "tokens.json"],
+      ["cumulative_default.json", "default_rate_table.json", "pd_calibration.json", "pd_points.json", "pd_roc.json", "phase1_checks.json", "project.json", "roll_rates.json", "state_map.json", "tokens.json"],
     );
   });
   it.each(copies)("%s is identical to its source", (name) => {
@@ -114,5 +114,35 @@ describe("contrast", () => {
   it("is at least AA for text on every tile and heatmap step", () => {
     const fills = [...stateMap().states.map((s) => (s.rate === null ? { ...s.style, background: theme.panel } : s.style)), ...Array.from({ length: 101 }, (_, i) => shade(i / 100))];
     for (const f of fills) expect(contrast(f.color, f.background)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("PD model section", () => {
+  it("draws every ROC curve from (0, 0) to (1, 1) and never below the diagonal", () => {
+    for (const s of pdRoc().series) {
+      const pts = [...s.path.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map((m) => [Number(m[1]) / 1000, 1 - Number(m[2]) / 1000]);
+      expect(pts[0]).toEqual([0, 0]);
+      expect(pts[pts.length - 1]).toEqual([1, 1]);
+      expect(pts.every(([x, y]) => y >= x)).toBe(true);
+      expect(pts.every(([x, y], i) => i === 0 || (x >= pts[i - 1][0] && y >= pts[i - 1][1]))).toBe(true);
+    }
+  });
+  it("keeps the log-scale calibration bars inside their box", () => {
+    const g = pdCalibration().oot;
+    expect(g.length).toBeGreaterThan(0);
+    for (const x of g) {
+      expect(x.predictedWidth).toBeGreaterThan(0);
+      expect(x.predictedWidth).toBeLessThanOrEqual(100);
+      expect(x.observedWidth).toBeLessThanOrEqual(100);
+    }
+  });
+  it("gives every points bar a visible width", () => {
+    for (const v of pdPoints().variables) for (const b of v.bins) expect(b.width).toBeGreaterThan(0);
+  });
+  it("keeps every group label as published and lists the members of nominal groups for the table", () => {
+    for (const v of pdPoints().variables) for (const b of v.bins) {
+      expect(b.bin).not.toMatch(/inf|\[/);
+      if (b.members) expect(b.members.length).toBeGreaterThan(0);
+    }
   });
 });

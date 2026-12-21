@@ -91,6 +91,11 @@ def test_macro_publication_lag_all_rows(q):
     bad = q(f"""select count(*) from mart_pd_panel where year(unrate_ref_date)*12 + month(unrate_ref_date) - 1 + {p['unrate_pub_lag_months']}
                   > year(obs_date)*12 + month(obs_date) - 1""")[0][0]
     assert bad == 0
+    # origination spread: the PMMS month used is the origination month, which must be strictly before the observation month
+    bad = q("""select count(*) from mart_pd_panel where pmms_ref_date is not null
+                  and year(pmms_ref_date)*12 + month(pmms_ref_date) - 1 >= year(obs_date)*12 + month(obs_date) - 1""")[0][0]
+    assert bad == 0
+    assert q("select count(*) from mart_pd_panel where orig_spread is not null")[0][0] > 1000
     # with a 1-month publication lag for HPI but a lag so small that it fails, the check is able to see violations
     assert q("select count(*) from mart_pd_panel where hpi_ref_date is null or unrate_ref_date is null")[0][0] >= 0
 

@@ -6,3 +6,10 @@ scipy
 matplotlib
 pytest
 ruff
+pandas
+pyarrow
+scikit-learn
+statsmodels
+xgboost
+shap
+optbinning

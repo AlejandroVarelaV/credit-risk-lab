@@ -3,6 +3,9 @@ import { scaleLinear } from "d3-scale";
 import { line } from "d3-shape";
 import curvesJson from "@/data/cumulative_default.json";
 import tableJson from "@/data/default_rate_table.json";
+import pdCalibrationJson from "@/data/pd_calibration.json";
+import pdPointsJson from "@/data/pd_points.json";
+import pdRocJson from "@/data/pd_roc.json";
 import checksJson from "@/data/phase1_checks.json";
 import projectJson from "@/data/project.json";
 import rollJson from "@/data/roll_rates.json";
@@ -197,4 +200,67 @@ export function howBuilt(): string[] {
 export function monthName(ym: string): string {
   const [year, month] = ym.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+// ---------------------------------------------------------------- PD model (Phase 2)
+const MODEL_NAME: Record<string, string> = { scorecard: "Scorecard", xgb: "XGBoost" };
+const SAMPLE_NAME: Record<string, string> = { in_time: "in time", oot_all: "out of time" };
+
+/** ROC curves: cumulative share of defaults caught against cumulative share of non-defaults, from the highest score down, at the published score bins. */
+export function pdRoc() {
+  const { figure, title, alt, subtitle, note } = pdRocJson;
+  const cells = pdRocJson.cells as Cells;
+  const series = figure.series.map((s) => {
+    const D = cells[s.total_d].v ?? 0;
+    const N = cells[s.total_n].v ?? 0;
+    let d = 0;
+    let n = 0;
+    const points: [number, number][] = [[0, 0]];
+    for (const [cd, cn] of s.bins as [string, string][]) {
+      d += cells[cd].v ?? 0;
+      n += cells[cn].v ?? 0;
+      points.push([n / N, d / D]);
+    }
+    const path = points.map(([x, y], i) => `${i ? "L" : "M"}${(1000 * x).toFixed(1)} ${(1000 * (1 - y)).toFixed(1)}`).join(" ");
+    return {
+      key: `${s.model}-${s.sample}`, model: s.model, sample: s.sample, label: `${MODEL_NAME[s.model]}, ${SAMPLE_NAME[s.sample]}`,
+      auc: s.auc, gini: s.gini, path, points: points.length - 1,
+      colour: theme.series[s.model === "scorecard" ? 0 : 1], dash: s.sample === "in_time" ? "10 6" : "none",
+    };
+  });
+  return { title, alt, subtitle, note, series, ticks: [0, 25, 50, 75, 100] };
+}
+
+/** Predicted PD and observed default rate per grade, out of time and in development. */
+export function pdCalibration() {
+  const { figure, title, alt, subtitle, note } = pdCalibrationJson;
+  const cells = pdCalibrationJson.cells as Cells;
+  const grades = (sample: string) =>
+    (figure.series.find((s) => s.sample === sample)?.grades ?? []).map((g) => ({
+      grade: g.grade, rows: count(cells[g.rows]), defaults: count(cells[g.defaults]), predicted: 100 * g.predicted, observed: rate(cells, g.defaults, g.rows),
+    }));
+  const oot = grades("oot_all");
+  const all = oot.flatMap((g) => [g.predicted, g.observed ?? g.predicted]).filter((x) => x > 0);
+  const lo = Math.log10(Math.min(...all)) - 0.1;
+  const hi = Math.log10(Math.max(...all)) + 0.05;
+  const width = (x: number | null) => (x === null || x <= 0 ? 0 : (100 * (Math.log10(x) - lo)) / (hi - lo));
+  // the page draws the point estimates only (the 95% intervals are in the table of the repository figure)
+  return { title, alt, subtitle: subtitle.replace(", with 95% Jeffreys intervals", ", out of time, log scale"), note, oot: oot.map((g) => ({ ...g, predictedWidth: width(g.predicted), observedWidth: width(g.observed) })) };
+}
+
+/** Scorecard points by group for the variables with the widest range. */
+export function pdPoints() {
+  const { figure, title, alt, subtitle, note } = pdPointsJson;
+  const cells = pdPointsJson.cells as Cells;
+  const all = figure.variables.flatMap((v) => v.bins.map((b) => b.points));
+  const top = Math.max(...all);
+  const lo = Math.min(...all) - 0.08 * (top - Math.min(...all)); // the lowest bar stays visible
+  const hi = top;
+  return {
+    title, alt, subtitle, note, lo, hi,
+    variables: figure.variables.map((v) => ({
+      variable: v.variable, label: v.label, range: v.range,
+      bins: v.bins.map((b) => ({ bin: b.bin, members: (b as { members?: string[] | null }).members ?? null, points: b.points, width: (100 * (b.points - lo)) / (hi - lo), rows: count(cells[b.rows]), defaults: count(cells[b.defaults]) })),
+    })),
+  };
 }

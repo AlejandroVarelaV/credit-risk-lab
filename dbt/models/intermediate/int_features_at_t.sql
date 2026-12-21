@@ -50,6 +50,10 @@ select
   u.value as unrate_lag1, {{ idx_to_date('h.unrate_ref_idx') }} as unrate_ref_date,
   h.hpi_t as hpi_lag1q, h.hpi_12m_change, h.hpi_ref_date, h.hpi_orig_ref_date, h.hpi_series, h.hpi_fallback_national,
   case when h.ltv is not null and h.hpi_orig > 0
-       then 100.0 * h.current_balance / (h.orig_value * h.hpi_t / h.hpi_orig) end as updated_ltv
+       then 100.0 * h.current_balance / (h.orig_value * h.hpi_t / h.hpi_orig) end as updated_ltv,
+  h.orig_rate - pm.value as orig_spread, case when pm.value is not null then {{ idx_to_date('pm.ref_idx') }} end as pmms_ref_date
 from hpi h
+left join {{ ref('stg_pmms_monthly') }} pm on pm.ref_idx = h.orig_idx and h.orig_idx < h.t_idx   {# never a PMMS month at or after the observation month #}
+  and pm.series_id = case when h.orig_term <= {{ var('macro')['pmms_short_term_max_months'] }}
+                          then '{{ var("macro")["pmms_15y"] }}' else '{{ var("macro")["pmms_30y"] }}' end
 left join {{ ref('stg_macro') }} u on u.series_id = '{{ var("macro")["unemployment"] }}' and u.ref_idx = h.unrate_ref_idx

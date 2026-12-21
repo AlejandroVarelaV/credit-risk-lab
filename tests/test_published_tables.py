@@ -24,6 +24,8 @@ def test_every_report_file_is_covered():
     assert PUBLICATIONS, "no publication found"
     allowed = {*PUBLICATIONS, PROJECT}
     for p in PUBLICATIONS:
+        if load(p).get("kind") == "results":
+            continue  # data for the README and the explanation page: no rendering of its own, still rule-checked above
         if load(p)["tables"]:
             allowed.add(REPORTS / f"{p.stem}.md")
         else:

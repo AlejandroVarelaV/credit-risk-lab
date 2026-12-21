@@ -8,7 +8,17 @@ from crl import config
 SRC = config.ROOT / "reports" / "json"
 DST = config.ROOT / "dashboard" / "src" / "data"
 TOKENS = config.ROOT / "src" / "crl" / "viz" / "tokens.json"
-FILES = ["cumulative_default.json", "default_rate_table.json", "phase1_checks.json", "project.json", "roll_rates.json", "state_map.json"]
+FILES = [
+    "cumulative_default.json",
+    "default_rate_table.json",
+    "pd_calibration.json",
+    "pd_points.json",
+    "pd_roc.json",
+    "phase1_checks.json",
+    "project.json",
+    "roll_rates.json",
+    "state_map.json",
+]
 
 
 def main() -> None:

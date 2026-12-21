@@ -1,6 +1,7 @@
 import Curves from "@/components/Curves";
 import Figure from "@/components/Figure";
 import Island from "@/components/Island";
+import PdModel from "@/components/PdModel";
 import TileMap from "@/components/TileMap";
 import roadmap from "@/config/roadmap.json";
 import {
@@ -15,6 +16,7 @@ export default function Page() {
   const table = vintageTable();
   const phases = roadmap.done.length + roadmap.planned.length;
   const built = new Date().toISOString().slice(0, 10);
+  const pdIntro = `A scorecard and a gradient-boosted challenger estimate the chance that a loan defaults within the next ${definitions.pd_horizon_months} months. Both are fitted on older loans and checked on later ones that they never saw.`;
   const tableMonths = [12, c.horizon, 60, 120];
 
   return (
@@ -201,6 +203,13 @@ export default function Page() {
             ))}
           </ul>
         </Figure>
+
+        <section className="phase" aria-labelledby="pd-title">
+          <p className="badge">Phase 2 of {phases}</p>
+          <h2 id="pd-title">PD model</h2>
+          <p>{pdIntro}</p>
+        </section>
+        <PdModel />
 
         <section aria-labelledby="built-title">
           <h2 id="built-title">How this was built</h2>

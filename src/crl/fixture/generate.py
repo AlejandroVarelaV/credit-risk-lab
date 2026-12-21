@@ -105,6 +105,8 @@ def _filler(rng: random.Random, vintage: int, n: int, seq: int, data_end: str, l
                     purpose=rng.choice("PCN"), occupancy=rng.choice("PPPI"), property_type=rng.choice(["SF", "SF", "PU", "CO"]),
                     channel=rng.choice("RBC"), units=1, n_borrowers=rng.choice([1, 2]), mi_pct=rng.choice([0, 0, 25]))
         orig["cltv"] = orig["ltv"]
+        if seq % 10 == 0:
+            orig["orig_term"] = 240   # deterministic (no random draw): exercises the 15-year PMMS rule
         status, mod_y, omit = {}, [], set()
         s, zb, loss = 0, None, None
         for p in months(fp, data_end):
@@ -186,6 +188,15 @@ def macro_rows(params: dict) -> list[tuple]:
             if y == 2021 and mth > 6:
                 continue
             rows.append((m["unemployment"], f"{y}-{mth:02d}-01", round(5 + 2.5 * math.sin((y * 12 + mth) / 20.0) + 0.5 * math.cos(mth), 3)))
+    import datetime as _dt
+
+    d = _dt.date(1999, 1, 7)  # weekly, Thursdays: synthetic PMMS series (no network)
+    while d <= _dt.date(2021, 6, 30):
+        w = (d.year * 12 + d.month) / 18.0
+        rows.append((m["pmms_30y"], d.isoformat(), round(6.0 + 1.2 * math.sin(w) + 0.05 * math.cos(d.toordinal() / 3.0), 3)))
+        if d.year >= 1999:
+            rows.append((m["pmms_15y"], d.isoformat(), round(5.5 + 1.2 * math.sin(w) + 0.05 * math.cos(d.toordinal() / 3.0), 3)))
+        d += _dt.timedelta(days=7)
     return rows
 
 
