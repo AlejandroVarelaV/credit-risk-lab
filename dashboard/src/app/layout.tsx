@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { CSSProperties, ReactNode } from "react";
+import Stars from "@/components/Stars";
 import siteConfig from "@/config/site.json";
 import { eclWaterfall, theme } from "@/lib/data";
 import "./globals.css";
@@ -41,7 +42,10 @@ export default function Layout({ children }: { children: ReactNode }) {
   const vars = Object.fromEntries(Object.entries(theme).filter(([, v]) => typeof v === "string").map(([k, v]) => [`--${k}`, v])) as CSSProperties;
   return (
     <html lang="en" className={`${heading.variable} ${body.variable}`} style={vars}>
-      <body>{children}</body>
+      <body>
+        <Stars />
+        {children}
+      </body>
     </html>
   );
 }

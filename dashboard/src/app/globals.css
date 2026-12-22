@@ -110,6 +110,24 @@ th[scope="row"] { text-align: left; }
 .roadmap .done { border-color: var(--accent); }
 footer { margin-top: 24px; }
 
+/* stars and glow */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(90vw 75vh at 0 0, var(--panel), var(--background)); }
+html { position: relative; --col: 550px; }
+html:has(.exec) { --col: 680px; }
+.sky, .title-sky { position: absolute; top: 0; height: 100%; z-index: -1; pointer-events: none; }
+.sky { left: 0; width: 100%; --g: max(0px, 50% - var(--col)); clip-path: polygon(0 0, var(--g) 0, var(--g) 100%, calc(100% - var(--g)) 100%, calc(100% - var(--g)) 0, 100% 0, 100% 100%, 0 100%); }
+.masthead { position: relative; }
+.title-sky { right: 0; width: calc(100% - clamp(2rem, 6vw, 3rem) * 7.4); fill: currentColor; }
+.sky path { stroke: currentColor; stroke-linecap: round; }
+.c { color: var(--text); opacity: 0.3; }
+.y { color: var(--accent); opacity: 0.2; }
+.b { color: var(--text); opacity: 0.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .twinkle { animation: twinkle 9s ease-in-out infinite alternate; }
+}
+@keyframes twinkle { to { opacity: 0.4; } }
+@media print { .sky, .title-sky { display: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
@@ -165,7 +183,7 @@ body:has(.exec) { max-width: 1360px; }
 .waterfall { list-style: none; padding: 0; margin: 8px 0; }
 .waterfall li { display: grid; grid-template-columns: 11.5em 1fr 6.5em; gap: 8px; align-items: center; padding: 3px 0; }
 .waterfall li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-.waterfall .track { position: relative; height: 16px; background: var(--background); }
+.waterfall .track { position: relative; height: 16px; }
 .waterfall i { position: absolute; top: 0; bottom: 0; background: var(--faded); }
 .waterfall .total:last-child i { background: var(--accent); }
 .waterfall .delta i { background: var(--accent); opacity: 0.6; }

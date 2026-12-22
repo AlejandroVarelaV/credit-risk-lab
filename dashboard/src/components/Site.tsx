@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TitleStars } from "@/components/Stars";
 import roadmap from "@/config/roadmap.json";
 import { definitions, project } from "@/lib/data";
 
@@ -7,8 +8,11 @@ const PAGES = [{ href: "/", name: "Summary" }, { href: "/model", name: "Models" 
 export function SiteHeader({ current, lead }: { current: string; lead: string }) {
   return (
     <header>
-      <p className="badge">{roadmap.version}</p>
-      <h1>Credit Risk Lab</h1>
+      <div className="masthead">
+        <TitleStars />
+        <p className="badge">{roadmap.version}</p>
+        <h1>Credit Risk Lab</h1>
+      </div>
       <p className="lead">{lead}</p>
       <nav aria-label="Pages">
         {PAGES.map((p) => <Link key={p.href} href={p.href} aria-current={p.href === current ? "page" : undefined}>{p.name}</Link>)}
