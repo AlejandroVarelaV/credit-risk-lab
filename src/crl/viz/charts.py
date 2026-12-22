@@ -234,7 +234,9 @@ def og_image(pub_dir: Path, out: Path = OG) -> Path:
     matplotlib.rcParams.update({"svg.hashsalt": "crl"})
     s = Style("dark")
     if (pub_dir / "ecl_waterfall.json").exists():
-        from crl.viz import charts_ecl  # noqa: F401  (registers the ECL charts)
+        from crl.viz import charts_ecl
+
+        DRAW.update(charts_ecl.ECL_DRAW)  # this module may be __main__, and charts_ecl registers in its own import of it
         pub = json.loads((pub_dir / "ecl_waterfall.json").read_text())
         name, view = "ecl_waterfall", {**pub, "subtitle": "Credit Risk Lab · expected credit loss at 31 December 2018", "note": ""}
     else:

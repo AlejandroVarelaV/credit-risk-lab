@@ -162,27 +162,82 @@ test("states that are not shown are outlined, not filled", async ({ page }) => {
   expect(style).toEqual(["rgba(0, 0, 0, 0)", "solid"]);
 });
 
+
+/**
+ * How a page loads its scripts, from the network events in the order the browser reported them (no clock involved):
+ * (a) the HTML holds no script tag but the loader and the JSON props, (b) the loader is the only script the parser requests and every other script
+ * is requested from a script that came from it, (c) no island script is requested before the first-contentful-paint entry was reported.
+ */
+async function hydrationViolations(page: Page, path: string, mutate?: (html: string) => string) {
+  const events: { kind: "fcp" | "script"; url: string; parser: boolean; from: string[] }[] = [];
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Page.enable");
+  await cdp.send("Page.setLifecycleEventsEnabled", { enabled: true });
+  cdp.on("Page.lifecycleEvent", (e) => e.name === "firstContentfulPaint" && events.push({ kind: "fcp", url: "", parser: false, from: [] }));
+  cdp.on("Network.requestWillBeSent", (e) => {
+    if (e.type !== "Script") return;
+    const frames = [...(e.initiator.stack?.callFrames ?? []).map((f: { url: string }) => f.url), ...(e.initiator.url ? [e.initiator.url] : [])].map((u: string) => new URL(u).pathname);
+    events.push({ kind: "script", url: new URL(e.request.url).pathname, parser: e.initiator.type === "parser", from: frames });
+  });
+  if (mutate) {
+    await page.route(`**${path}`, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: mutate(await response.text()) });
+    });
+  }
+  const original = await (await page.request.get(path)).text();
+  const html = mutate ? mutate(original) : original;
+  await page.goto(path, { waitUntil: "networkidle" });
+  const violations: string[] = [];
+  const tags = [...html.matchAll(/<script\b[^>]*>/g)].map((m) => m[0]);
+  const loaders = tags.filter((t) => /src="\/islands\/loader-[^"]+\.js"/.test(t));
+  const others = tags.filter((t) => !loaders.includes(t) && !/type="application\/json"/.test(t));
+  const expected = html.includes("data-island=") ? 1 : 0; // a page without charts loads no script at all
+  if (loaders.length !== expected) violations.push(`(a) ${loaders.length} loader script tags in the HTML, ${expected} expected`);
+  for (const t of others) violations.push(`(a) script tag in the HTML besides the loader: ${t.slice(0, 80)}`);
+  const scripts = events.filter((e) => e.kind === "script");
+  const loaderUrl = scripts.find((e) => e.parser && e.url.startsWith("/islands/loader-"))?.url;
+  const fromLoader = new Set(loaderUrl ? [loaderUrl] : []);
+  for (const e of scripts) {
+    if (e.url === loaderUrl) continue;
+    if (e.parser) violations.push(`(b) ${e.url} is requested by the parser, not by the loader`);
+    else if (e.from.some((f) => fromLoader.has(f))) fromLoader.add(e.url);
+    else violations.push(`(b) ${e.url} is not requested from the loader`);
+  }
+  const fcp = events.findIndex((e) => e.kind === "fcp");
+  const firstIsland = events.findIndex((e) => e.kind === "script" && e.url !== loaderUrl && e.url.startsWith("/islands/"));
+  if (firstIsland >= 0 && (fcp < 0 || fcp > firstIsland)) violations.push("(c) an island script was requested before the first contentful paint was reported");
+  return { violations, requested: scripts.map((e) => e.url) };
+}
+
 const island = (page: Page, name: string) => page.locator(`[data-island="${name}"]`);
 
 test.describe("hydration", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test("only our scripts load, after first paint, and the map waits until it is scrolled to", async ({ page }) => {
-    const scripts: string[] = [];
-    page.on("request", (r) => r.resourceType() === "script" && scripts.push(new URL(r.url()).pathname));
-    await ready(page);
+    const { violations, requested } = await hydrationViolations(page, "/data/");
+    expect(violations).toEqual([]);
     await expect(island(page, "curves")).toHaveAttribute("data-hydrated", "true");
     await expect(island(page, "map")).not.toHaveAttribute("data-hydrated", "true");
-    expect(scripts.every((s) => s.startsWith("/islands/"))).toBe(true);
-    expect(scripts.some((s) => s.includes("/map-"))).toBe(false);
-    const [paint, curves] = await page.evaluate(() => [
-      performance.getEntriesByName("first-contentful-paint")[0].startTime,
-      performance.getEntriesByName("island:curves")[0].startTime,
-    ]);
-    expect(curves).toBeGreaterThan(paint);
+    expect(requested.some((s) => s.includes("/map-"))).toBe(false);
     await island(page, "map").scrollIntoViewIfNeeded();
     await expect(island(page, "map")).toHaveAttribute("data-hydrated", "true");
-    expect(scripts.some((s) => s.includes("/map-"))).toBe(true);
+    expect(await page.evaluate(() => performance.getEntriesByType("resource").some((r) => r.name.includes("/map-")))).toBe(true);
+  });
+
+  for (const route of ROUTES) {
+    test(`${route}: the script rules hold`, async ({ page }) => {
+      expect((await hydrationViolations(page, route)).violations).toEqual([]);
+    });
+  }
+
+  test("negative check: a parser-blocking script in the head fails the rules", async ({ page }) => {
+    await page.route("**/blocking.js", (route) => route.fulfill({ contentType: "text/javascript", body: "window.blocked = true;" }));
+    const { violations } = await hydrationViolations(page, "/data/", (html) => html.replace("<head>", '<head><script src="/blocking.js"></script>'));
+    expect(violations.some((v) => v.startsWith("(a)"))).toBe(true);
+    expect(violations.some((v) => v.startsWith("(b)") && v.includes("/blocking.js"))).toBe(true);
   });
 
   test("a click before the chart was ever in view hydrates it and is not lost", async ({ page }) => {
@@ -328,11 +383,10 @@ test.describe("executive view", () => {
   });
 
   test("only our scripts load, after first paint", async ({ page }) => {
-    const scripts: string[] = [];
-    page.on("request", (r) => r.resourceType() === "script" && scripts.push(new URL(r.url()).pathname));
-    await ready(page, "/");
-    expect(scripts.length).toBeGreaterThan(0);
-    expect(scripts.every((s) => s.startsWith("/islands/"))).toBe(true);
+    const { violations, requested } = await hydrationViolations(page, "/");
+    expect(violations).toEqual([]);
+    expect(requested.length).toBeGreaterThan(1);
+    expect(requested.every((s) => s.startsWith("/islands/"))).toBe(true);
   });
 
   test("the pages link to each other and to the validation report", async ({ page, request }) => {

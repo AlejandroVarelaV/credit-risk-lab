@@ -145,10 +145,18 @@ ecl-run:            ## the ECL run, the sensitivity grid, the 2019 backtest and 
 ecl-figures:        ## dark/light SVG and PNG of the four ECL figures and the social preview
 	$(PY) -m crl.viz.charts_ecl --profile $(PROFILE)
 
-ecl-report:         ## reports/validation_report.html and its PDF (Node Playwright in dashboard/), copied with the data the site is built from
+dashboard/node_modules: dashboard/package-lock.json
+	cd dashboard && npm ci
+	@touch dashboard/node_modules
+
+ecl-report: dashboard/node_modules  ## reports/validation_report.html and its PDF (Node Playwright in dashboard/), copied with the data the site is built from
 	$(PY) -m crl.ecl.report
 	cd dashboard && node scripts/print_report.mjs
 	$(PY) -m crl.dashboard_data
+
+release-check:      ## tracked files with flags, no data or identifiers in any commit, gitleaks over the full history
+	$(PY) -m crl.release_check
+	gitleaks detect --source . --log-opts="--all" --redact --no-banner -v
 
 explain-ecl:        ## reports/explained/phase4.html
 	$(PY) -m crl.ecl.explain_ecl

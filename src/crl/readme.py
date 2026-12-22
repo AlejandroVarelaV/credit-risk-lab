@@ -1,6 +1,8 @@
 """Write README.md. Every number comes from config/params.yml, config/layout.yml or reports/json."""
 from __future__ import annotations
 
+import json
+
 from crl import config, publish
 from crl.ecl.readme_ecl import readme_section as ecl_section
 from crl.lgd.report_text import limitations as lgd_limitations
@@ -17,6 +19,7 @@ def build() -> str:
     release = config.load_layout()["source_release"]
     vints = config.vintages("real")
     span = f"{vints[0]}-{vints[-1]}"
+    site = json.loads((config.ROOT / "dashboard" / "src" / "config" / "site.json").read_text())["url"]
     chk, tab, cur, roll = Pub("phase1_checks"), Pub("default_rate_table"), Pub("cumulative_default"), Pub("roll_rates")
     states = Pub("state_map")
     exceptions = "; ".join(f"{e['expected_mismatches']} loan in vintage {e['vintage']}" for e in p["id_year_exceptions"])
@@ -26,6 +29,8 @@ def build() -> str:
 # Credit Risk Lab
 
 **Status: v1.0.** All four phases are done: data pipeline, PD model, LGD model and the IFRS 9 ECL with its validation report. See the [roadmap](#roadmap).
+
+**Live site:** [{site}]({site}) (summary, models, data). **Validation report:** [PDF](reports/validation_report.pdf).
 
 ## Purpose
 
@@ -115,6 +120,7 @@ make ci    # lint, tests and the whole pipeline on a synthetic fixture; no data,
 make pd    # Phase 2 on real data: extract, bins, scorecard, XGBoost, validation, figures; every step under the memory monitor
 make lgd   # Phase 3 on real data: dataset, realised LGD, models, validation, figures; every step under the memory monitor
 make ecl   # Phase 4 on real data: portfolio, staging, satellite, ECL, grid, backtest, figures, validation report, explanation page, README
+make release-check   # tracked files with flags, no data or identifiers in any commit, gitleaks over the full history
 ```
 
 `make explain` writes a local, plain-English page to `reports/explained/phase1.html`, `make explain-pd` the Phase 2 page `reports/explained/phase2.html` and `make explain-lgd` the Phase 3 page `reports/explained/phase3.html` and `make explain-ecl` the Phase 4 page `reports/explained/phase4.html`.
@@ -126,11 +132,12 @@ A static three-page site built from the aggregated JSON only: the summary (`/`: 
 ```sh
 make dashboard-data                  # copy reports/json/ into dashboard/src/data/
 cd dashboard && npm ci && npm run build && npm test
+npm run e2e                          # Playwright, against the exported site on port 4173
 npm run gate                         # checks every exported file (needs gitleaks)
 ```
 
 The build then removes Next's browser runtime from the export and hydrates only the interactive charts, with Preact, once they
-are in view or first used (`scripts/islands.mjs`). The exported site is `dashboard/out/`. Set `NEXT_PUBLIC_SITE_URL` to the public address for the social preview tags.
+are in view or first used (`scripts/islands.mjs`). The exported site is `dashboard/out/`. The public address for the social preview tags is `dashboard/src/config/site.json` (`NEXT_PUBLIC_SITE_URL` overrides it).
 
 ## Limitations
 

@@ -142,7 +142,8 @@ def grid(s: Style, pub: dict):
     return fig
 
 
-charts.DRAW.update({"ecl_waterfall": waterfall, "ecl_migration": migration, "ecl_scenarios": scenarios, "ecl_grid": grid})
+ECL_DRAW = {"ecl_waterfall": waterfall, "ecl_migration": migration, "ecl_scenarios": scenarios, "ecl_grid": grid}
+charts.DRAW.update(ECL_DRAW)
 
 
 if __name__ == "__main__":

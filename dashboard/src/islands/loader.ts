@@ -1,4 +1,4 @@
-// The only script the page loads. Nothing runs before first paint; each chart's code is fetched and hydrated when the chart
+// The only script the page loads. Nothing is requested before the first contentful paint; each chart's code is fetched and hydrated when the chart
 // scrolls into view or is first touched, clicked or focused, whichever comes first.
 type Mount = (el: Element, props: never) => void;
 const islands: Record<string, () => Promise<{ default: Mount }>> = {
@@ -41,5 +41,18 @@ function prepare(el: HTMLElement) {
   for (const type of INTENT) el.addEventListener(type, onIntent, true);
 }
 
-// a frame callback runs before the paint; the timeout it queues runs after it
-requestAnimationFrame(() => setTimeout(() => document.querySelectorAll<HTMLElement>("[data-island]").forEach(prepare), 0));
+// Nothing is requested before the browser has reported the first contentful paint: the observer is buffered, so an entry that
+// already exists is delivered too. Without the Performance API, a frame callback and a timeout after it stand in.
+function afterFirstPaint(run: () => void) {
+  if (typeof PerformanceObserver === "undefined" || !PerformanceObserver.supportedEntryTypes?.includes("paint")) {
+    requestAnimationFrame(() => setTimeout(run, 0));
+    return;
+  }
+  new PerformanceObserver((list, observer) => {
+    if (!list.getEntriesByName("first-contentful-paint").length) return;
+    observer.disconnect();
+    run();
+  }).observe({ type: "paint", buffered: true });
+}
+
+afterFirstPaint(() => document.querySelectorAll<HTMLElement>("[data-island]").forEach(prepare));

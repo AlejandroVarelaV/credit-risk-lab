@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { CSSProperties, ReactNode } from "react";
+import siteConfig from "@/config/site.json";
 import { eclWaterfall, theme } from "@/lib/data";
 import "./globals.css";
 
@@ -21,7 +22,7 @@ const body = localFont({
   variable: "--font-body",
 });
 
-const site = process.env.NEXT_PUBLIC_SITE_URL || "https://credit-risk-lab.vercel.app";
+const site = process.env.NEXT_PUBLIC_SITE_URL || siteConfig.url;
 const { title: finding, alt } = eclWaterfall();
 const title = "Credit Risk Lab";
 const image = { url: "/og.png", width: 1200, height: 630, alt };

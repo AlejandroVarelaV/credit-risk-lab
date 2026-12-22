@@ -102,7 +102,7 @@ def reconcile(profile: str, t_idx: int) -> dict:
     out = dict(zip(["records", "terminated", "open_alive", "open_terminated", "default_status_not_open", "ra", "ra_ead"],
                    con.execute(q).fetchone(), strict=True))
     con.close()
-    return {k: float(v) if k == "ra_ead" else int(v) for k, v in out.items()}
+    return {k: round(float(v), 2) if k == "ra_ead" else int(v) for k, v in out.items()}
 
 
 def build(profile: str) -> dict:
