@@ -33,3 +33,5 @@ dashboard/public/licenses/
 dashboard/C:*
 # the ignored "data/" rule above must not hide the published JSON the site is built from
 !dashboard/src/data/
+# ... nor the /data route of the site
+!dashboard/src/app/data/

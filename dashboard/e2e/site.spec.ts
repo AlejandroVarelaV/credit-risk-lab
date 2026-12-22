@@ -3,34 +3,44 @@ import { expect, test, type Page } from "@playwright/test";
 
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-async function ready(page: Page) {
+/** The summary is "/", the models "/model/", the Phase 1 charts "/data/" (the default: most tests below are about them). */
+async function ready(page: Page, path = "/data/") {
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/", { waitUntil: "networkidle" });
+  await page.goto(path, { waitUntil: "networkidle" });
   return errors;
 }
 
-for (const width of [390, 1440]) {
-  test.describe(`at ${width} px`, () => {
-    test.use({ viewport: { width, height: 900 } });
+const ROUTES = ["/", "/model/", "/data/"] as const;
+const CHARTS: Record<string, string[]> = {
+  "/": ["waterfall", "what-if"],
+  "/model/": ["pd-roc", "pd-calibration", "pd-points", "lgd-distribution", "lgd-ltv", "lgd-year"],
+  "/data/": ["curves", "states", "rolls", "vintages"],
+};
 
-    test("no horizontal scroll, also with every table open, and no console errors", async ({ page }) => {
-      const errors = await ready(page);
-      expect(await noSideScroll(page)).toBe(0);
-      for (const summary of await page.locator("summary").all()) await summary.click();
-      expect(await noSideScroll(page)).toBe(0);
-      expect(errors).toEqual([]);
-    });
+for (const route of ROUTES) {
+  for (const width of [390, 1440]) {
+    test.describe(`${route} at ${width} px`, () => {
+      test.use({ viewport: { width, height: 900 } });
 
-    test("axe finds no serious or critical issue", async ({ page }) => {
-      await ready(page);
-      for (const summary of await page.locator("summary").all()) await summary.click();
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      console.log(`axe at ${width} px: ${violations.length} violations`, violations.map((v) => `${v.impact} ${v.id}`));
-      expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+      test("no horizontal scroll, also with every table open, and no console errors", async ({ page }) => {
+        const errors = await ready(page, route);
+        expect(await noSideScroll(page)).toBe(0);
+        for (const summary of await page.locator("summary").all()) await summary.click();
+        expect(await noSideScroll(page)).toBe(0);
+        expect(errors).toEqual([]);
+      });
+
+      test("axe finds no serious or critical issue", async ({ page }) => {
+        await ready(page, route);
+        for (const summary of await page.locator("summary").all()) await summary.click();
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        console.log(`axe ${route} at ${width} px: ${violations.length} violations`, violations.map((v) => `${v.impact} ${v.id}`));
+        expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+      });
     });
-  });
+  }
 }
 
 for (const width of [390, 1440]) {
@@ -88,25 +98,29 @@ const clipped = (page: Page) =>
     els.filter((el) => el.checkVisibility() && el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
   );
 
-for (const [width, min] of [[390, 11], [1440, 12]] as const) {
-  test(`no chart text below ${min} px at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await ready(page);
-    for (const summary of await page.locator("summary").all()) await summary.click();
-    await page.locator('#states .tile[aria-label^="Nevada"]').click();
-    await page.locator("#curves .legend button", { hasText: "2007" }).click();
-    const seen = await textSizes(page);
-    if (await page.locator("#period-1").isVisible()) {
-      await page.locator("#period-1").check();
-      seen.push(...(await textSizes(page)));
-    }
-    expect(new Set(seen.map((s) => s.chart))).toEqual(new Set(["curves", "states", "rolls", "vintages", "pd-roc", "pd-calibration", "pd-points", "lgd-distribution", "lgd-ltv", "lgd-year"]));
-    const smallest = Math.min(...seen.map((s) => s.size));
-    console.log(`${width} px: ${seen.length} text elements measured, smallest ${smallest.toFixed(1)} px`);
-    expect(seen.filter((s) => s.size < min)).toEqual([]);
-    expect(await clipped(page)).toEqual([]);
-    expect(await noSideScroll(page)).toBe(0);
-  });
+for (const route of ROUTES) {
+  for (const [width, min] of [[390, 11], [1440, 12]] as const) {
+    test(`no chart text below ${min} px at ${width} px on ${route}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await ready(page, route);
+      for (const summary of await page.locator("summary").all()) await summary.click();
+      if (route === "/data/") {
+        await page.locator('#states .tile[aria-label^="Nevada"]').click();
+        await page.locator("#curves .legend button", { hasText: "2007" }).click();
+      }
+      const seen = await textSizes(page);
+      if (await page.locator("#period-1").isVisible()) {
+        await page.locator("#period-1").check();
+        seen.push(...(await textSizes(page)));
+      }
+      expect(new Set(seen.map((s) => s.chart))).toEqual(new Set(CHARTS[route]));
+      const smallest = Math.min(...seen.map((s) => s.size));
+      console.log(`${route} ${width} px: ${seen.length} text elements measured, smallest ${smallest.toFixed(1)} px`);
+      expect(seen.filter((s) => s.size < min)).toEqual([]);
+      expect(await clipped(page)).toEqual([]);
+      expect(await noSideScroll(page)).toBe(0);
+    });
+  }
 }
 
 test("the text size measure does catch small and scaled-down text", async ({ page }) => {
@@ -181,7 +195,7 @@ test.describe("hydration", () => {
   test("without scripts the charts and tables are still there", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto("http://127.0.0.1:4173/");
+    await page.goto("http://127.0.0.1:4173/data/");
     await expect(page.locator("#curves svg path").first()).toBeAttached();
     await expect(page.locator("#states .tile")).toHaveCount(54);
     await page.locator("#states summary").click();
@@ -199,19 +213,22 @@ test("the curve plot is roughly square on a phone and keeps the 2006-2008 curves
   expect(box.height / box.width).toBeLessThan(1.25);
 });
 
-test("ten charts, each with a title, a subtitle and a table", async ({ page }) => {
-  await ready(page);
-  const figures = page.locator("section.figure");
-  await expect(figures).toHaveCount(10);
-  for (const figure of await figures.all()) {
-    await expect(figure.locator("h2")).not.toBeEmpty();
-    await expect(figure.locator(".subtitle")).not.toBeEmpty();
-    await expect(figure.locator("table")).toBeHidden();
-    await figure.locator("summary").focus();
-    await page.keyboard.press("Enter");
-    await expect(figure.locator("table")).toBeVisible();
-  }
-});
+for (const route of ROUTES) {
+  test(`${route}: every chart has a title, a subtitle and a table`, async ({ page }) => {
+    await ready(page, route);
+    const figures = page.locator("section.figure");
+    await expect(figures).toHaveCount(CHARTS[route].length);
+    for (const figure of await figures.all()) {
+      await expect(figure.locator("h2")).not.toBeEmpty();
+      await expect(figure.locator(".subtitle")).not.toBeEmpty();
+      if (route === "/") continue; // the executive charts are bars and sliders with the numbers in the labels
+      await expect(figure.locator("table")).toBeHidden();
+      await figure.locator("summary").focus();
+      await page.keyboard.press("Enter");
+      await expect(figure.locator("table")).toBeVisible();
+    }
+  });
+}
 
 test("curves: hover highlights, legend isolates, slider works from the keyboard", async ({ page }) => {
   await ready(page);
@@ -274,9 +291,75 @@ test("reduced motion removes transitions", async ({ page }) => {
   expect(await page.locator("#curves path[data-vintage]").first().evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
 });
 
-test("social preview tags point at a 1200x630 image", async ({ page, request }) => {
-  await ready(page);
+test("social preview tags point at a 1200x630 image of the executive view", async ({ page, request }) => {
+  await ready(page, "/");
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", /provision/);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/.+\/og\.png$/);
   const png = await (await request.get("/og.png")).body();
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+});
+
+test.describe("executive view", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("the headline, the waterfall and the sliders fit in the first screen at 1440 px", async ({ page }) => {
+    await ready(page, "/");
+    for (const sel of [".kpis", "#waterfall", "#what-if", ".next"]) {
+      const box = (await page.locator(sel).boundingBox())!;
+      console.log(`${sel}: bottom at ${Math.round(box.y + box.height)} px`);
+      expect(box.y + box.height).toBeLessThanOrEqual(900);
+    }
+  });
+
+  test("the sliders look the value up in the grid, from the keyboard", async ({ page }) => {
+    await ready(page, "/");
+    await expect(island(page, "grid")).toHaveAttribute("data-hydrated", "true");
+    const readout = page.locator("#what-if .readout");
+    await expect(readout).not.toContainText("above");
+    const sliders = page.locator('#what-if input[type="range"]');
+    await sliders.nth(0).focus();
+    await page.keyboard.press("End");
+    await sliders.nth(1).focus();
+    await page.keyboard.press("End");
+    const grid = JSON.parse(await page.locator("#props-grid").innerText());
+    const last = grid.weighted[grid.unemployment.length - 1][grid.hpi.length - 1];
+    await expect(readout).toContainText(`$${(last / 1e6).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m`);
+    await expect(readout).toContainText("above the headline figure");
+  });
+
+  test("only our scripts load, after first paint", async ({ page }) => {
+    const scripts: string[] = [];
+    page.on("request", (r) => r.resourceType() === "script" && scripts.push(new URL(r.url()).pathname));
+    await ready(page, "/");
+    expect(scripts.length).toBeGreaterThan(0);
+    expect(scripts.every((s) => s.startsWith("/islands/"))).toBe(true);
+  });
+
+  test("the pages link to each other and to the validation report", async ({ page, request }) => {
+    await ready(page, "/");
+    for (const name of ["Models", "Data"]) await expect(page.locator('nav[aria-label="Pages"] a', { hasText: name })).toBeVisible();
+    await expect(page.locator('nav[aria-label="Pages"] a[aria-current="page"]')).toHaveText("Summary");
+    const href = await page.locator('.next a[href$="validation_report.pdf"]').getAttribute("href");
+    const response = await request.get(href!);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("pdf");
+    await ready(page, "/model/");
+    await expect(page.locator('a[href$="validation_report.pdf"]')).toBeVisible();
+  });
+
+  test("the badge says v1.0", async ({ page }) => {
+    await ready(page, "/");
+    await expect(page.locator(".badge").first()).toHaveText("v1.0");
+  });
+});
+
+test("the models and data pages run without scripts", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("http://127.0.0.1:4173/");
+  await expect(page.locator("#waterfall .waterfall li")).toHaveCount(4);
+  await expect(page.locator("#what-if input[type=range]")).toHaveCount(2);
+  await page.goto("http://127.0.0.1:4173/model/");
+  await expect(page.locator("section.figure")).toHaveCount(6);
+  await context.close();
 });

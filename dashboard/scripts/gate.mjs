@@ -6,12 +6,13 @@ import { join, relative, sep } from "node:path";
 
 export const ALLOWED = [
   /^(index|404|_not-found)\.html$/,
+  /^(model|data)\/index\.html$/,
   /^404\/index\.html$/,
-  /^islands\/(loader|curves|map|chunk)-[A-Z0-9]+\.js$/,
+  /^islands\/(loader|curves|map|grid|chunk)-[A-Z0-9]+\.js$/,
   /^_next\/static\/[\w~.\/-]+\.(css|woff2)$/,
   /^_next\/static\/media\/icon\.[\w~.-]+\.svg$/,
   /^licenses\/[\w-]+-(OFL|MIT)\.txt$/,
-  /^(og\.png|icon\.svg|robots\.txt)$/,
+  /^(og\.png|icon\.svg|robots\.txt|validation_report\.pdf)$/,
 ];
 // PYYQnXXXXXXX: product letter, origination year, quarter, sequence number
 export const LOAN_ID = /(?<![A-Za-z0-9])[A-Z]\d{2}Q[1-4]\d{5,}(?![A-Za-z0-9])/;

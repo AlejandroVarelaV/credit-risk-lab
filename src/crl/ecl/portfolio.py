@@ -40,6 +40,23 @@ def build_marts(profile: str, root: Path | None = None) -> None:
         dbt_run.run_dbt(["run", "--select", "staging", "intermediate", "--exclude", "tag:persisted"], profile, **kw)
 
 
+def build_backtest_mart(profile: str, root: Path | None = None) -> None:
+    """mart_ecl_backtest_defaults: episodes that start in the 12 months after the reporting date, then extracted to data/ecl/."""
+    kw = {"data_dir": root, "db": root / "crl.duckdb" if root else None}
+    select = ["run", "--select", "+mart_ecl_backtest_defaults", "--exclude", "tag:persisted"]
+    try:
+        for v in config.vintages(profile):
+            dbt_run.run_dbt(select, profile, vintage=v, **kw)
+    finally:
+        dbt_run.run_dbt(["run", "--select", "staging", "intermediate", "--exclude", "tag:persisted"], profile, **kw)
+    p = config.paths(profile, root)
+    con = config.connect(p["db"], p["tmp"] / "duck", read_only=True)
+    out = ecl_dir(profile, root) / "backtest_defaults.parquet"
+    con.execute(f"copy (select * from mart_ecl_backtest_defaults order by loan_id, episode_id) to '{out}' (format parquet, compression zstd)")
+    print(f"mart_ecl_backtest_defaults[{profile}]: {con.execute('select count(*) from mart_ecl_backtest_defaults').fetchone()[0]:,} episodes")
+    con.close()
+
+
 def extract(profile: str, root: Path | None = None) -> None:
     p = config.paths(profile, root)
     con = config.connect(p["db"], p["tmp"] / "duck", read_only=True)

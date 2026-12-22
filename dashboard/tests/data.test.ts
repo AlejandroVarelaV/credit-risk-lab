@@ -7,6 +7,9 @@ import tableJson from "@/data/default_rate_table.json";
 import mapJson from "@/data/state_map.json";
 import { contrast, curves, headlines, howBuilt, monthName, pct, pdCalibration, pdPoints, pdRoc, rate, rollRates, shade, stateMap, highestStates, theme, vintageTable, lgdByYear, lgdDistribution, lgdLtv, why } from "@/lib/data";
 import { pointAt } from "@/lib/point";
+import eclGridJson from "@/data/ecl_grid.json";
+import eclResultsJson from "@/data/ecl_results.json";
+import { eclGrid, eclHeadline, eclWaterfall, eclWhy } from "@/lib/data";
 
 const root = join(import.meta.dirname, "..", "..");
 const copies = readdirSync(join(root, "dashboard", "src", "data"));
@@ -14,7 +17,7 @@ const copies = readdirSync(join(root, "dashboard", "src", "data"));
 describe("data copy", () => {
   it("holds the expected files", () => {
     expect(copies.sort()).toEqual(
-      ["cumulative_default.json", "default_rate_table.json", "lgd_by_year.json", "lgd_distribution.json", "lgd_ltv.json", "pd_calibration.json", "pd_points.json", "pd_roc.json", "phase1_checks.json", "project.json", "roll_rates.json", "state_map.json", "tokens.json", "why.json"],
+      ["cumulative_default.json", "default_rate_table.json", "ecl_grid.json", "ecl_portfolio.json", "ecl_results.json", "ecl_waterfall.json", "ecl_why.json", "lgd_by_year.json", "lgd_distribution.json", "lgd_ltv.json", "pd_calibration.json", "pd_points.json", "pd_roc.json", "phase1_checks.json", "project.json", "roll_rates.json", "state_map.json", "tokens.json", "why.json"],
     );
   });
   it.each(copies)("%s is identical to its source", (name) => {
@@ -104,8 +107,11 @@ describe("curves", () => {
 });
 
 describe("roadmap", () => {
-  it("shows months only", () => {
-    expect(roadmap.planned.every((r) => /^\d{4}-\d{2}$/.test(r.month))).toBe(true);
+  it("is complete at v1.0 and shows months only for anything planned", () => {
+    expect(roadmap.version).toBe("v1.0");
+    expect(roadmap.planned).toHaveLength(0);
+    expect(roadmap.done.length).toBe(4);
+    expect((roadmap.planned as { month: string }[]).every((r) => /^\d{4}-\d{2}$/.test(r.month))).toBe(true);
     expect(monthName("2027-01")).toBe("January 2027");
   });
 });
@@ -165,5 +171,35 @@ describe("LGD model section", () => {
     for (const chart of ["curves", "states", "rolls", "vintages", "pd-roc", "pd-calibration", "pd-points", "lgd-distribution", "lgd-ltv", "lgd-year"]) {
       expect(why(chart) ?? "").not.toMatch(/undefined|NaN|null|·/);
     }
+  });
+});
+
+describe("ECL executive view", () => {
+  it("takes the headline from the result file", () => {
+    const k = eclHeadline();
+    expect(k.weighted).toBe(eclResultsJson.figure.weighted.total);
+    expect(k.coverage).toBeCloseTo(100 * eclResultsJson.figure.weighted_coverage, 10);
+    expect(k.scenarios.map((s) => s.weight).reduce((a, b) => a + b, 0)).toBeCloseTo(100, 9);
+    expect(k.stages.map((s) => s.share).reduce((a, b) => a + b, 0)).toBeCloseTo(100, 9);
+  });
+  it("draws the waterfall from baseline to the weighted figure", () => {
+    const { steps, title, alt } = eclWaterfall();
+    expect(steps[0].left).toBe(0);
+    expect(steps[steps.length - 1].end).toBeCloseTo(eclResultsJson.figure.weighted.total, 0);
+    expect(steps.every((s) => s.left >= 0 && s.left + s.width <= 100 + 1e-9)).toBe(true);
+    expect(alt).toContain(title);
+  });
+  it("looks the slider values up in the grid: the corner (0, 0) is the headline and ECL never falls with a shock", () => {
+    const g = eclGrid();
+    expect(g.weighted[0][0]).toBe(eclGridJson.figure.centre);
+    expect(g.centre).toBe(eclResultsJson.figure.weighted.total);
+    for (let i = 0; i < g.unemployment.length; i++) for (let j = 0; j < g.hpi.length; j++) {
+      if (i) expect(g.weighted[i][j]).toBeGreaterThanOrEqual(g.weighted[i - 1][j]);
+      if (j) expect(g.weighted[i][j]).toBeGreaterThanOrEqual(g.weighted[i][j - 1]);
+    }
+  });
+  it("has a why line for the waterfall and the grid", () => {
+    expect(eclWhy("ecl-waterfall")).toBeTruthy();
+    expect(eclWhy("ecl-grid")).toBeTruthy();
   });
 });

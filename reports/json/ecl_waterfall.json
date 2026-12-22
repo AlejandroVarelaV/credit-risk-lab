@@ -1,0 +1,39 @@
+{
+ "alt": "Waterfall of expected credit loss from baseline to the probability-weighted figure. Weighting the three scenarios puts the provision at $157.9 m, 31% above the baseline $120.2 m.",
+ "cells": {},
+ "figure": {
+  "steps": [
+   {
+    "kind": "total",
+    "label": "Baseline",
+    "value": 120230243.33107042
+   },
+   {
+    "kind": "delta",
+    "label": "Adverse, 30% weight",
+    "scenario_ecl": 156044734.3319643,
+    "value": 10744347.300268168
+   },
+   {
+    "kind": "delta",
+    "label": "Severely adverse, 10% weight",
+    "scenario_ecl": 389934655.5617213,
+    "value": 26970441.223065093
+   },
+   {
+    "kind": "total",
+    "label": "Weighted",
+    "value": 157945031.85440367
+   }
+  ]
+ },
+ "kind": "ecl_waterfall",
+ "loans": {},
+ "min_cell": 30,
+ "note": "Weighted ECL = baseline + 30% x (adverse - baseline) + 10% x (severely adverse - baseline). Scenario ECL: adverse $156.0 m, severely adverse $389.9 m. Source: Freddie Mac Single-Family Loan-Level Dataset, sample files.",
+ "per": {},
+ "relations": [],
+ "subtitle": "Expected credit loss at 31 December 2018: the baseline, then the weighted uplift of each scenario over it",
+ "tables": [],
+ "title": "Weighting the three scenarios puts the provision at $157.9 m, 31% above the baseline $120.2 m"
+}

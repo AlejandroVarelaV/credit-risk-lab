@@ -34,10 +34,9 @@ for (const path of walk(out)) {
     let html = readFileSync(path, "utf8")
       .replace(/<script(?![^>]*type="application\/json")[^>]*>[\s\S]*?<\/script>/g, "")
       .replace(/<link[^>]*as="script"[^>]*>/g, "");
-    if (name === "index.html") {
-      if (!html.includes("data-island=")) throw new Error("no island in index.html");
-      html = html.replace("</body>", `${tag}</body>`);
-    }
+    // the summary and the data page hold islands; the models page is static
+    if (["index.html", "data/index.html"].includes(name) && !html.includes("data-island=")) throw new Error(`no island in ${name}`);
+    if (html.includes("data-island=")) html = html.replace("</body>", `${tag}</body>`);
     writeFileSync(path, html);
   }
 }

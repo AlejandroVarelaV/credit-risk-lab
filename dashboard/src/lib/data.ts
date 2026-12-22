@@ -14,6 +14,11 @@ import lgdYearJson from "@/data/lgd_by_year.json";
 import lgdDistributionJson from "@/data/lgd_distribution.json";
 import lgdLtvJson from "@/data/lgd_ltv.json";
 import whyJson from "@/data/why.json";
+import eclGridJson from "@/data/ecl_grid.json";
+import eclPortfolioJson from "@/data/ecl_portfolio.json";
+import eclResultsJson from "@/data/ecl_results.json";
+import eclWaterfallJson from "@/data/ecl_waterfall.json";
+import eclWhyJson from "@/data/ecl_why.json";
 import tokens from "@/data/tokens.json";
 
 export type Cell = { v: number | null; m: string | null };
@@ -323,5 +328,52 @@ export function lgdByYear() {
       return { ...s, rows: rows.map((r, i) => ({ year: r.year, value: s.values[i], width: (100 * (s.values[i] ?? 0)) / top, downturn: figure.downturn_years.includes(r.year) })) };
     }),
     table: rows.map((r, i) => ({ year: r.year, realised: series[0].values[i], model: share(r.model), cured: series[1].values[i] })),
+  };
+}
+
+// ---------------------------------------------------------------- Phase 4: IFRS 9 ECL (executive view)
+export const usd = (x: number, digits = 1) => `$${(x / 1e6).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })} m`;
+const ECL_SCENARIOS = ["baseline", "adverse", "severely_adverse"] as const;
+const SCENARIO_NAME: Record<string, string> = { baseline: "Baseline", adverse: "Adverse", severely_adverse: "Severely adverse" };
+
+/** The "why" line of an ECL chart. */
+export function eclWhy(chart: string): string | undefined {
+  return (eclWhyJson.figure.lines as Record<string, { text: string }>)[chart]?.text;
+}
+
+export function eclHeadline() {
+  const r = eclResultsJson.figure;
+  const cells = eclPortfolioJson.cells as Cells;
+  const ead = r.ead as Record<string, number>;
+  const weighted = r.weighted as Record<string, number>;
+  const stages = [1, 2, 3].map((s) => ({
+    stage: s, loans: cells[`st.2018.${s}.n`].v, ead: ead[`stage${s}`], share: (100 * ead[`stage${s}`]) / r.ead_total, ecl: weighted[`stage${s}`],
+  }));
+  const weights = r.weights as Record<string, number>;
+  const scenarios = r.scenarios as Record<string, { ecl: { total: number } }>;
+  return {
+    weighted: r.weighted.total, coverage: 100 * r.weighted_coverage, ead: r.ead_total, reportDate: r.report_date, stages,
+    scenarios: ECL_SCENARIOS.map((k) => ({ key: k, name: SCENARIO_NAME[k], weight: 100 * weights[k], ecl: scenarios[k].ecl.total })),
+  };
+}
+
+export function eclWaterfall() {
+  const { figure, title, alt, subtitle, note } = eclWaterfallJson;
+  const top = Math.max(...figure.steps.map((s) => (s.kind === "total" ? s.value : 0)));
+  let run = 0;
+  const steps = figure.steps.map((s) => {
+    const from = s.kind === "total" ? 0 : run;
+    run = s.kind === "total" ? s.value : run + s.value;
+    return { label: s.label, kind: s.kind, value: s.value, left: (100 * from) / top, width: (100 * s.value) / top, end: run };
+  });
+  return { title, alt, subtitle, note, steps };
+}
+
+/** The grid of weighted ECL by unemployment and house price shock, for the sliders. */
+export function eclGrid() {
+  const { figure, title, alt, subtitle, note } = eclGridJson;
+  return {
+    title, alt, subtitle, note,
+    unemployment: figure.unemployment_pp as number[], hpi: figure.hpi_pct as number[], weighted: figure.weighted as number[][], ead: figure.ead as number, centre: figure.centre as number,
   };
 }

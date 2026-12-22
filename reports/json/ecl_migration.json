@@ -1,0 +1,280 @@
+{
+ "alt": "Stacked bars by stage in 2017 of the stage or exit of the same loans in 2018. A year later 44% of stage 2 loans are back in stage 1, 37% are still in stage 2 and 7% have moved to stage 3.",
+ "cells": {
+  "mig.1.1": {
+   "m": null,
+   "v": 204154
+  },
+  "mig.1.2": {
+   "m": null,
+   "v": 4163
+  },
+  "mig.1.3": {
+   "m": null,
+   "v": 340
+  },
+  "mig.1.all": {
+   "m": null,
+   "v": 231715
+  },
+  "mig.1.default_exit": {
+   "m": "<30",
+   "v": null
+  },
+  "mig.1.no_record": {
+   "m": "s",
+   "v": null
+  },
+  "mig.1.other_exit": {
+   "m": null,
+   "v": 565
+  },
+  "mig.1.prepaid": {
+   "m": null,
+   "v": 22483
+  },
+  "mig.2.1": {
+   "m": null,
+   "v": 4095
+  },
+  "mig.2.2": {
+   "m": null,
+   "v": 3466
+  },
+  "mig.2.3": {
+   "m": null,
+   "v": 652
+  },
+  "mig.2.all": {
+   "m": null,
+   "v": 9308
+  },
+  "mig.2.default_exit": {
+   "m": "<30",
+   "v": null
+  },
+  "mig.2.no_record": {
+   "m": "s",
+   "v": null
+  },
+  "mig.2.other_exit": {
+   "m": null,
+   "v": 219
+  },
+  "mig.2.prepaid": {
+   "m": null,
+   "v": 861
+  },
+  "mig.3.1": {
+   "m": null,
+   "v": 0
+  },
+  "mig.3.2": {
+   "m": null,
+   "v": 764
+  },
+  "mig.3.3": {
+   "m": null,
+   "v": 2125
+  },
+  "mig.3.all": {
+   "m": null,
+   "v": 3650
+  },
+  "mig.3.default_exit": {
+   "m": null,
+   "v": 392
+  },
+  "mig.3.no_record": {
+   "m": "<30",
+   "v": null
+  },
+  "mig.3.other_exit": {
+   "m": "s",
+   "v": null
+  },
+  "mig.3.prepaid": {
+   "m": null,
+   "v": 243
+  },
+  "mig.all.1": {
+   "m": null,
+   "v": 208249
+  },
+  "mig.all.2": {
+   "m": null,
+   "v": 8393
+  },
+  "mig.all.3": {
+   "m": null,
+   "v": 3117
+  },
+  "mig.all.all": {
+   "m": null,
+   "v": 244673
+  },
+  "mig.all.default_exit": {
+   "m": "s",
+   "v": null
+  },
+  "mig.all.no_record": {
+   "m": "<30",
+   "v": null
+  },
+  "mig.all.other_exit": {
+   "m": "s",
+   "v": null
+  },
+  "mig.all.prepaid": {
+   "m": null,
+   "v": 23587
+  }
+ },
+ "figure": {
+  "destinations": [
+   "1",
+   "2",
+   "3",
+   "prepaid",
+   "default_exit",
+   "other_exit",
+   "no_record"
+  ],
+  "labels": {
+   "1": "stage 1",
+   "2": "stage 2",
+   "3": "stage 3",
+   "default_exit": "defaulted and left",
+   "no_record": "no record",
+   "other_exit": "other exit",
+   "prepaid": "prepaid"
+  },
+  "origins": [
+   1,
+   2,
+   3
+  ]
+ },
+ "kind": "ecl_migration",
+ "loans": {},
+ "min_cell": 30,
+ "note": "Loans that left the book: prepaid, defaulted and liquidated or otherwise terminated during 2018. Counts under 30 loans are not drawn. Source: Freddie Mac Single-Family Loan-Level Dataset, sample files.",
+ "per": {},
+ "relations": [
+  [
+   "mig.1.all",
+   [
+    "mig.1.1",
+    "mig.1.2",
+    "mig.1.3",
+    "mig.1.prepaid",
+    "mig.1.default_exit",
+    "mig.1.other_exit",
+    "mig.1.no_record"
+   ]
+  ],
+  [
+   "mig.2.all",
+   [
+    "mig.2.1",
+    "mig.2.2",
+    "mig.2.3",
+    "mig.2.prepaid",
+    "mig.2.default_exit",
+    "mig.2.other_exit",
+    "mig.2.no_record"
+   ]
+  ],
+  [
+   "mig.3.all",
+   [
+    "mig.3.1",
+    "mig.3.2",
+    "mig.3.3",
+    "mig.3.prepaid",
+    "mig.3.default_exit",
+    "mig.3.other_exit",
+    "mig.3.no_record"
+   ]
+  ],
+  [
+   "mig.all.1",
+   [
+    "mig.1.1",
+    "mig.2.1",
+    "mig.3.1"
+   ]
+  ],
+  [
+   "mig.all.2",
+   [
+    "mig.1.2",
+    "mig.2.2",
+    "mig.3.2"
+   ]
+  ],
+  [
+   "mig.all.3",
+   [
+    "mig.1.3",
+    "mig.2.3",
+    "mig.3.3"
+   ]
+  ],
+  [
+   "mig.all.prepaid",
+   [
+    "mig.1.prepaid",
+    "mig.2.prepaid",
+    "mig.3.prepaid"
+   ]
+  ],
+  [
+   "mig.all.default_exit",
+   [
+    "mig.1.default_exit",
+    "mig.2.default_exit",
+    "mig.3.default_exit"
+   ]
+  ],
+  [
+   "mig.all.other_exit",
+   [
+    "mig.1.other_exit",
+    "mig.2.other_exit",
+    "mig.3.other_exit"
+   ]
+  ],
+  [
+   "mig.all.no_record",
+   [
+    "mig.1.no_record",
+    "mig.2.no_record",
+    "mig.3.no_record"
+   ]
+  ],
+  [
+   "mig.all.all",
+   [
+    "mig.1.all",
+    "mig.2.all",
+    "mig.3.all"
+   ]
+  ],
+  [
+   "mig.all.all",
+   [
+    "mig.all.1",
+    "mig.all.2",
+    "mig.all.3",
+    "mig.all.prepaid",
+    "mig.all.default_exit",
+    "mig.all.other_exit",
+    "mig.all.no_record"
+   ]
+  ]
+ ],
+ "subtitle": "Where the loans of each stage at 31 December 2017 stood on 31 December 2018, share of the loans of the stage",
+ "tables": [],
+ "title": "A year later 44% of stage 2 loans are back in stage 1, 37% are still in stage 2 and 7% have moved to stage 3"
+}

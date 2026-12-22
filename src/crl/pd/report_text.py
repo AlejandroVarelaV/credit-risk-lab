@@ -177,6 +177,22 @@ By observation year:
         return facts + keep
 
 
+def pmms_facts() -> tuple[str, str]:
+    """(source of the PMMS rates, result of the comparison with FRED): the one place both the PD section and the ECL limitations read them from."""
+    macro = json.loads((config.ROOT / "data" / "macro" / "macro_pull.json").read_text()) if (config.ROOT / "data" / "macro" / "macro_pull.json").exists() else {}  # noqa: E501
+    fc = macro.get("fred_check")
+    if not fc:
+        fred_check = "Comparison with FRED: NOT RUN (`python ingest/fred.py --check-fred`)."
+    elif all(x["reachable"] for x in fc["series"].values()):
+        fred_check = ("Comparison with FRED on " + fc["date"] + ", maximum absolute difference over the shared weekly dates: "
+                      + "; ".join(f"{k} {x['max_abs_difference']:.4f} percentage points ({x['shared_dates']:,} dates)" for k, x in fc["series"].items()) + ".")
+    else:
+        fred_check = (f"Comparison with FRED: NOT RUN. FRED refused the request on {fc['date']} (the same happened on the first attempt), so the cached Freddie Mac values "
+                      f"are not cross-checked; `python ingest/fred.py --check-fred` repeats the check when FRED answers.")
+    src = (macro.get("added_series", {}).get("MORTGAGE30US") or {}).get("source", "FRED")
+    return src, fred_check
+
+
 def readme_section() -> str:
     r = PD()
     p, f = r.p, r.f
@@ -217,17 +233,7 @@ def readme_section() -> str:
     sprd_psi = f"{min(spread['orig_spread'][k] for k in yrs):.2f}-{max(spread['orig_spread'][k] for k in yrs):.2f}"
     dm = {m["name"]: m for m in f["dti_missing"]}
     merged = "; ".join(f"`{m['variable']}` ({r.n(m['rows'])} rows, {r.n(m['defaults'])} defaults)" for m in f["merged_missing"]) or "none"
-    macro = json.loads((config.ROOT / "data" / "macro" / "macro_pull.json").read_text()) if (config.ROOT / "data" / "macro" / "macro_pull.json").exists() else {}  # noqa: E501
-    fc = macro.get("fred_check")
-    if not fc:
-        fred_check = "Comparison with FRED: NOT RUN (`python ingest/fred.py --check-fred`)."
-    elif all(x["reachable"] for x in fc["series"].values()):
-        fred_check = ("Comparison with FRED on " + fc["date"] + ", maximum absolute difference over the shared weekly dates: "
-                      + "; ".join(f"{k} {x['max_abs_difference']:.4f} percentage points ({x['shared_dates']:,} dates)" for k, x in fc["series"].items()) + ".")
-    else:
-        fred_check = (f"Comparison with FRED: NOT RUN. FRED refused the request on {fc['date']} (the same happened on the first attempt), so the cached Freddie Mac values "
-                      f"are not cross-checked; `python ingest/fred.py --check-fred` repeats the check when FRED answers.")
-    src = (macro.get("added_series", {}).get("MORTGAGE30US") or {}).get("source", "FRED")
+    src, fred_check = pmms_facts()
     return f"""## PD model (Phase 2)
 
 A WoE logistic scorecard (champion) and a monotone XGBoost model (challenger) predict `default_12m` from December snapshots of `mart_pd_panel`. `make pd` rebuilds every number below.

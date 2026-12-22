@@ -22,7 +22,8 @@ def load(path):
 def test_every_report_file_is_covered():
     """A table or figure written by hand would escape the check: only publications and their renderings may exist."""
     assert PUBLICATIONS, "no publication found"
-    allowed = {*PUBLICATIONS, PROJECT}
+    # the validation report is a document written by src/crl/ecl/report.py from the publications and nothing else (see test_the_validation_report below)
+    allowed = {*PUBLICATIONS, PROJECT, REPORTS / "validation_report.html", REPORTS / "validation_report.pdf"}
     for p in PUBLICATIONS:
         if load(p).get("kind") == "results":
             continue  # data for the README and the explanation page: no rendering of its own, still rule-checked above
@@ -118,3 +119,12 @@ def test_wanted_cells_stay_visible_when_protection_can_go_elsewhere():
     assert not {"all", "t", "c"} & set(marks)          # b cannot stay as well: a would follow from t - b - c
     assert "a" in marks and "b" in marks
     assert publish.recoverable(values, marks, relations) == []
+
+
+def test_the_validation_report_holds_no_loan_identifier_and_only_published_numbers():
+    import re
+
+    html = (REPORTS / "validation_report.html").read_text()
+    assert not re.search(r"(?<![A-Za-z0-9])[A-Z]\d{2}Q[1-4]\d{5,}(?![A-Za-z0-9])", html)
+    assert (REPORTS / "validation_report.pdf").read_bytes().startswith(b"%PDF")
+    assert (REPORTS / "validation_report.pdf").stat().st_size < 3_000_000

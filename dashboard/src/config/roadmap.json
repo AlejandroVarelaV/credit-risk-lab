@@ -1,6 +1,5 @@
 {
-  "done": [{ "name": "Data pipeline" }, { "name": "PD model" }, { "name": "LGD model" }],
-  "planned": [
-    { "name": "IFRS 9 ECL and validation report", "month": "2027-02" }
-  ]
+  "version": "v1.0",
+  "done": [{ "name": "Data pipeline" }, { "name": "PD model" }, { "name": "LGD model" }, { "name": "IFRS 9 ECL and validation report" }],
+  "planned": []
 }

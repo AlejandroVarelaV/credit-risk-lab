@@ -1,0 +1,246 @@
+{
+ "cells": {
+  "bt.1.defaults": {
+   "m": "<30",
+   "v": null
+  },
+  "bt.1.loans": {
+   "m": null,
+   "v": 23546
+  },
+  "bt.2.defaults": {
+   "m": "<30",
+   "v": null
+  },
+  "bt.2.loans": {
+   "m": null,
+   "v": 37431
+  },
+  "bt.3.defaults": {
+   "m": null,
+   "v": 72
+  },
+  "bt.3.loans": {
+   "m": null,
+   "v": 57942
+  },
+  "bt.4.defaults": {
+   "m": null,
+   "v": 119
+  },
+  "bt.4.loans": {
+   "m": null,
+   "v": 58306
+  },
+  "bt.5.defaults": {
+   "m": null,
+   "v": 124
+  },
+  "bt.5.loans": {
+   "m": null,
+   "v": 28364
+  },
+  "bt.6.defaults": {
+   "m": null,
+   "v": 117
+  },
+  "bt.6.loans": {
+   "m": null,
+   "v": 6128
+  },
+  "bt.7.defaults": {
+   "m": null,
+   "v": 207
+  },
+  "bt.7.loans": {
+   "m": null,
+   "v": 3082
+  },
+  "bt.8.defaults": {
+   "m": null,
+   "v": 388
+  },
+  "bt.8.loans": {
+   "m": null,
+   "v": 2588
+  },
+  "bt.cat.cured": {
+   "m": null,
+   "v": 500
+  },
+  "bt.cat.excl_censored": {
+   "m": null,
+   "v": 79
+  },
+  "bt.cat.excl_defect": {
+   "m": "<30",
+   "v": null
+  },
+  "bt.cat.excl_unresolved": {
+   "m": "<30",
+   "v": null
+  },
+  "bt.cat.liquidated": {
+   "m": null,
+   "v": 176
+  },
+  "bt.cat.prepaid": {
+   "m": null,
+   "v": 278
+  },
+  "bt.defaults": {
+   "m": null,
+   "v": 1059
+  },
+  "bt.loans": {
+   "m": null,
+   "v": 217387
+  },
+  "bt.resolved": {
+   "m": null,
+   "v": 954
+  },
+  "bt.unresolved": {
+   "m": null,
+   "v": 105
+  }
+ },
+ "figure": {
+  "categories": [
+   "cured",
+   "prepaid",
+   "liquidated",
+   "excl_defect",
+   "excl_censored",
+   "excl_unresolved"
+  ],
+  "grades": [
+   {
+    "grade": 1,
+    "grade_pd_long_run": 0.0006508363506080218,
+    "predicted_baseline": 12.594882199048289,
+    "predicted_baseline_sens": 8.526547995526709,
+    "predicted_long_run": 15.32459271141648
+   },
+   {
+    "grade": 2,
+    "grade_pd_long_run": 0.0016029116187021508,
+    "predicted_baseline": 49.31978568720669,
+    "predicted_baseline_sens": 33.39735919360145,
+    "predicted_long_run": 59.998584799640206
+   },
+   {
+    "grade": 3,
+    "grade_pd_long_run": 0.00355148742514024,
+    "predicted_baseline": 169.2166756629796,
+    "predicted_baseline_sens": 114.64936309565503,
+    "predicted_long_run": 205.7802843874758
+   },
+   {
+    "grade": 4,
+    "grade_pd_long_run": 0.007718601153978403,
+    "predicted_baseline": 370.36672182147515,
+    "predicted_baseline_sens": 251.22887880130696,
+    "predicted_long_run": 450.0407588838648
+   },
+   {
+    "grade": 5,
+    "grade_pd_long_run": 0.016357197183579503,
+    "predicted_baseline": 382.43983465865153,
+    "predicted_baseline_sens": 260.05200579414213,
+    "predicted_long_run": 463.955540915049
+   },
+   {
+    "grade": 6,
+    "grade_pd_long_run": 0.03649601048883721,
+    "predicted_baseline": 185.0597973846089,
+    "predicted_baseline_sens": 126.56658493691995,
+    "predicted_long_run": 223.64755227559442
+   },
+   {
+    "grade": 7,
+    "grade_pd_long_run": 0.09007768853764118,
+    "predicted_baseline": 232.0711450953077,
+    "predicted_baseline_sens": 161.22839467857608,
+    "predicted_long_run": 277.61943607301015
+   },
+   {
+    "grade": 8,
+    "grade_pd_long_run": 0.24805787743089203,
+    "predicted_baseline": 557.5348951672747,
+    "predicted_baseline_sens": 413.66708149846806,
+    "predicted_long_run": 641.9737867911485
+   }
+  ],
+  "lgd": {
+   "balance_resolved_usd": 145934347.32,
+   "balance_unresolved_usd": 16866104.45,
+   "predicted_default_weighted": 0.11839187036481232,
+   "predicted_ead_weighted": 0.10162413738302906,
+   "predicted_loss_same_loans_usd": 14830452.160950357,
+   "realised_default_weighted": 0.04860839119927321,
+   "realised_ead_weighted": 0.03157658922108405,
+   "realised_loss_usd": 4608108.9385706475
+  },
+  "predicted": {
+   "adverse": 3569.024338262522,
+   "baseline": 1958.6037376765526,
+   "long_run": 2338.3405368371996,
+   "severely_adverse": 5505.734600525093
+  },
+  "predicted_12m_el_usd": 39026825.23888756,
+  "predicted_sensitivity": 1369.3162159941965,
+  "share_cured_or_prepaid": 0.7346553352219075
+ },
+ "kind": "results",
+ "loans": {},
+ "min_cell": 30,
+ "per": {},
+ "relations": [
+  [
+   "bt.loans",
+   [
+    "bt.1.loans",
+    "bt.2.loans",
+    "bt.3.loans",
+    "bt.4.loans",
+    "bt.5.loans",
+    "bt.6.loans",
+    "bt.7.loans",
+    "bt.8.loans"
+   ]
+  ],
+  [
+   "bt.defaults",
+   [
+    "bt.1.defaults",
+    "bt.2.defaults",
+    "bt.3.defaults",
+    "bt.4.defaults",
+    "bt.5.defaults",
+    "bt.6.defaults",
+    "bt.7.defaults",
+    "bt.8.defaults"
+   ]
+  ],
+  [
+   "bt.defaults",
+   [
+    "bt.cat.cured",
+    "bt.cat.prepaid",
+    "bt.cat.liquidated",
+    "bt.cat.excl_defect",
+    "bt.cat.excl_censored",
+    "bt.cat.excl_unresolved"
+   ]
+  ],
+  [
+   "bt.defaults",
+   [
+    "bt.resolved",
+    "bt.unresolved"
+   ]
+  ]
+ ],
+ "tables": []
+}

@@ -24,6 +24,17 @@ describe("publication gate", () => {
     expect(problems(dir).out).toEqual([`not on the allowlist: ${name}`]);
   });
 
+  it("accepts the three pages and the validation report, and nothing else beside them", () => {
+    mkdirSync(join(dir, "model"));
+    mkdirSync(join(dir, "data"));
+    writeFileSync(join(dir, "model", "index.html"), "<p>ok</p>");
+    writeFileSync(join(dir, "data", "index.html"), "<p>ok</p>");
+    writeFileSync(join(dir, "validation_report.pdf"), "%PDF");
+    expect(problems(dir).out).toEqual([]);
+    writeFileSync(join(dir, "model", "loans.csv"), "x");
+    expect(problems(dir).out).toEqual(["not on the allowlist: model/loans.csv"]);
+  });
+
   it("rejects something shaped like a loan identifier without printing it", () => {
     const made = ["F", "09", "Q1", "0".repeat(7)].join(""); // built here so that no identifier is written in the repository
     writeFileSync(join(dir, "index.html"), `<p>${made}</p>`);

@@ -1,10 +1,73 @@
 {
+ "alt": "Two line charts, unemployment rate and house price index, 2016 to 2022 for three scenarios. The severely adverse path takes unemployment from 3.8% to 10.0% and house prices down 26%.",
  "cells": {},
  "figure": {
-  "history_last": {
-   "hpi": 205.0,
-   "quarter": "2018Q4",
-   "unemployment": 3.8
+  "history": [
+   {
+    "hpi": 177.0,
+    "quarter": "2016Q1",
+    "unemployment": 4.9
+   },
+   {
+    "hpi": 179.0,
+    "quarter": "2016Q2",
+    "unemployment": 4.9
+   },
+   {
+    "hpi": 182.0,
+    "quarter": "2016Q3",
+    "unemployment": 4.9
+   },
+   {
+    "hpi": 185.0,
+    "quarter": "2016Q4",
+    "unemployment": 4.8
+   },
+   {
+    "hpi": 187.0,
+    "quarter": "2017Q1",
+    "unemployment": 4.6
+   },
+   {
+    "hpi": 190.0,
+    "quarter": "2017Q2",
+    "unemployment": 4.4
+   },
+   {
+    "hpi": 193.0,
+    "quarter": "2017Q3",
+    "unemployment": 4.3
+   },
+   {
+    "hpi": 196.0,
+    "quarter": "2017Q4",
+    "unemployment": 4.1
+   },
+   {
+    "hpi": 199.0,
+    "quarter": "2018Q1",
+    "unemployment": 4.1
+   },
+   {
+    "hpi": 202.0,
+    "quarter": "2018Q2",
+    "unemployment": 3.9
+   },
+   {
+    "hpi": 204.0,
+    "quarter": "2018Q3",
+    "unemployment": 3.8
+   },
+   {
+    "hpi": 205.0,
+    "quarter": "2018Q4",
+    "unemployment": 3.8
+   }
+  ],
+  "labels": {
+   "adverse": "Adverse",
+   "baseline": "Baseline",
+   "severely_adverse": "Severely adverse"
   },
   "paths": {
    "adverse": [
@@ -224,10 +287,13 @@
    "url": "https://www.federalreserve.gov/publications/2019-february-supervisory-scenarios.htm"
   }
  },
- "kind": "results",
+ "kind": "ecl_scenarios",
  "loans": {},
  "min_cell": 30,
+ "note": "Source: Board of Governors of the Federal Reserve System, 2019 Supervisory Scenarios, Tables 1.A to 4.A (domestic variables). The house price index is published to the nearest integer. Source: Freddie Mac Single-Family Loan-Level Dataset, sample files.",
  "per": {},
  "relations": [],
- "tables": []
+ "subtitle": "Unemployment rate and house price index, history and the three Federal Reserve 2019 supervisory scenarios, quarterly",
+ "tables": [],
+ "title": "The severely adverse path takes unemployment from 3.8% to 10.0% and house prices down 26%"
 }

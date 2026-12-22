@@ -3,7 +3,7 @@ PY      ?= .venv/bin/python
 PROFILE ?= real
 export PYTHONPATH := src:.
 
-.PHONY: ecl-stage1 ecl-stage1-fixture lgd lgd-fixture lgd-figures explain-lgd pd pd-figures explain-pd pd-fixture dashboard-data report checks readme fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
+.PHONY: ecl ecl-run ecl-figures ecl-report explain-ecl ecl-stage1 ecl-stage1-fixture lgd lgd-fixture lgd-figures explain-lgd pd pd-figures explain-pd pd-fixture dashboard-data report checks readme fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
 
 fixture:            ## synthetic, seeded fixture (raw zips + macro series) in data/fixture
 	$(PY) -m crl.fixture.generate
@@ -45,7 +45,7 @@ readme:             ## README.md from the result files
 explain:            ## local page reports/explained/phase1.html
 	$(PY) -m crl.explain
 
-all-steps: ingest macro dbt dbt-test checks report figures readme explain
+all-steps: ingest macro dbt dbt-test checks report figures readme explain pd lgd ecl dashboard-data
 
 all:                ## rebuild everything from the raw zips, recording peak memory and run time
 	/usr/bin/time -v -o data/make_all.time $(MAKE) PROFILE=real all-steps
@@ -54,7 +54,7 @@ pytest:
 	.venv/bin/pytest -q
 
 ci-pipeline: PROFILE=fixture
-ci-pipeline: fixture ingest macro dbt dbt-test pd-fixture lgd-fixture
+ci-pipeline: fixture ingest macro dbt dbt-test pd-fixture lgd-fixture ecl-stage1-fixture
 
 ci: lint pytest ci-pipeline   ## ruff + full pytest + the fixture pipeline; any failure fails the target (no network access)
 
@@ -128,3 +128,27 @@ ecl-stage1-fixture:
 	$(PY) -m crl.ecl.curves --profile fixture
 	$(PY) -m crl.ecl.satellite --profile fixture
 	$(PY) -m crl.ecl.publish1 --profile fixture
+
+# ---- Phase 4 (IFRS 9 ECL). One command; every step that reads loan-level data runs under the memory monitor.
+ecl:                ## ECL on real data: stage 1 steps, engine, grid, backtest, migration, publication, figures, validation report, explanation page, README
+	$(MAKE) ecl-stage1
+	$(MAKE) ecl-run
+	$(MAKE) ecl-figures ecl-report explain-ecl readme
+
+ecl-run:            ## the ECL run, the sensitivity grid, the 2019 backtest and the stage migration (real data under the memory monitor)
+	$(WATCH) ecl_run -- $(PY) -m crl.ecl.run_ecl --profile $(PROFILE)
+	$(WATCH) ecl_grid -- $(PY) -m crl.ecl.grid --profile $(PROFILE)
+	$(WATCH) ecl_backtest -- $(PY) -m crl.ecl.backtest --profile $(PROFILE)
+	$(WATCH) ecl_migration -- $(PY) -m crl.ecl.migration --profile $(PROFILE)
+	$(PY) -m crl.ecl.publish2 --profile $(PROFILE)
+
+ecl-figures:        ## dark/light SVG and PNG of the four ECL figures and the social preview
+	$(PY) -m crl.viz.charts_ecl --profile $(PROFILE)
+
+ecl-report:         ## reports/validation_report.html and its PDF (Node Playwright in dashboard/), copied with the data the site is built from
+	$(PY) -m crl.ecl.report
+	cd dashboard && node scripts/print_report.mjs
+	$(PY) -m crl.dashboard_data
+
+explain-ecl:        ## reports/explained/phase4.html
+	$(PY) -m crl.ecl.explain_ecl

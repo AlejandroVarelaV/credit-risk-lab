@@ -4,6 +4,7 @@ type Mount = (el: Element, props: never) => void;
 const islands: Record<string, () => Promise<{ default: Mount }>> = {
   curves: () => import("./curves"),
   map: () => import("./map"),
+  grid: () => import("./grid"),
 };
 const INTENT = ["pointerdown", "pointerover", "focusin", "click"] as const;
 

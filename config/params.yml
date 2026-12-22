@@ -215,6 +215,11 @@ ecl:                               # Phase 4 (IFRS 9 ECL). Declared 2026-12-22, 
     oot_first_obs: "2014-12-01"
     oot_last_obs: "2018-12-01"
     expected_sign: {unrate_change_12m: 1, hpi_change_12m_state: -1}   # a wrong sign stops the phase
+    intercept_sensitivity_last_year: 2017   # sensitivity only: intercept refitted on the OOT snapshots 2014 .. this year (their labels end by 2018-12)
+  grid:                            # sensitivity grid: parallel shocks applied to all three scenario paths from 2019Q1 on, weighted as the headline ECL
+    unemployment_pp: [0, 1, 2, 3, 4, 5, 6]            # added to the unemployment rate level
+    hpi_pct: [0, -5, -10, -15, -20, -25, -30, -35, -40]   # the house price index level is multiplied by (1 + shock / 100)
+  prepayment_scales: [0.5, 1.5]    # sensitivity of the weighted lifetime ECL to the prepayment curve
   scenarios:                       # Federal Reserve, 2019 Supervisory Scenarios (Dodd-Frank stress tests), domestic variables, quarterly
     page: https://www.federalreserve.gov/publications/2019-february-supervisory-scenarios.htm
     tables: {baseline: "2.A", adverse: "3.A", severely_adverse: "4.A"}

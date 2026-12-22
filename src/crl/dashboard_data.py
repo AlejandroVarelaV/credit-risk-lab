@@ -11,6 +11,11 @@ TOKENS = config.ROOT / "src" / "crl" / "viz" / "tokens.json"
 FILES = [
     "cumulative_default.json",
     "default_rate_table.json",
+    "ecl_grid.json",
+    "ecl_portfolio.json",
+    "ecl_results.json",
+    "ecl_waterfall.json",
+    "ecl_why.json",
     "lgd_by_year.json",
     "lgd_distribution.json",
     "lgd_ltv.json",
@@ -25,8 +30,15 @@ FILES = [
 ]
 
 
+REPORT = config.ROOT / "reports" / "validation_report.pdf"
+PUBLIC = config.ROOT / "dashboard" / "public"
+
+
 def main() -> None:
     DST.mkdir(parents=True, exist_ok=True)
+    if REPORT.exists():  # printed by dashboard/scripts/print_report.mjs; the site links to it
+        shutil.copyfile(REPORT, PUBLIC / REPORT.name)
+        print(f"copied {REPORT.name}")
     for source in [*(SRC / name for name in FILES), TOKENS]:
         shutil.copyfile(source, DST / source.name)
         print(f"copied {source.name}")

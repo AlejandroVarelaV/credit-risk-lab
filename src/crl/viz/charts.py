@@ -57,6 +57,7 @@ class Style:
 
 def canvas(s: Style, width: float, height: float, title: str, subtitle: str, note: str):
     fig = plt.figure(figsize=(width, height), facecolor=s.c["background"])
+    title, subtitle, note = (t.replace("$", r"\$") for t in (title, subtitle, note))      # a dollar sign is text, not mathtext
     lines = textwrap.wrap(title, int(width * 8.3))
     y = 1 - 0.22 / height
     for line in lines:
@@ -229,13 +230,19 @@ def tiles(s: Style, pub: dict):
 
 
 def og_image(pub_dir: Path, out: Path = OG) -> Path:
-    """1200x630 social preview of the curve chart, from the published JSON."""
-    pub = json.loads((pub_dir / "cumulative_default.json").read_text())
-    if problems := publish.check(pub):
-        raise SystemExit(f"cumulative_default breaks the suppression rule: {problems[:5]}")
+    """1200x630 social preview of the executive view (the ECL waterfall) when it is published, else of the curve chart."""
     matplotlib.rcParams.update({"svg.hashsalt": "crl"})
     s = Style("dark")
-    fig = curves(s, {**pub, "subtitle": "Credit Risk Lab · share of loans ever defaulted, by months since first payment", "note": ""})
+    if (pub_dir / "ecl_waterfall.json").exists():
+        from crl.viz import charts_ecl  # noqa: F401  (registers the ECL charts)
+        pub = json.loads((pub_dir / "ecl_waterfall.json").read_text())
+        name, view = "ecl_waterfall", {**pub, "subtitle": "Credit Risk Lab · expected credit loss at 31 December 2018", "note": ""}
+    else:
+        pub = json.loads((pub_dir / "cumulative_default.json").read_text())
+        name, view = "cumulative_default", {**pub, "subtitle": "Credit Risk Lab · share of loans ever defaulted, by months since first payment", "note": ""}
+    if problems := publish.check(pub):
+        raise SystemExit(f"{name} breaks the suppression rule: {problems[:5]}")
+    fig = DRAW[pub["kind"]](s, view)
     fig.set_size_inches(12, 6.3)
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=100, facecolor=fig.get_facecolor(), metadata={"Software": None})

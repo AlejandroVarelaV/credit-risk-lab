@@ -1,0 +1,512 @@
+{
+ "cells": {
+  "pf.2017.n": {
+   "m": null,
+   "v": 244673
+  },
+  "pf.2017.records": {
+   "m": null,
+   "v": 247221
+  },
+  "pf.2017.terminated": {
+   "m": null,
+   "v": 2548
+  },
+  "pf.2018.n": {
+   "m": null,
+   "v": 220507
+  },
+  "pf.2018.records": {
+   "m": null,
+   "v": 222175
+  },
+  "pf.2018.terminated": {
+   "m": null,
+   "v": 1668
+  },
+  "ra.2017": {
+   "m": null,
+   "v": 135
+  },
+  "ra.2018": {
+   "m": null,
+   "v": 141
+  },
+  "ra_in_pf.2017": {
+   "m": null,
+   "v": 135
+  },
+  "ra_in_pf.2018": {
+   "m": null,
+   "v": 141
+  },
+  "recon.2017.default_status_not_open": {
+   "m": null,
+   "v": 0
+  },
+  "recon.2017.open_alive": {
+   "m": null,
+   "v": 3650
+  },
+  "recon.2017.open_terminated": {
+   "m": null,
+   "v": 0
+  },
+  "recon.2018.default_status_not_open": {
+   "m": null,
+   "v": 0
+  },
+  "recon.2018.open_alive": {
+   "m": null,
+   "v": 3120
+  },
+  "recon.2018.open_terminated": {
+   "m": null,
+   "v": 0
+  },
+  "sicr_na.2017": {
+   "m": null,
+   "v": 5622
+  },
+  "sicr_na.2018": {
+   "m": null,
+   "v": 746
+  },
+  "sicr_na_stage12.2017": {
+   "m": null,
+   "v": 5609
+  },
+  "sicr_na_stage12.2018": {
+   "m": null,
+   "v": 745
+  },
+  "st.2017.1.n": {
+   "m": null,
+   "v": 231715
+  },
+  "st.2017.2.n": {
+   "m": null,
+   "v": 9308
+  },
+  "st.2017.3.n": {
+   "m": null,
+   "v": 3650
+  },
+  "st.2018.1.n": {
+   "m": null,
+   "v": 208992
+  },
+  "st.2018.2.n": {
+   "m": null,
+   "v": 8395
+  },
+  "st.2018.3.n": {
+   "m": null,
+   "v": 3120
+  },
+  "tm.2017.loans": {
+   "m": null,
+   "v": 244673
+  },
+  "tm.2017.min_remaining_applied": {
+   "m": null,
+   "v": 0
+  },
+  "tm.2017.rate_differ": {
+   "m": null,
+   "v": 4700
+  },
+  "tm.2017.rate_higher": {
+   "m": null,
+   "v": 46
+  },
+  "tm.2017.rate_lower": {
+   "m": null,
+   "v": 4654
+  },
+  "tm.2017.rate_null": {
+   "m": null,
+   "v": 0
+  },
+  "tm.2017.rem_beyond_longer": {
+   "m": null,
+   "v": 5337
+  },
+  "tm.2017.rem_beyond_offset": {
+   "m": null,
+   "v": 5374
+  },
+  "tm.2017.rem_beyond_shorter": {
+   "m": null,
+   "v": 37
+  },
+  "tm.2017.rem_differ": {
+   "m": null,
+   "v": 244641
+  },
+  "tm.2017.rem_le0": {
+   "m": null,
+   "v": 0
+  },
+  "tm.2017.rem_longer_than_computed": {
+   "m": null,
+   "v": 5305
+  },
+  "tm.2017.rem_null": {
+   "m": null,
+   "v": 0
+  },
+  "tm.2017.rem_shorter_than_computed": {
+   "m": null,
+   "v": 239336
+  },
+  "tm.2018.loans": {
+   "m": null,
+   "v": 220507
+  },
+  "tm.2018.min_remaining_applied": {
+   "m": null,
+   "v": 0
+  },
+  "tm.2018.rate_differ": {
+   "m": null,
+   "v": 3740
+  },
+  "tm.2018.rate_higher": {
+   "m": null,
+   "v": 31
+  },
+  "tm.2018.rate_lower": {
+   "m": null,
+   "v": 3709
+  },
+  "tm.2018.rate_null": {
+   "m": null,
+   "v": 0
+  },
+  "tm.2018.rem_beyond_longer": {
+   "m": "s",
+   "v": null
+  },
+  "tm.2018.rem_beyond_offset": {
+   "m": null,
+   "v": 4913
+  },
+  "tm.2018.rem_beyond_shorter": {
+   "m": "<30",
+   "v": null
+  },
+  "tm.2018.rem_differ": {
+   "m": null,
+   "v": 220488
+  },
+  "tm.2018.rem_le0": {
+   "m": null,
+   "v": 0
+  },
+  "tm.2018.rem_longer_than_computed": {
+   "m": null,
+   "v": 4876
+  },
+  "tm.2018.rem_null": {
+   "m": null,
+   "v": 0
+  },
+  "tm.2018.rem_shorter_than_computed": {
+   "m": null,
+   "v": 215612
+  },
+  "tr.2017.D": {
+   "m": null,
+   "v": 296
+  },
+  "tr.2017.DP": {
+   "m": "<30",
+   "v": null
+  },
+  "tr.2017.DS": {
+   "m": null,
+   "v": 2742
+  },
+  "tr.2017.DSP": {
+   "m": "s",
+   "v": null
+  },
+  "tr.2017.P": {
+   "m": "s",
+   "v": null
+  },
+  "tr.2017.S": {
+   "m": null,
+   "v": 5398
+  },
+  "tr.2017.SP": {
+   "m": "s",
+   "v": null
+  },
+  "tr.2017.any_D": {
+   "m": null,
+   "v": 3168
+  },
+  "tr.2017.any_P": {
+   "m": null,
+   "v": 872
+  },
+  "tr.2017.any_S": {
+   "m": null,
+   "v": 8551
+  },
+  "tr.2018.D": {
+   "m": null,
+   "v": 185
+  },
+  "tr.2018.DP": {
+   "m": "<30",
+   "v": null
+  },
+  "tr.2018.DS": {
+   "m": null,
+   "v": 2083
+  },
+  "tr.2018.DSP": {
+   "m": "s",
+   "v": null
+  },
+  "tr.2018.P": {
+   "m": "s",
+   "v": null
+  },
+  "tr.2018.S": {
+   "m": null,
+   "v": 5160
+  },
+  "tr.2018.SP": {
+   "m": "s",
+   "v": null
+  },
+  "tr.2018.any_D": {
+   "m": null,
+   "v": 2394
+  },
+  "tr.2018.any_P": {
+   "m": null,
+   "v": 967
+  },
+  "tr.2018.any_S": {
+   "m": null,
+   "v": 7768
+  },
+  "zero_ead.2017": {
+   "m": null,
+   "v": 0
+  },
+  "zero_ead.2018": {
+   "m": null,
+   "v": 0
+  }
+ },
+ "figure": {
+  "ead": {
+   "pf.2017.n": 41690345480.649994,
+   "pf.2018.n": 36348191129.78,
+   "ra.2017": 19778912.02,
+   "ra.2018": 22690448.62,
+   "st.2017.1.n": 39516286341.11,
+   "st.2017.2.n": 1545703013.75,
+   "st.2017.3.n": 628356125.79,
+   "st.2018.1.n": 34452059658.81,
+   "st.2018.2.n": 1362359216.8999999,
+   "st.2018.3.n": 533772254.06999993
+  },
+  "stage3_reconciles": true,
+  "stats": {
+   "2017": {
+    "mean_pd_stage1": 0.0072530339391137545,
+    "mean_pd_stage2": 0.12532935093505854,
+    "mean_pd_stage3": 0.31464174248900323,
+    "rate_abs_diff_pp_median": 2.0,
+    "rate_abs_diff_pp_p90": 3.5,
+    "rate_diff_pp_median": -2.0,
+    "rem_abs_diff_median": 1.0,
+    "rem_abs_diff_p90": 1.0,
+    "rem_beyond_abs_median": 184.0,
+    "rem_beyond_abs_p90": 245.0,
+    "rem_beyond_signed_median": 184.0,
+    "rem_convention_offset": -1.0,
+    "rem_diff_signed_median": -1.0
+   },
+   "2018": {
+    "mean_pd_stage1": 0.006544598791166675,
+    "mean_pd_stage2": 0.11561307281401949,
+    "mean_pd_stage3": 0.2961622851366232,
+    "rate_abs_diff_pp_median": 2.0,
+    "rate_abs_diff_pp_p90": 3.0,
+    "rate_diff_pp_median": -2.0,
+    "rem_abs_diff_median": 1.0,
+    "rem_abs_diff_p90": 1.0,
+    "rem_beyond_abs_median": 185.0,
+    "rem_beyond_abs_p90": 255.0,
+    "rem_beyond_signed_median": 185.0,
+    "rem_convention_offset": -1.0,
+    "rem_diff_signed_median": -1.0
+   }
+  }
+ },
+ "kind": "results",
+ "loans": {},
+ "min_cell": 30,
+ "per": {},
+ "relations": [
+  [
+   "pf.2018.records",
+   [
+    "pf.2018.terminated",
+    "pf.2018.n"
+   ]
+  ],
+  [
+   "pf.2018.n",
+   [
+    "st.2018.1.n",
+    "st.2018.2.n",
+    "st.2018.3.n"
+   ]
+  ],
+  [
+   "st.2018.2.n",
+   [
+    "tr.2018.D",
+    "tr.2018.S",
+    "tr.2018.P",
+    "tr.2018.DS",
+    "tr.2018.DP",
+    "tr.2018.SP",
+    "tr.2018.DSP"
+   ]
+  ],
+  [
+   "tr.2018.any_D",
+   [
+    "tr.2018.D",
+    "tr.2018.DS",
+    "tr.2018.DP",
+    "tr.2018.DSP"
+   ]
+  ],
+  [
+   "tr.2018.any_S",
+   [
+    "tr.2018.S",
+    "tr.2018.DS",
+    "tr.2018.SP",
+    "tr.2018.DSP"
+   ]
+  ],
+  [
+   "tr.2018.any_P",
+   [
+    "tr.2018.P",
+    "tr.2018.DP",
+    "tr.2018.SP",
+    "tr.2018.DSP"
+   ]
+  ],
+  [
+   "tm.2018.rem_differ",
+   [
+    "tm.2018.rem_longer_than_computed",
+    "tm.2018.rem_shorter_than_computed"
+   ]
+  ],
+  [
+   "tm.2018.rem_beyond_offset",
+   [
+    "tm.2018.rem_beyond_longer",
+    "tm.2018.rem_beyond_shorter"
+   ]
+  ],
+  [
+   "tm.2018.rate_differ",
+   [
+    "tm.2018.rate_lower",
+    "tm.2018.rate_higher"
+   ]
+  ],
+  [
+   "pf.2017.records",
+   [
+    "pf.2017.terminated",
+    "pf.2017.n"
+   ]
+  ],
+  [
+   "pf.2017.n",
+   [
+    "st.2017.1.n",
+    "st.2017.2.n",
+    "st.2017.3.n"
+   ]
+  ],
+  [
+   "st.2017.2.n",
+   [
+    "tr.2017.D",
+    "tr.2017.S",
+    "tr.2017.P",
+    "tr.2017.DS",
+    "tr.2017.DP",
+    "tr.2017.SP",
+    "tr.2017.DSP"
+   ]
+  ],
+  [
+   "tr.2017.any_D",
+   [
+    "tr.2017.D",
+    "tr.2017.DS",
+    "tr.2017.DP",
+    "tr.2017.DSP"
+   ]
+  ],
+  [
+   "tr.2017.any_S",
+   [
+    "tr.2017.S",
+    "tr.2017.DS",
+    "tr.2017.SP",
+    "tr.2017.DSP"
+   ]
+  ],
+  [
+   "tr.2017.any_P",
+   [
+    "tr.2017.P",
+    "tr.2017.DP",
+    "tr.2017.SP",
+    "tr.2017.DSP"
+   ]
+  ],
+  [
+   "tm.2017.rem_differ",
+   [
+    "tm.2017.rem_longer_than_computed",
+    "tm.2017.rem_shorter_than_computed"
+   ]
+  ],
+  [
+   "tm.2017.rem_beyond_offset",
+   [
+    "tm.2017.rem_beyond_longer",
+    "tm.2017.rem_beyond_shorter"
+   ]
+  ],
+  [
+   "tm.2017.rate_differ",
+   [
+    "tm.2017.rate_lower",
+    "tm.2017.rate_higher"
+   ]
+  ]
+ ],
+ "tables": []
+}

@@ -8,7 +8,6 @@ import argparse
 import json
 
 from crl import config, publish
-from crl.ecl import scenarios
 from crl.ecl.portfolio import as_results, ecl_dir, json_dir
 
 
@@ -35,7 +34,14 @@ def satellite(profile: str) -> None:
     pub = as_results(pub, coef=fit["coef"], se=fit["se"], p=fit["p"], z=fit["z"], expected_sign=res["expected_sign"],
                wrong_sign=res["wrong_sign"], check_phase2={k: v["max_abs_diff"] for k, v in res["check_phase2"].items()},
                years={part: [{k: v for k, v in r.items() if k not in ("rows", "loans", "defaults", "defaults_disaster")}
-                             for r in res[f"{part}_by_year"]] for part in ("dev", "oot")})
+                             for r in res[f"{part}_by_year"]] for part in ("dev", "oot")},
+               macro_mean=fit["macro_mean"],
+               previous={"coef": res["previous"]["fit"]["coef"], "se": res["previous"]["fit"]["se"], "p": res["previous"]["fit"]["p"],
+                         "macro_mean": res["previous"]["fit"]["macro_mean"],
+                         "years": {part: [{k: v for k, v in r.items() if k not in ("rows", "loans", "defaults", "defaults_disaster")}
+                                          for r in res["previous"][f"{part}_by_year"]] for part in ("dev", "oot")}},
+               intercept_sensitivity={**{k: v for k, v in res["intercept_sensitivity"].items() if k != "oot_by_year"},
+                                      "oot_predicted": {str(r["year"]): r["predicted_satellite"] for r in res["intercept_sensitivity"]["oot_by_year"]}})
     write(profile, "ecl_satellite.json", pub)
 
 
@@ -56,20 +62,10 @@ def curves(profile: str) -> None:
     write(profile, "ecl_curves.json", pub)
 
 
-def scenario_paths(profile: str) -> None:
-    df, meta = scenarios.load()
-    pub = publish.make({}, [], [])
-    pub = as_results(pub, source=meta, history_last={"quarter": "2018Q4", **df[(df["scenario"] == "history") & (df["quarter"] == "2018Q4")]
-                                                                  [["unemployment", "hpi"]].iloc[0].to_dict()},
-               paths={n: g[["quarter", "unemployment", "hpi"]].to_dict("records") for n, g in df[df["scenario"] != "history"].groupby("scenario", sort=False)})
-    write(profile, "ecl_scenarios.json", pub)
-
-
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", choices=config.PROFILES, default="real")
     a = ap.parse_args()
     satellite(a.profile)
     curves(a.profile)
-    scenario_paths(a.profile)
-    print("published ecl_satellite.json, ecl_curves.json, ecl_scenarios.json")
+    print("published ecl_satellite.json, ecl_curves.json")

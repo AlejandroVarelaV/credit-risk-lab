@@ -188,165 +188,346 @@
    "oot": 0.0
   },
   "coef": {
-   "const": -0.18915680190843812,
-   "hpi_change_12m_state": -0.026918811140866448,
-   "unrate_change_12m": 0.15977886454785442
+   "const": -0.09825606033299905,
+   "hpi_change_12m_state": -0.027361363112431245,
+   "unrate_change_12m": 0.15652423565672605
   },
   "expected_sign": {
    "hpi_change_12m_state": -1,
    "unrate_change_12m": 1
   },
+  "intercept_sensitivity": {
+   "const": -0.48855216254495654,
+   "const_development": -0.09825606033299905,
+   "defaults": 6493,
+   "n_rows": 994431,
+   "oot_predicted": {
+    "2014": 0.007069901287660485,
+    "2015": 0.006778394951620393,
+    "2016": 0.005979526629837554,
+    "2017": 0.006345910513638016,
+    "2018": 0.005744016834793712
+   },
+   "se": 0.013019831799819586,
+   "years": [
+    2014,
+    2015,
+    2016,
+    2017
+   ]
+  },
+  "macro_mean": {
+   "hpi_change_12m_state": -1.4266828908745826,
+   "unrate_change_12m": 0.16828327572168722
+  },
   "p": {
-   "const": 7.442382982448409e-97,
-   "hpi_change_12m_state": 6.233920048441437e-118,
-   "unrate_change_12m": 2.3669816272922146e-265
+   "const": 5.842895520130858e-34,
+   "hpi_change_12m_state": 3.8594066561143377e-115,
+   "unrate_change_12m": 2.759338944728438e-204
+  },
+  "previous": {
+   "coef": {
+    "const": -0.18915680190843812,
+    "hpi_change_12m_state": -0.026918811140866448,
+    "unrate_change_12m": 0.15977886454785442
+   },
+   "macro_mean": {
+    "hpi_change_12m_state": -1.8927937091717306,
+    "unrate_change_12m": 0.3431773022675807
+   },
+   "p": {
+    "const": 7.442382982448409e-97,
+    "hpi_change_12m_state": 6.233920048441437e-118,
+    "unrate_change_12m": 2.3669816272922146e-265
+   },
+   "se": {
+    "const": 0.009057378886583681,
+    "hpi_change_12m_state": 0.0011659654199314515,
+    "unrate_change_12m": 0.004591243644101633
+   },
+   "years": {
+    "dev": [
+     {
+      "hpi_change_12m_state_mean": 12.486240394274505,
+      "hpi_change_12m_state_sd": 7.80431236386749,
+      "observed": 0.004392590698863504,
+      "observed_no_disaster": 0.004392590698863504,
+      "predicted_satellite": 0.005979120192295611,
+      "predicted_scorecard": 0.010582208375872378,
+      "unrate_change_12m": -0.4000000000000003,
+      "year": 2005
+     },
+     {
+      "hpi_change_12m_state_mean": 6.2098505671982025,
+      "hpi_change_12m_state_sd": 4.7823386684611595,
+      "observed": 0.008854706026087058,
+      "observed_no_disaster": 0.008843070407130307,
+      "predicted_satellite": 0.009182741835818924,
+      "predicted_scorecard": 0.013716282465336413,
+      "unrate_change_12m": -0.5,
+      "year": 2006
+     },
+     {
+      "hpi_change_12m_state_mean": 0.28143614084276425,
+      "hpi_change_12m_state_sd": 3.8882484343992223,
+      "observed": 0.018933350184041325,
+      "observed_no_disaster": 0.018743779719119762,
+      "predicted_satellite": 0.015127287656657022,
+      "predicted_scorecard": 0.01710229465400943,
+      "unrate_change_12m": 0.20000000000000018,
+      "year": 2007
+     },
+     {
+      "hpi_change_12m_state_mean": -6.6513920358947285,
+      "hpi_change_12m_state_sd": 7.607378233698043,
+      "observed": 0.04057088769696182,
+      "observed_no_disaster": 0.04024919111869985,
+      "predicted_satellite": 0.0320013183404632,
+      "predicted_scorecard": 0.023121608866073888,
+      "unrate_change_12m": 2.1,
+      "year": 2008
+     },
+     {
+      "hpi_change_12m_state_mean": -5.712076313534841,
+      "hpi_change_12m_state_sd": 4.307584782023898,
+      "observed": 0.03216826476956387,
+      "observed_no_disaster": 0.031981511418216625,
+      "predicted_satellite": 0.03908700219980814,
+      "predicted_scorecard": 0.0266664075414206,
+      "unrate_change_12m": 3.100000000000001,
+      "year": 2009
+     },
+     {
+      "hpi_change_12m_state_mean": -2.0250454781535727,
+      "hpi_change_12m_state_sd": 2.235252246049911,
+      "observed": 0.022568311106966336,
+      "observed_no_disaster": 0.022420196279574964,
+      "predicted_satellite": 0.022339834700253434,
+      "predicted_scorecard": 0.024710567810611612,
+      "unrate_change_12m": -0.09999999999999966,
+      "year": 2010
+     },
+     {
+      "hpi_change_12m_state_mean": -4.694431904370062,
+      "hpi_change_12m_state_sd": 2.5719572065556524,
+      "observed": 0.017239822182974922,
+      "observed_no_disaster": 0.01705919540806599,
+      "predicted_satellite": 0.018385314058641623,
+      "predicted_scorecard": 0.022094485944536373,
+      "unrate_change_12m": -1.200000000000001,
+      "year": 2011
+     },
+     {
+      "hpi_change_12m_state_mean": 0.21331066747680244,
+      "hpi_change_12m_state_sd": 1.674982230759879,
+      "observed": 0.012647712825500057,
+      "observed_no_disaster": 0.012455236619104783,
+      "predicted_satellite": 0.014665861763711492,
+      "predicted_scorecard": 0.01938178983309818,
+      "unrate_change_12m": -0.8999999999999994,
+      "year": 2012
+     }
+    ],
+    "oot": [
+     {
+      "hpi_change_12m_state_mean": 5.275430599892943,
+      "hpi_change_12m_state_sd": 3.1439217149889624,
+      "observed": 0.006898140445627552,
+      "observed_no_disaster": 0.006599519647115536,
+      "predicted_satellite": 0.008649539708432559,
+      "predicted_scorecard": 0.01360213159898853,
+      "unrate_change_12m": -1.100000000000001,
+      "year": 2014
+     },
+     {
+      "hpi_change_12m_state_mean": 5.152477465916352,
+      "hpi_change_12m_state_sd": 2.4992766874684764,
+      "observed": 0.005894566303056995,
+      "observed_no_disaster": 0.005347972096169122,
+      "predicted_satellite": 0.00846598572257336,
+      "predicted_scorecard": 0.01257466589540692,
+      "unrate_change_12m": -0.6999999999999998,
+      "year": 2015
+     },
+     {
+      "hpi_change_12m_state_mean": 5.640810880894574,
+      "hpi_change_12m_state_sd": 2.27175468124548,
+      "observed": 0.0074999623306763906,
+      "observed_no_disaster": 0.0051305618756309615,
+      "predicted_satellite": 0.008094896537564476,
+      "predicted_scorecard": 0.011708829257356277,
+      "unrate_change_12m": -0.3999999999999994,
+      "year": 2016
+     },
+     {
+      "hpi_change_12m_state_mean": 5.424738666508517,
+      "hpi_change_12m_state_sd": 2.1575809138262967,
+      "observed": 0.005768990634755463,
+      "observed_no_disaster": 0.004528616024973986,
+      "predicted_satellite": 0.00805032629609037,
+      "predicted_scorecard": 0.011706605216433168,
+      "unrate_change_12m": -0.5,
+      "year": 2017
+     },
+     {
+      "hpi_change_12m_state_mean": 5.43544375619115,
+      "hpi_change_12m_state_sd": 2.15135344035455,
+      "observed": 0.005052557684136631,
+      "observed_no_disaster": 0.0036993589625168573,
+      "predicted_satellite": 0.007327663653097913,
+      "predicted_scorecard": 0.01053200126834551,
+      "unrate_change_12m": -0.40000000000000036,
+      "year": 2018
+     }
+    ]
+   }
   },
   "se": {
-   "const": 0.009057378886583681,
-   "hpi_change_12m_state": 0.0011659654199314515,
-   "unrate_change_12m": 0.004591243644101633
+   "const": 0.008087918202687127,
+   "hpi_change_12m_state": 0.0011996629720153005,
+   "unrate_change_12m": 0.0051322575237492596
   },
   "wrong_sign": [],
   "years": {
    "dev": [
     {
-     "hpi_change_12m_state_mean": 12.486240394274505,
-     "hpi_change_12m_state_sd": 7.80431236386749,
+     "hpi_change_12m_state_mean": 4.669473605407184,
+     "hpi_change_12m_state_sd": 3.661765998154057,
      "observed": 0.004392590698863504,
      "observed_no_disaster": 0.004392590698863504,
-     "predicted_satellite": 0.005979120192295611,
+     "predicted_satellite": 0.00789079336644995,
      "predicted_scorecard": 0.010582208375872378,
-     "unrate_change_12m": -0.4000000000000003,
+     "unrate_change_12m": -0.5333333333333332,
      "year": 2005
     },
     {
-     "hpi_change_12m_state_mean": 6.2098505671982025,
-     "hpi_change_12m_state_sd": 4.7823386684611595,
+     "hpi_change_12m_state_mean": -1.207512969337696,
+     "hpi_change_12m_state_sd": 4.418357409128319,
      "observed": 0.008854706026087058,
      "observed_no_disaster": 0.008843070407130307,
-     "predicted_satellite": 0.009182741835818924,
+     "predicted_satellite": 0.013921085347308817,
      "predicted_scorecard": 0.013716282465336413,
-     "unrate_change_12m": -0.5,
+     "unrate_change_12m": 0.36666666666666625,
      "year": 2006
     },
     {
-     "hpi_change_12m_state_mean": 0.28143614084276425,
-     "hpi_change_12m_state_sd": 3.8882484343992223,
+     "hpi_change_12m_state_mean": -7.112961625080425,
+     "hpi_change_12m_state_sd": 7.568056178744783,
      "observed": 0.018933350184041325,
      "observed_no_disaster": 0.018743779719119762,
-     "predicted_satellite": 0.015127287656657022,
+     "predicted_satellite": 0.02595770053371949,
      "predicted_scorecard": 0.01710229465400943,
-     "unrate_change_12m": 0.20000000000000018,
+     "unrate_change_12m": 2.0666666666666664,
      "year": 2007
     },
     {
-     "hpi_change_12m_state_mean": -6.6513920358947285,
-     "hpi_change_12m_state_sd": 7.607378233698043,
+     "hpi_change_12m_state_mean": -5.592347994266033,
+     "hpi_change_12m_state_sd": 3.6243763512318306,
      "observed": 0.04057088769696182,
      "observed_no_disaster": 0.04024919111869985,
-     "predicted_satellite": 0.0320013183404632,
+     "predicted_satellite": 0.03639773553689946,
      "predicted_scorecard": 0.023121608866073888,
-     "unrate_change_12m": 2.1,
+     "unrate_change_12m": 3.0666666666666647,
      "year": 2008
     },
     {
-     "hpi_change_12m_state_mean": -5.712076313534841,
-     "hpi_change_12m_state_sd": 4.307584782023898,
+     "hpi_change_12m_state_mean": -1.9933006985155008,
+     "hpi_change_12m_state_sd": 2.0603594252982282,
      "observed": 0.03216826476956387,
      "observed_no_disaster": 0.031981511418216625,
-     "predicted_satellite": 0.03908700219980814,
+     "predicted_satellite": 0.02478702156753827,
      "predicted_scorecard": 0.0266664075414206,
-     "unrate_change_12m": 3.100000000000001,
+     "unrate_change_12m": -0.43333333333332996,
      "year": 2009
     },
     {
-     "hpi_change_12m_state_mean": -2.0250454781535727,
-     "hpi_change_12m_state_sd": 2.235252246049911,
+     "hpi_change_12m_state_mean": -3.541156568227224,
+     "hpi_change_12m_state_sd": 2.0578324520177533,
      "observed": 0.022568311106966336,
      "observed_no_disaster": 0.022420196279574964,
-     "predicted_satellite": 0.022339834700253434,
+     "predicted_satellite": 0.022540533184784734,
      "predicted_scorecard": 0.024710567810611612,
-     "unrate_change_12m": -0.09999999999999966,
+     "unrate_change_12m": -0.8666666666666688,
      "year": 2010
     },
     {
-     "hpi_change_12m_state_mean": -4.694431904370062,
-     "hpi_change_12m_state_sd": 2.5719572065556524,
+     "hpi_change_12m_state_mean": 0.6092336953173375,
+     "hpi_change_12m_state_sd": 2.103901249949844,
      "observed": 0.017239822182974922,
      "observed_no_disaster": 0.01705919540806599,
-     "predicted_satellite": 0.018385314058641623,
+     "predicted_satellite": 0.018074450809759005,
      "predicted_scorecard": 0.022094485944536373,
-     "unrate_change_12m": -1.200000000000001,
+     "unrate_change_12m": -0.8333333333333329,
      "year": 2011
     },
     {
-     "hpi_change_12m_state_mean": 0.21331066747680244,
-     "hpi_change_12m_state_sd": 1.674982230759879,
+     "hpi_change_12m_state_mean": 4.5951780663169846,
+     "hpi_change_12m_state_sd": 5.4755293876547775,
      "observed": 0.012647712825500057,
      "observed_no_disaster": 0.012455236619104783,
-     "predicted_satellite": 0.014665861763711492,
+     "predicted_satellite": 0.014181509322450634,
      "predicted_scorecard": 0.01938178983309818,
-     "unrate_change_12m": -0.8999999999999994,
+     "unrate_change_12m": -0.8666666666666661,
      "year": 2012
     }
    ],
    "oot": [
     {
-     "hpi_change_12m_state_mean": 5.275430599892943,
-     "hpi_change_12m_state_sd": 3.1439217149889624,
+     "hpi_change_12m_state_mean": 5.116651156515039,
+     "hpi_change_12m_state_sd": 2.606805611314712,
      "observed": 0.006898140445627552,
      "observed_no_disaster": 0.006599519647115536,
-     "predicted_satellite": 0.008649539708432559,
+     "predicted_satellite": 0.010040330953500242,
      "predicted_scorecard": 0.01360213159898853,
-     "unrate_change_12m": -1.100000000000001,
+     "unrate_change_12m": -0.6666666666666672,
      "year": 2014
     },
     {
-     "hpi_change_12m_state_mean": 5.152477465916352,
-     "hpi_change_12m_state_sd": 2.4992766874684764,
+     "hpi_change_12m_state_mean": 5.5760670305394795,
+     "hpi_change_12m_state_sd": 2.16933653837652,
      "observed": 0.005894566303056995,
      "observed_no_disaster": 0.005347972096169122,
-     "predicted_satellite": 0.00846598572257336,
+     "predicted_satellite": 0.00966920267635423,
      "predicted_scorecard": 0.01257466589540692,
-     "unrate_change_12m": -0.6999999999999998,
+     "unrate_change_12m": -0.26666666666666666,
      "year": 2015
     },
     {
-     "hpi_change_12m_state_mean": 5.640810880894574,
-     "hpi_change_12m_state_sd": 2.27175468124548,
+     "hpi_change_12m_state_mean": 5.509322404733327,
+     "hpi_change_12m_state_sd": 2.199824392103892,
      "observed": 0.0074999623306763906,
      "observed_no_disaster": 0.0051305618756309615,
-     "predicted_satellite": 0.008094896537564476,
+     "predicted_satellite": 0.008577844509932141,
      "predicted_scorecard": 0.011708829257356277,
-     "unrate_change_12m": -0.3999999999999994,
+     "unrate_change_12m": -0.5999999999999998,
      "year": 2016
     },
     {
-     "hpi_change_12m_state_mean": 5.424738666508517,
-     "hpi_change_12m_state_sd": 2.1575809138262967,
+     "hpi_change_12m_state_mean": 4.882409764353163,
+     "hpi_change_12m_state_sd": 2.027415573945186,
      "observed": 0.005768990634755463,
      "observed_no_disaster": 0.004528616024973986,
-     "predicted_satellite": 0.00805032629609037,
+     "predicted_satellite": 0.009075540641813004,
      "predicted_scorecard": 0.011706605216433168,
-     "unrate_change_12m": -0.5,
+     "unrate_change_12m": -0.33333333333333354,
      "year": 2017
     },
     {
-     "hpi_change_12m_state_mean": 5.43544375619115,
-     "hpi_change_12m_state_sd": 2.15135344035455,
+     "hpi_change_12m_state_mean": 4.971144541232805,
+     "hpi_change_12m_state_sd": 1.0569080765119625,
      "observed": 0.005052557684136631,
      "observed_no_disaster": 0.0036993589625168573,
-     "predicted_satellite": 0.007327663653097913,
+     "predicted_satellite": 0.008237106955862149,
      "predicted_scorecard": 0.01053200126834551,
-     "unrate_change_12m": -0.40000000000000036,
+     "unrate_change_12m": -0.23333333333333345,
      "year": 2018
     }
    ]
   },
   "z": {
-   "const": -20.884276155061617,
-   "hpi_change_12m_state": -23.087143649979804,
-   "unrate_change_12m": 34.80078099386474
+   "const": -12.148498274915106,
+   "hpi_change_12m_state": -22.807541576837362,
+   "unrate_change_12m": 30.498125811578657
   }
  },
  "kind": "results",

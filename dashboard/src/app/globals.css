@@ -1,6 +1,9 @@
+/* Fallbacks matched to the web fonts (overrides computed from the font files against Arial). Arial-compatible names are listed because a browser on Linux does not resolve local(Arial) to its substitute. */
+@font-face { font-family: "body-fb"; src: local("Arial"), local("Liberation Sans"), local("Arimo"), local("Helvetica"); ascent-override: 114.52%; descent-override: 44.74%; line-gap-override: 0%; size-adjust: 89.41%; }
+@font-face { font-family: "heading-fb"; src: local("Arial"), local("Liberation Sans"), local("Arimo"), local("Helvetica"); ascent-override: 99.65%; descent-override: 24.81%; line-gap-override: 0%; size-adjust: 97.21%; }
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0 auto; max-width: 1100px; padding: 16px; background: var(--background); color: var(--text); font: 17px/1.5 var(--font-body), sans-serif; }
-h1, h2, .value, .period { font-family: var(--font-heading), sans-serif; line-height: 1.2; }
+body { margin: 0 auto; max-width: 1100px; padding: 16px; background: var(--background); color: var(--text); font: 17px/1.5 var(--font-body), body-fb, sans-serif; }
+h1, h2, .value, .period { font-family: var(--font-heading), heading-fb, sans-serif; line-height: 1.2; }
 h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 0.2em 0; }
 h2 { font-size: clamp(1.2rem, 3.2vw, 1.6rem); margin: 0 0 0.3em; text-wrap: balance; }
 a { color: var(--accent); }
@@ -43,7 +46,7 @@ main > section { margin-top: 24px; background: var(--panel); border-radius: 10px
 .legend button[aria-pressed="true"] { border-color: var(--accent); background: var(--background); }
 
 .tiles { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 2px; max-width: 760px; }
-.tile { position: relative; aspect-ratio: 1; min-width: 0; min-height: 0; overflow: hidden; padding: 0; border: 0; border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 13px/1.15 var(--font-body), sans-serif; cursor: pointer; }
+.tile { position: relative; aspect-ratio: 1; min-width: 0; min-height: 0; overflow: hidden; padding: 0; border: 0; border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 13px/1.15 var(--font-body), body-fb, sans-serif; cursor: pointer; }
 .tile.nodata { border: 1.5px solid var(--muted); }
 .tile.territory { margin-top: 14px; }
 .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--text); }
@@ -143,3 +146,34 @@ footer { margin-top: 24px; }
 .bars.wide li { grid-template-columns: 6em 1fr 4.5em; }
 .bars.wide i { background: var(--accent); }
 .panel-title { font-size: 1rem; margin: 10px 0 4px; }
+
+/* Phase 4: pages, executive view */
+nav[aria-label="Pages"] { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; }
+nav[aria-label="Pages"] a { display: inline-flex; align-items: center; min-height: 32px; }
+nav[aria-label="Pages"] a[aria-current="page"] { color: var(--text); font-weight: 700; text-decoration: none; border-bottom: 2px solid var(--accent); }
+body:has(.exec) { max-width: 1360px; }
+.exec .kpis { display: grid; gap: 12px 28px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 12px; }
+.exec .kpis p { margin: 0; }
+.exec .value { font-size: 2.2rem; }
+.label { color: var(--muted); font-size: 0.9rem; }
+.mix { list-style: none; padding: 0; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.mix span { color: var(--muted); }
+.exec-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); margin-top: 16px; }
+.exec-grid > section { margin-top: 0; }
+@media (max-width: 960px) { .exec-grid { grid-template-columns: minmax(0, 1fr); } }
+.exec h2 { font-size: clamp(1.1rem, 2.6vw, 1.35rem); }
+.waterfall { list-style: none; padding: 0; margin: 8px 0; }
+.waterfall li { display: grid; grid-template-columns: 11.5em 1fr 6.5em; gap: 8px; align-items: center; padding: 3px 0; }
+.waterfall li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.waterfall .track { position: relative; height: 16px; background: var(--background); }
+.waterfall i { position: absolute; top: 0; bottom: 0; background: var(--faded); }
+.waterfall .total:last-child i { background: var(--accent); }
+.waterfall .delta i { background: var(--accent); opacity: 0.6; }
+@media (max-width: 560px) { .waterfall li { grid-template-columns: 1fr 5.5em; } .waterfall .track { grid-column: 1 / -1; grid-row: 2; } }
+.sliders { display: grid; gap: 10px; }
+.sliders label { display: grid; gap: 2px; }
+.sliders input { width: 100%; min-height: 28px; accent-color: var(--accent); }
+.sliders .readout { color: var(--text); margin: 2px 0 0; }
+.next { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 14px; }
+.next a { display: inline-flex; align-items: center; min-height: 32px; }
+.exec .note { margin: 8px 0 0; }

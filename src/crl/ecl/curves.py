@@ -12,6 +12,10 @@ from __future__ import annotations
 import argparse
 import json
 
+import numpy as np
+import statsmodels.api as sm
+from scipy.special import expit
+
 from crl import config
 from crl.ecl.portfolio import ecl_dir
 from crl.pd.extract import out_path
@@ -36,6 +40,29 @@ def pool(defaults: list[int], minimum: int) -> list[tuple[int, int]]:
     return sorted(bands)
 
 
+def year_adjusted(con, src: str, where: str, age: str, bands: list[tuple[int, int]]) -> dict:
+    """Age hazard with observation-year fixed effects: logit P(default) = gamma_band + alpha_year (alpha of the first year = 0), fitted on the
+    counts of (age band, observation year) cells, so the crisis years do not shape the age curve. The adjusted hazard of a band is the mean of
+    expit(gamma_band + alpha_year) over the development rows (standardised to the same year mix for every band). `log_odds` are the gamma."""
+    case = " ".join(f"when {age} between {lo} and {hi} then {i}" for i, (lo, hi) in enumerate(bands))
+    cells = con.execute(f"select case {case} end as b, obs_year, count(*), sum(default_12m) from {src} where {where} group by 1, 2 order by 1, 2").fetchall()
+    years = sorted({c[1] for c in cells})
+    X = np.zeros((len(cells), len(bands) + len(years) - 1))
+    n = np.array([c[2] for c in cells], float)
+    d = np.array([c[3] for c in cells], float)
+    for r, (b, y, _, _) in enumerate(cells):
+        X[r, b] = 1
+        if years.index(y) > 0:
+            X[r, len(bands) + years.index(y) - 1] = 1
+    res = sm.GLM(np.column_stack([d, n - d]), X, family=sm.families.Binomial()).fit()
+    gamma = res.params[: len(bands)]
+    alpha = np.concatenate([[0.0], res.params[len(bands):]])
+    share = {y: float(sum(c[2] for c in cells if c[1] == y) / n.sum()) for y in years}
+    adjusted = [float(sum(share[y] * expit(g + a) for y, a in zip(years, alpha, strict=True))) for g in gamma]
+    return {"years": years, "log_odds": [float(g) for g in gamma], "year_effects": [float(a) for a in alpha], "adjusted_hazard": adjusted,
+            "year_mix": share, "converged": bool(res.converged), "se_log_odds": [float(e) for e in res.bse[: len(bands)]]}
+
+
 def main(profile: str) -> None:
     p = config.load_params(profile)
     minimum = p["ecl"]["curve_min_defaults"]
@@ -56,7 +83,7 @@ def main(profile: str) -> None:
             f"where {where} and {age} between {lo} and {hi}").fetchone()
         out.append({"age_first": lo, "age_last": hi, "open_ended": hi == len(ages) - 1, "rows": int(n), "defaults": int(d),
                     "prepayments": int(pre), "loans": int(loans), "hazard": d / n, "prepay": pre / n})
-    res = {"min_defaults": minimum, "max_age_observed": len(ages) - 1, "bands": out}
+    res = {"min_defaults": minimum, "max_age_observed": len(ages) - 1, "bands": out, "year_adjusted": year_adjusted(con, src, where, age, bands)}
     path = ecl_dir(profile) / "curves.json"
     path.write_text(json.dumps(res, indent=1))
     print(f"curves[{profile}]: ages 0..{len(ages) - 1}, {len(out)} bands -> {path.relative_to(config.ROOT)}")

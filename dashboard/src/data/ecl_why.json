@@ -1,0 +1,48 @@
+{
+ "cells": {},
+ "figure": {
+  "dropped": {},
+  "lines": {
+   "ecl-backtest": {
+    "numbers": {
+     "predicted": 1958.6037376765526,
+     "realised": 1059
+    },
+    "text": "In 2019 the baseline PDs summed to 1,959 defaults against 1,059 realised (1.8 times): the PDs rest on a calibration that includes the crisis years, and a ratio this far above 1 is consistent with a calm year. A calm year cannot show how the model behaves when losses rise."
+   },
+   "ecl-grid": {
+    "numbers": {
+     "dh": 1.581195489965773,
+     "du": 0.40884334104511844
+    },
+    "text": "This comparison depends on the link in changes rather than levels: unemployment acts through the PD of the first year only, house prices through the PD and, for a 40% fall, the LGD of every loan. A 6-point rise adds 41%, a 40% fall adds 158%. A model in levels would let a lasting rise in unemployment keep raising the PD in every later year, and the ranking could change; the two shocks are also different in size, so the ranking is not a statement about the economy."
+   },
+   "ecl-migration": {
+    "numbers": {
+     "share": 0.20931506849315068
+    },
+    "text": "21% of the loans in stage 3 a year earlier are in stage 2 now: after a default is cured, a loan stays in stage 2 for twelve months of probation."
+   },
+   "ecl-scenarios": {
+    "numbers": {
+     "peak": 10.0
+    },
+    "text": "The paths are the Federal Reserve's 2019 stress test scenarios, built for banks' capital, not for IFRS 9: the severely adverse path peaks at 10.0% unemployment. Only 13 quarters are defined, so later years revert to the long-run PD within 2 years."
+   },
+   "ecl-waterfall": {
+    "numbers": {
+     "k": 1.9267594449311218,
+     "ratio": 3.243232690530143,
+     "weight": 0.1
+    },
+    "text": "The severely adverse ECL is 3.2 times the baseline, but it carries a 10% weight, so it adds $27.0 m to the baseline $120.2 m. Two things drive the gap: PD rises (year-1 odds x3.2) and LGD is scaled 1.93 times to reach the 26.8% downturn LGD."
+   }
+  }
+ },
+ "kind": "results",
+ "loans": {},
+ "min_cell": 30,
+ "per": {},
+ "relations": [],
+ "tables": []
+}
