@@ -16,7 +16,10 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_SUFFIX = {".parquet", ".duckdb", ".zip", ".csv", ".txt", ".db", ".feather", ".arrow", ".pkl", ".joblib", ".npy", ".npz"}
 ALLOWED_TXT = {"requirements.in", "requirements.lock"}
 LOAN_ID = re.compile(rb"F\d{2}Q\d\d{6,}")
-MADE_UP = {"tests/test_zero_balance_guard.py"}  # GHOST = "F06Q19999999", a made-up identifier, see the comment there
+MADE_UP = {"tests/test_zero_balance_guard.py"}  # the made-up identifier GHOST in that test, see the comment there
+# One earlier commit quoted that same made-up identifier in a comment of this file. History is not rewritten, so the pair is listed.
+# Checked against the raw origination files: 0 matches (aggregate count, 2026-12-22).
+MADE_UP_HISTORY = {("73990be6", "src/crl/release_check.py")}
 TEXT = {".py", ".md", ".json", ".sql", ".yml", ".yaml", ".ts", ".tsx", ".mjs", ".css", ".html", ".svg", ".txt", ".toml", ".lock", ".in"}
 HISTORY_DATA = {".parquet", ".duckdb", ".zip", ".csv", ".db"}
 BIG = 1_000_000
@@ -75,7 +78,7 @@ def main() -> int:
             elif line.startswith(b"+") and not line.startswith(b"+++") and LOAN_ID.search(line):
                 hits[(rev[:8], path)] = hits.get((rev[:8], path), 0) + 1
     print("\nhistory: added lines matching the loan sequence pattern, by commit and file:", {f"{r} {p}": n for (r, p), n in hits.items()} or "none")
-    stray = {k: n for k, n in hits.items() if k[1] not in MADE_UP}
+    stray = {k: n for k, n in hits.items() if k[1] not in MADE_UP and k not in MADE_UP_HISTORY}
     blocking = {f: w for f, w in flags.items() if any(x.startswith(("data-like", "under data/")) or ("loan sequence" in x and f not in MADE_UP) for x in w)}
     print(f"\nblocking (data-like, under data/, unexplained identifier): {len(blocking)} tracked, "
           f"{len(bad_paths)} in history, {len(stray)} identifier hits in history")

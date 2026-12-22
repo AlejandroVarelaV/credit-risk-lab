@@ -183,13 +183,18 @@ def pmms_facts() -> tuple[str, str]:
     fc = macro.get("fred_check")
     if not fc:
         fred_check = "Comparison with FRED: NOT RUN (`python ingest/fred.py --check-fred`)."
-    elif all(x["reachable"] for x in fc["series"].values()):
-        fred_check = ("Comparison with FRED on " + fc["date"] + ", maximum absolute difference over the shared weekly dates: "
-                      + "; ".join(f"{k} {x['max_abs_difference']:.4f} percentage points ({x['shared_dates']:,} dates)" for k, x in fc["series"].items()) + ".")
     else:
-        fred_check = (f"Comparison with FRED: NOT RUN. FRED refused the request on {fc['date']} (the same happened on the first attempt), so the cached Freddie Mac values "
-                      f"are not cross-checked; `python ingest/fred.py --check-fred` repeats the check when FRED answers.")
-    src = (macro.get("added_series", {}).get("MORTGAGE30US") or {}).get("source", "FRED")
+        parts = []
+        for k, x in sorted(fc["series"].items()):
+            if x["reachable"] and x.get("max_abs_difference") is not None:
+                parts.append(f"{k} {x['max_abs_difference']:.4f} percentage points over {x['shared_dates']:,} shared dates")
+            elif x["reachable"]:
+                parts.append(f"{k} no shared dates")
+            else:
+                parts.append(f"{k} not compared (FRED did not answer)")
+        fred_check = f"Comparison with FRED on {fc['date']}, maximum absolute difference: " + "; ".join(parts) + "."
+    added = macro.get("added_series", {}).get("MORTGAGE30US") or {}
+    src = f"{added.get('source', 'FRED')}, pulled on {added['pull_date']}" if added.get("pull_date") else added.get("source", "FRED")
     return src, fred_check
 
 
