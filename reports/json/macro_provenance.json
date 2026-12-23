@@ -1,0 +1,27 @@
+{
+  "fred_check": {
+    "date": "2026-12-22",
+    "series": {
+      "MORTGAGE15US": {
+        "max_abs_difference": 0.0,
+        "reachable": true,
+        "shared_dates": 1843
+      },
+      "MORTGAGE30US": {
+        "max_abs_difference": 0.0,
+        "reachable": true,
+        "shared_dates": 2908
+      }
+    }
+  },
+  "series": {
+    "MORTGAGE15US": {
+      "pull_date": "2026-12-20",
+      "source": "Freddie Mac PMMS history file (FRED was not reachable)"
+    },
+    "MORTGAGE30US": {
+      "pull_date": "2026-12-20",
+      "source": "Freddie Mac PMMS history file (FRED was not reachable)"
+    }
+  }
+}

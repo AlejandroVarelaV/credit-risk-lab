@@ -8,12 +8,19 @@ to be >= 0. A hidden cell is recoverable if the relations and the shown cells le
 """
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 from scipy.optimize import linprog
 
+from crl import config
+
 MIN_CELL = 30
+MACRO_PULL = config.ROOT / "data" / "macro" / "macro_pull.json"                  # written by the macro pull, not in git
+MACRO_PROVENANCE = config.ROOT / "reports" / "json" / "macro_provenance.json"    # its publishable part, tracked
+PMMS_SERIES = ("MORTGAGE15US", "MORTGAGE30US")
 
 
 def _bounds(mark: str, min_cell: int, per: int = 1) -> tuple:
@@ -190,6 +197,44 @@ def check_project(obj: dict) -> list[str]:
     return out or [f"{k}: fewer than {MIN_CELL}" for k, t in PROJECT_FIELDS.items() if t is int and obj[k] < MIN_CELL]
 
 
+def macro_provenance(meta: dict) -> dict:
+    """Where the PMMS rates came from and how they compare with FRED: the fields of the pull metadata that the README and the validation report quote."""
+    added = meta.get("added_series", {})
+    series = {s: {"source": added.get(s, {}).get("source", "FRED"), "pull_date": added.get(s, {}).get("pull_date", meta.get("pull_date"))}
+              for s in PMMS_SERIES}
+    fc = meta.get("fred_check")
+    if fc:
+        fc = {"date": fc["date"], "series": {s: {"reachable": x["reachable"], "shared_dates": x.get("shared_dates"),
+                                                 "max_abs_difference": x.get("max_abs_difference")} for s, x in fc["series"].items()}}
+    return {"series": series, "fred_check": fc or None}
+
+
+def check_macro_provenance(obj: dict) -> list[str]:
+    """macro_provenance.json holds the two PMMS series and the FRED comparison, nothing else. Empty list = fine."""
+    if set(obj) != {"series", "fred_check"}:
+        return ["fields must be exactly ['fred_check', 'series']"]
+    fc = obj["fred_check"]
+    if set(obj["series"]) != set(PMMS_SERIES) or any(set(x) != {"source", "pull_date"} for x in obj["series"].values()):
+        return ["series: must be the two PMMS series with source and pull_date"]
+    if fc is None:
+        return []
+    fields = {"reachable", "shared_dates", "max_abs_difference"}
+    if set(fc) != {"date", "series"} or not set(fc["series"]) <= set(PMMS_SERIES) or any(set(x) != fields for x in fc["series"].values()):
+        return ["fred_check: must be a date and, per PMMS series, reachable, shared_dates and max_abs_difference"]
+    return []
+
+
+def write_macro_provenance(source: Path = MACRO_PULL, target: Path = MACRO_PROVENANCE) -> bool:
+    """Publish from the pull metadata when it exists. Without it (a clean checkout) the tracked file is left as it is."""
+    if not source.exists():
+        return False
+    obj = macro_provenance(json.loads(source.read_text()))
+    if problems := check_macro_provenance(obj):
+        raise ValueError("; ".join(problems))
+    config.dump_json(target, obj)
+    return True
+
+
 def text(pub: dict, cell) -> str:
     """Render one table entry. A rate is shown only when both of its cells are shown."""
     if isinstance(cell, str):
@@ -234,3 +279,8 @@ def amounts_hidden(values: dict, hidden: set, relations: list) -> set:
         if not cand:
             raise ValueError(f"cannot protect the amount of {bad[0]}")
         unknown.add(min(cand, key=lambda c: (values[c], c)))
+
+
+if __name__ == "__main__":
+    name = MACRO_PROVENANCE.relative_to(config.ROOT)
+    print(f"published {name}" if write_macro_provenance() else f"no {MACRO_PULL.relative_to(config.ROOT)}: {name} left as it is")

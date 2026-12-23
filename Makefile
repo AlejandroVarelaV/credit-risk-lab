@@ -3,7 +3,7 @@ PY      ?= .venv/bin/python
 PROFILE ?= real
 export PYTHONPATH := src:.
 
-.PHONY: ecl ecl-run ecl-figures ecl-report explain-ecl ecl-stage1 ecl-stage1-fixture lgd lgd-fixture lgd-figures explain-lgd pd pd-figures explain-pd pd-fixture dashboard-data report checks readme fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
+.PHONY: ecl ecl-run ecl-figures ecl-report explain-ecl ecl-stage1 ecl-stage1-fixture lgd lgd-fixture lgd-figures explain-lgd pd pd-figures explain-pd pd-fixture dashboard-data report checks readme provenance fixture ingest macro dbt dbt-test test lint pytest figures explain all all-steps ci ci-pipeline negative-control clean-fixture
 
 fixture:            ## synthetic, seeded fixture (raw zips + macro series) in data/fixture
 	$(PY) -m crl.fixture.generate
@@ -39,7 +39,10 @@ dashboard-data:     ## copy the published JSON the site is built from
 checks:             ## real data: truncation and label tests on 2012, episode reference on every vintage
 	$(PY) -m crl.real_checks all
 
-readme:             ## README.md from the result files
+provenance:         ## reports/json/macro_provenance.json from the macro pull, when there is one
+	$(PY) -m crl.publish
+
+readme: provenance  ## README.md from the result files
 	$(PY) -m crl.readme
 
 explain:            ## local page reports/explained/phase1.html
@@ -149,7 +152,7 @@ dashboard/node_modules: dashboard/package-lock.json
 	cd dashboard && npm ci
 	@touch dashboard/node_modules
 
-ecl-report: dashboard/node_modules  ## reports/validation_report.html and its PDF (Node Playwright in dashboard/), copied with the data the site is built from
+ecl-report: provenance dashboard/node_modules  ## reports/validation_report.html and its PDF (Node Playwright in dashboard/), copied with the data the site is built from
 	$(PY) -m crl.ecl.report
 	cd dashboard && node scripts/print_report.mjs
 	$(PY) -m crl.dashboard_data

@@ -4,10 +4,12 @@ import json
 import pytest
 
 from crl import config, publish, readme
+from crl.pd import report_text
 
 REPORTS = config.ROOT / "reports"
 PROJECT = REPORTS / "json" / "project.json"  # not a table or figure: it has its own schema test below
-PUBLICATIONS = sorted(p for p in (REPORTS / "json").glob("*.json") if p != PROJECT)
+PROVENANCE = publish.MACRO_PROVENANCE  # facts about the macro pull, not a table or figure: it has its own schema tests below
+PUBLICATIONS = sorted(p for p in (REPORTS / "json").glob("*.json") if p not in (PROJECT, PROVENANCE))
 
 
 @pytest.mark.parametrize("path", PUBLICATIONS, ids=lambda p: p.name)
@@ -23,7 +25,7 @@ def test_every_report_file_is_covered():
     """A table or figure written by hand would escape the check: only publications and their renderings may exist."""
     assert PUBLICATIONS, "no publication found"
     # the validation report is a document written by src/crl/ecl/report.py from the publications and nothing else (see test_the_validation_report below)
-    allowed = {*PUBLICATIONS, PROJECT, REPORTS / "validation_report.html", REPORTS / "validation_report.pdf"}
+    allowed = {*PUBLICATIONS, PROJECT, PROVENANCE, REPORTS / "validation_report.html", REPORTS / "validation_report.pdf"}
     for p in PUBLICATIONS:
         if load(p).get("kind") == "results":
             continue  # data for the README and the explanation page: no rendering of its own, still rule-checked above
@@ -58,6 +60,29 @@ def test_a_broken_project_file_is_rejected(bad):
 
 def test_readme_is_generated_from_the_result_files():
     assert readme.README.read_text() == readme.build()
+
+
+def test_macro_provenance_schema():
+    assert publish.check_macro_provenance(load(PROVENANCE)) == []
+    assert publish.check_macro_provenance({**load(PROVENANCE), "rows": 1})
+
+
+@pytest.mark.skipif(not publish.MACRO_PULL.exists(), reason="no macro pull on this machine to compare the tracked provenance with")
+def test_macro_provenance_is_current():
+    assert load(PROVENANCE) == publish.macro_provenance(load(publish.MACRO_PULL))
+
+
+def test_publishing_without_a_pull_keeps_the_tracked_provenance(tmp_path):
+    target = tmp_path / "macro_provenance.json"
+    target.write_text("kept")
+    assert not publish.write_macro_provenance(tmp_path / "absent.json", target)
+    assert target.read_text() == "kept"
+
+
+def test_reports_fail_without_the_provenance_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(publish, "MACRO_PROVENANCE", tmp_path / "absent.json")
+    with pytest.raises(SystemExit, match="missing"):
+        report_text.pmms_facts()
 
 
 def test_one_small_part_gets_a_second_hidden_cell():

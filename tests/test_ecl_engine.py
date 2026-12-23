@@ -210,3 +210,12 @@ def test_phase_2_and_3_result_files_and_figures_are_byte_identical_to_the_baseli
     listing.write_text("\n".join(kept) + "\n")
     done = subprocess.run(["sha256sum", "-c", "--quiet", str(listing)], cwd=config.ROOT, capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stdout[:500]
+
+
+def test_a_wrong_sign_stops_real_data_only(capsys):
+    from crl.ecl.satellite import sign_gate
+
+    assert sign_gate("real", ["unrate_change_12m"]) == 4 and "STOP" in capsys.readouterr().out
+    assert sign_gate("real", []) == 0
+    assert sign_gate("fixture", ["unrate_change_12m"]) == 0
+    assert "STOP" not in capsys.readouterr().out

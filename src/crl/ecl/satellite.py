@@ -148,6 +148,17 @@ def fit_intercept(df: pd.DataFrame, coef: dict) -> dict:
             "years": sorted(int(y) for y in d["obs_year"].unique())}
 
 
+def sign_gate(profile: str, wrong: list[str]) -> int:
+    """Exit code of the run: 4 stops the phase when real data gives a coefficient with the wrong sign."""
+    if profile == "fixture":        # random macro series: the pipeline is exercised, the sign means nothing
+        print("sign check skipped on synthetic data")
+        return 0
+    if wrong:
+        print(f"STOP: coefficient(s) with the wrong sign: {wrong}")
+        return 4
+    return 0
+
+
 def main(profile: str) -> int:
     p = config.load_params(profile)["ecl"]["satellite"]
     if rows_path(profile).exists() and not {*COVARIATES, *LAGGED} <= set(pd.read_parquet(rows_path(profile)).columns):
@@ -174,10 +185,7 @@ def main(profile: str) -> int:
     path = ecl_dir(profile) / "satellite.json"
     path.write_text(json.dumps(res, indent=1))
     print(f"satellite[{profile}]: coef {res['fit']['coef']} wrong_sign={wrong} -> {path.relative_to(config.ROOT)}")
-    if wrong:
-        print(f"STOP: coefficient(s) with the wrong sign: {wrong}")
-        return 0 if profile == "fixture" else 4      # the synthetic fixture has random macro series: the pipeline is exercised, the sign is not
-    return 0
+    return sign_gate(profile, wrong)
 
 
 if __name__ == "__main__":

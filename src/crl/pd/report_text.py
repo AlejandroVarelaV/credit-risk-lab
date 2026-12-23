@@ -179,7 +179,10 @@ By observation year:
 
 def pmms_facts() -> tuple[str, str]:
     """(source of the PMMS rates, result of the comparison with FRED): the one place both the PD section and the ECL limitations read them from."""
-    macro = json.loads((config.ROOT / "data" / "macro" / "macro_pull.json").read_text()) if (config.ROOT / "data" / "macro" / "macro_pull.json").exists() else {}  # noqa: E501
+    path = publish.MACRO_PROVENANCE
+    if not path.exists():
+        raise SystemExit(f"missing {path}: run `make provenance` on a machine that has the macro pull, or restore the tracked file")
+    macro = json.loads(path.read_text())
     fc = macro.get("fred_check")
     if not fc:
         fred_check = "Comparison with FRED: NOT RUN (`python ingest/fred.py --check-fred`)."
@@ -193,8 +196,8 @@ def pmms_facts() -> tuple[str, str]:
             else:
                 parts.append(f"{k} not compared (FRED did not answer)")
         fred_check = f"Comparison with FRED on {fc['date']}, maximum absolute difference: " + "; ".join(parts) + "."
-    added = macro.get("added_series", {}).get("MORTGAGE30US") or {}
-    src = f"{added.get('source', 'FRED')}, pulled on {added['pull_date']}" if added.get("pull_date") else added.get("source", "FRED")
+    s30 = macro["series"]["MORTGAGE30US"]
+    src = f"{s30['source']}, pulled on {s30['pull_date']}" if s30["pull_date"] else s30["source"]
     return src, fred_check
 
 
